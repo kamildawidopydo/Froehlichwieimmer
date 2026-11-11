@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { careersApi, errMsg } from '@/lib/careersApi';
 import { AREAS, EMPLOYMENT_TYPES, LEVEL_LABEL } from '@/lib/careersContent';
 
-const inp = 'w-full rounded-lg border border-black/10 px-3 py-2.5 text-sm outline-none focus:border-[#36A852]';
+const inp = 'w-full rounded-lg border border-black/10 px-3 py-2.5 text-sm outline-none focus:border-[#FF7A59]';
 const EMPTY = { title: '', level: 'einsteiger', area: '', location: '', employment_type: '', summary: '', tasks: '', requirements: '', offer: '', career_path: '', deadline: '' };
 const toText = (j) => ({ ...EMPTY, ...j, levels: j.levels?.length ? j.levels : [j.level], tasks: (j.tasks || []).join('\n'), requirements: (j.requirements || []).join('\n'), offer: (j.offer || []).join('\n'), deadline: j.deadline || '' });
 const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -48,7 +48,7 @@ export default function JobEditorDialog({ job, open, onClose, onSaved }) {
                   const cur = f.levels?.length ? f.levels : [f.level];
                   const on = cur.includes(k);
                   const toggle = () => { const next = on ? cur.filter((x) => x !== k) : [...cur, k]; if (next.length) setF({ ...f, levels: next, level: next[0] }); };
-                  return <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={on} onChange={toggle} className="accent-[#36A852]" data-testid={`job-editor-level-${k}`} />{v}</label>;
+                  return <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={on} onChange={toggle} className="accent-[#FF7A59]" data-testid={`job-editor-level-${k}`} />{v}</label>;
                 })}
               </div>
             </L>
@@ -68,7 +68,7 @@ export default function JobEditorDialog({ job, open, onClose, onSaved }) {
           <L label="Ihr Karriereweg (optional)" hint="Wird nur angezeigt, wenn ausgefüllt"><textarea rows={3} className={inp} value={f.career_path} onChange={set('career_path')} data-testid="job-editor-career-path" /></L>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rounded-full border border-black/10 px-5 py-2.5 text-sm">Abbrechen</button>
-            <button type="submit" disabled={busy} className="rounded-full bg-[#36A852] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50" data-testid="job-editor-save">Speichern</button>
+            <button type="submit" disabled={busy} className="rounded-full bg-[#FF7A59] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50" data-testid="job-editor-save">Speichern</button>
           </div>
         </form>
       </DialogContent>

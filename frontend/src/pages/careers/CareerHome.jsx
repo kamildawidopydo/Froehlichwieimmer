@@ -24,7 +24,7 @@ const Hero = () => (
         Gemeinsam Perspektiven schaffen. Verantwortung übernehmen. Zukunft gestalten.
       </motion.p>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.24 }} className="mt-9 flex flex-wrap gap-3">
-        <Link to="/karriere/stellen" data-testid="career-hero-jobs-btn" className="rounded-full bg-[#36A852] px-7 py-3.5 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5">Stellenangebote ansehen</Link>
+        <Link to="/karriere/stellen" data-testid="career-hero-jobs-btn" className="rounded-full bg-[#FF7A59] px-7 py-3.5 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5">Stellenangebote ansehen</Link>
         <Link to="/karriere/ueber-uns" data-testid="career-hero-about-btn" className="rounded-full border border-white/40 px-7 py-3.5 text-[15px] font-semibold text-white backdrop-blur transition-colors hover:bg-white/10">Unternehmen kennenlernen</Link>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.36 }} className="mt-8 flex flex-wrap items-center gap-2">
@@ -41,8 +41,8 @@ const Hero = () => (
 const Intro = () => (
   <section className="mx-auto max-w-7xl px-5 pt-20 lg:px-8 lg:pt-28" data-testid="career-intro">
     <div className="grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#36A852]">Willkommen</p>
-      <div className="max-w-3xl border-l-2 border-[#36A852] pl-6 sm:pl-10">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Willkommen</p>
+      <div className="max-w-3xl border-l-2 border-[#FF7A59] pl-6 sm:pl-10">
         <p className="font-display text-2xl leading-snug text-[#1E222C] sm:text-3xl">
           Sie interessieren sich für Finanzmärkte, Vermögensberatung und die finanziellen Ziele von Menschen?
         </p>
@@ -66,7 +66,7 @@ const LatestJobs = ({ items }) => (
       <>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHead eyebrow="Aktuelle Stellen" title="Offene Positionen" />
-          <Link to="/karriere/stellen" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#36A852]" data-testid="career-all-jobs-link">Alle Stellenangebote <ArrowRight size={15} /></Link>
+          <Link to="/karriere/stellen" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF7A59]" data-testid="career-all-jobs-link">Alle Stellenangebote <ArrowRight size={15} /></Link>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.slice(0, 6).map((j, i) => <JobCard key={j.id} job={j} index={i} />)}
@@ -78,7 +78,7 @@ const LatestJobs = ({ items }) => (
 
 const ClosingCta = ({ applicationsEnabled }) => (
   <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-    <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#36A852] p-10 text-white md:flex-row md:items-center lg:p-14">
+    <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#FF7A59] p-10 text-white md:flex-row md:items-center lg:p-14">
       {applicationsEnabled ? (
         <>
           <div>

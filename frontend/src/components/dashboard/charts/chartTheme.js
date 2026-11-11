@@ -4,11 +4,11 @@ export const CHART_FONT = '"IBM Plex Sans", system-ui, sans-serif';
 
 /** Bank-aligned chart colors (light mode defaults; axis ticks overridden in dark via CSS). */
 export const CHART_COLORS = {
-  primary: '#4C7CBA',
-  primaryDeep: '#3A6499',
-  accent: '#4C7CBA',
+  primary: '#FF7A59',
+  primaryDeep: '#F0603D',
+  accent: '#FF7A59',
   gold: '#B49450',
-  secondary: '#386EA8',
+  secondary: '#0E8B8D',
   success: '#10B981',
   error: '#dc2626',
   text: '#1E293B',
@@ -20,8 +20,8 @@ export const CHART_COLORS = {
   cursorLine: 'rgba(33, 134, 212, 0.35)',
   reference: 'rgba(226, 232, 240, 0.95)',
   neutral: '#64748b',
-  gross: '#4C7CBA',
-  net: '#3A6499',
+  gross: '#FF7A59',
+  net: '#F0603D',
 };
 
 export const CHART_TICK = {
@@ -45,8 +45,8 @@ export const CHART_PALETTE = [
   CHART_COLORS.accent,
   CHART_COLORS.secondary,
   CHART_COLORS.success,
-  '#3A6499',
-  '#7DA5CE',
+  '#F0603D',
+  '#FF7A59',
   CHART_COLORS.error,
 ];
 

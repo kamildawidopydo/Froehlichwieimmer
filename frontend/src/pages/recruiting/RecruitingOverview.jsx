@@ -10,7 +10,7 @@ export const STATUS_STYLE = {
 
 const Kpi = ({ icon: Icon, label, value, testid }) => (
   <div className="rounded-2xl border border-black/5 bg-white p-5" data-testid={testid}>
-    <Icon size={18} className="text-[#36A852]" />
+    <Icon size={18} className="text-[#FF7A59]" />
     <p className="mt-3 text-3xl font-semibold tabular-nums">{value}</p>
     <p className="text-sm text-[#686A64]">{label}</p>
   </div>
@@ -49,7 +49,7 @@ export default function RecruitingOverview() {
               {s.per_job.map((p) => (
                 <div key={p.job} data-testid="stat-per-job-row">
                   <div className="flex justify-between text-sm"><span className="truncate">{p.job}</span><span className="font-semibold">{p.count}</span></div>
-                  <div className="mt-1 h-2 rounded-full bg-black/5"><div className="h-2 rounded-full bg-[#36A852]" style={{ width: `${(p.count / max) * 100}%` }} /></div>
+                  <div className="mt-1 h-2 rounded-full bg-black/5"><div className="h-2 rounded-full bg-[#FF7A59]" style={{ width: `${(p.count / max) * 100}%` }} /></div>
                 </div>
               ))}
             </div>

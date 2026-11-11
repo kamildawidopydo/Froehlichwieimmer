@@ -38,7 +38,7 @@ export default function RecruitingJobs() {
     <div data-testid="recruiting-jobs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Stellenverwaltung</h1>
-        <button type="button" onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-full bg-[#36A852] px-5 py-2.5 text-sm font-semibold text-white" data-testid="job-create-btn"><Plus size={16} /> Neue Stelle</button>
+        <button type="button" onClick={() => setEdit({})} className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7A59] px-5 py-2.5 text-sm font-semibold text-white" data-testid="job-create-btn"><Plus size={16} /> Neue Stelle</button>
       </div>
       <div className="mt-6 space-y-3">
         {jobs.map((j) => {

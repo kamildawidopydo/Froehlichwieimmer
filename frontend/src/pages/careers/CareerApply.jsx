@@ -4,12 +4,12 @@ import { CheckCircle2, FileUp, Loader2, Lock, X } from 'lucide-react';
 import PageMeta from '@/components/PageMeta';
 import { careersApi, errMsg } from '@/lib/careersApi';
 
-const inputCls = 'w-full rounded-xl border border-black/10 bg-white px-4 py-3.5 text-[15px] outline-none transition-shadow focus:border-[#36A852] focus:ring-2 focus:ring-[#36A852]/25 disabled:bg-black/[0.03]';
+const inputCls = 'w-full rounded-xl border border-black/10 bg-white px-4 py-3.5 text-[15px] outline-none transition-shadow focus:border-[#FF7A59] focus:ring-2 focus:ring-[#FF7A59]/25 disabled:bg-black/[0.03]';
 const MAX = 10 * 1024 * 1024;
 
 const F = ({ label, required, children, hint, error, testid }) => (
   <label className="block">
-    <span className="mb-1.5 block text-sm font-medium text-[#1E222C]">{label}{required && <span className="text-[#36A852]"> *</span>}</span>
+    <span className="mb-1.5 block text-sm font-medium text-[#1E222C]">{label}{required && <span className="text-[#FF7A59]"> *</span>}</span>
     {children}
     {error ? <span className="mt-1.5 block text-xs font-medium text-rose-600" role="alert" data-testid={testid ? `${testid}-error` : undefined}>{error}</span>
       : hint && <span className="mt-1 block text-xs text-[#686A64]">{hint}</span>}
@@ -46,13 +46,13 @@ const FilePick = ({ label, accept, multiple, files, setFiles, testid, disabled, 
   return (
     <div>
       <button type="button" disabled={disabled} onClick={() => ref.current.click()} data-testid={`${testid}-btn`}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/10 bg-white px-4 py-5 text-sm font-medium text-[#555] transition-colors hover:border-[#36A852] hover:text-[#36A852] disabled:opacity-50">
+        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/10 bg-white px-4 py-5 text-sm font-medium text-[#555] transition-colors hover:border-[#FF7A59] hover:text-[#FF7A59] disabled:opacity-50">
         <FileUp size={18} /> {label}
       </button>
       <input ref={ref} type="file" accept={accept} multiple={multiple} className="hidden" onChange={(e) => add(e.target.files)} data-testid={`${testid}-input`} />
       {err && <p className="mt-1.5 text-xs font-medium text-rose-600" role="alert" data-testid={`${testid}-error`}>{err}</p>}
       {files.map((f, i) => (
-        <div key={f.name + i} className="mt-2 flex items-center justify-between rounded-lg bg-[#36A852]/8 px-3 py-2 text-sm">
+        <div key={f.name + i} className="mt-2 flex items-center justify-between rounded-lg bg-[#FF7A59]/8 px-3 py-2 text-sm">
           <span className="truncate">{f.name}</span>
           <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label="Entfernen"><X size={15} /></button>
         </div>
@@ -63,10 +63,10 @@ const FilePick = ({ label, accept, multiple, files, setFiles, testid, disabled, 
 
 const Success = () => (
   <div className="mx-auto max-w-xl px-5 py-28 text-center" data-testid="apply-success">
-    <CheckCircle2 size={56} className="mx-auto text-[#36A852]" strokeWidth={1.5} />
+    <CheckCircle2 size={56} className="mx-auto text-[#FF7A59]" strokeWidth={1.5} />
     <h1 className="mt-6 font-display text-3xl sm:text-4xl">Vielen Dank für Ihre Bewerbung!</h1>
     <p className="mt-4 text-lg text-[#555]">Wir haben Ihre Unterlagen erhalten und melden uns schnellstmöglich bei Ihnen.</p>
-    <Link to="/karriere" className="mt-8 inline-block rounded-full bg-[#36A852] px-7 py-3.5 font-semibold text-white">Zur Karriereseite</Link>
+    <Link to="/karriere" className="mt-8 inline-block rounded-full bg-[#FF7A59] px-7 py-3.5 font-semibold text-white">Zur Karriereseite</Link>
   </div>
 );
 
@@ -132,7 +132,7 @@ export default function CareerApply() {
     <div className="mx-auto max-w-3xl px-5 py-12 lg:py-16">
       <PageMeta title="Online bewerben | Karriere bei der Fröhlich Vermögensberatung GmbH" description="Bewerben Sie sich online bei der Fröhlich Vermögensberatung GmbH." path="/karriere/bewerben" />
       <h1 className="font-display text-4xl sm:text-5xl">Online bewerben</h1>
-      <p className="mt-3 text-[#555]">In wenigen Minuten erledigt – auch bequem per Smartphone. Pflichtfelder sind mit <span className="text-[#36A852]">*</span> markiert, Unterlagen können Sie optional anhängen.</p>
+      <p className="mt-3 text-[#555]">In wenigen Minuten erledigt – auch bequem per Smartphone. Pflichtfelder sind mit <span className="text-[#FF7A59]">*</span> markiert, Unterlagen können Sie optional anhängen.</p>
       {!enabled && (
         <div className="mt-6 flex gap-3 rounded-xl bg-amber-100 p-4 text-sm text-amber-900" data-testid="apply-disabled-notice">
           <Lock size={18} className="shrink-0" /> Online-Bewerbungen sind derzeit noch nicht freigeschaltet. Bitte schauen Sie bald wieder vorbei.
@@ -176,13 +176,13 @@ export default function CareerApply() {
         </fieldset>
         <div className="rounded-2xl border border-black/5 bg-white p-6 sm:p-8">
           <label className="flex items-start gap-3 text-sm leading-relaxed text-[#444]" data-field="consent">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[#36A852]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setErrors({ ...errors, consent: undefined }); }} disabled={!enabled} data-testid="apply-consent" />
-            <span>Ich habe die <Link to="/karriere/datenschutz" target="_blank" className="font-semibold text-[#36A852] underline">Datenschutzhinweise für Bewerber</Link> gelesen und bin mit der Verarbeitung meiner Daten zum Zweck des Bewerbungsverfahrens einverstanden. <span className="text-[#36A852]">*</span></span>
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-[#FF7A59]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setErrors({ ...errors, consent: undefined }); }} disabled={!enabled} data-testid="apply-consent" />
+            <span>Ich habe die <Link to="/karriere/datenschutz" target="_blank" className="font-semibold text-[#FF7A59] underline">Datenschutzhinweise für Bewerber</Link> gelesen und bin mit der Verarbeitung meiner Daten zum Zweck des Bewerbungsverfahrens einverstanden. <span className="text-[#FF7A59]">*</span></span>
           </label>
           {errors.consent && <p className="mt-2 text-xs font-medium text-rose-600" data-testid="apply-consent-error">{errors.consent}</p>}
           {error && <p className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert" data-testid="apply-error">{error}</p>}
           <button type="submit" disabled={!enabled || busy} data-testid="apply-submit"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#36A852] py-4 text-base font-semibold text-white transition-colors hover:bg-[#2E9446] disabled:cursor-not-allowed disabled:opacity-50">
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF7A59] py-4 text-base font-semibold text-white transition-colors hover:bg-[#2E9446] disabled:cursor-not-allowed disabled:opacity-50">
             {busy && <Loader2 size={18} className="animate-spin" />} Bewerbung absenden
           </button>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#686A64]"><Lock size={12} /> Verschlüsselte Übertragung · Zugriff nur für unser Recruiting-Team</p>

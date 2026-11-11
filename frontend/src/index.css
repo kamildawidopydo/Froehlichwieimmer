@@ -9,47 +9,40 @@
     color-scheme: light;
 
     /* Fröhlich Vermögensberatung — Corporate Design Tokens
-       (Session 80.65 — Green refresh: Primärgrün #36A852 + hellgrüne Akzentflächen.
+       (Session 80.65 — Green refresh: Primärgrün #FF7A59 + hellgrüne Akzentflächen.
         Warme Off-White-Neutralflächen und dunkle Textfarben bleiben unverändert —
         nur der Primary/Accent/Signature/Mint-Slot wechselt von Royal Blue auf Grün.) */
-    --color-primary:        #36A852;
-    --color-primary-hover:  #218739;
-    --color-secondary:      #F7F3EC;
+    --color-primary:        #FF7A59;
+    --color-primary-hover:  #F0603D;
+    --color-secondary:      #E6F3F7;
 
-    /* Corporate light — warmgrey neutral palette (unverändert) */
-    --bank-bg:             255 255 255;  /* #FFFFFF pure white base for cards */
-    --bank-surface:        255 255 255;  /* #FFFFFF */
-    --bank-surface-elev:   247 243 236;  /* #F7F3EC warmgrey-lighter (hero) */
-    --bank-panel:          241 235 223;  /* #F1EBDF warmgrey-light (section-break) */
-    --bank-mint:           221 239 225;  /* #DDEFE1 light green surface tint (green refresh) */
-    --bank-border:         229 223 211;  /* #E5DFD3 warm neutral hairline */
+    /* Palette 2026: Dunkelblau #0F2D56, Petrol #0E8B8D, Hellblau #E6F3F7, Cremeweiß #FFF8F5,
+       Koralle #FF7A59, Pfirsich #FFC7A8, Grün #22C55E, Hellgrau #E5E7EB */
+    --bank-bg:             230 243 247;  /* #E6F3F7 Hellblau — Seitenhintergrund */
+    --bank-surface:        255 248 245;  /* #FFF8F5 Cremeweiß — Karten */
+    --bank-surface-elev:   230 243 247;  /* #E6F3F7 */
+    --bank-panel:          220 238 244;  /* #DCEEF4 */
+    --bank-mint:           255 230 216;  /* #FFE6D8 Pfirsich-Fläche */
+    --bank-border:         229 231 235;  /* #E5E7EB Hellgrau */
 
-    --bank-text:           26 26 29;     /* #1A1A1D near-black */
-    --bank-text-muted:     107 100 89;   /* #6B6459 warmgrey-darker */
-    --bank-text-soft:      140 133 120;  /* #8C8578 warm tertiary */
-    --bank-text-strong:    62 58 50;     /* #3E3A32 warmgrey-darkest */
+    --bank-text:           15 45 86;     /* #0F2D56 Dunkelblau */
+    --bank-text-muted:     63 86 117;    /* #3F5675 */
+    --bank-text-soft:      107 127 153;  /* #6B7F99 */
+    --bank-text-strong:    15 45 86;     /* #0F2D56 */
 
-    /* Primary — Green refresh (Session 80.65).
-       #36A852 base — modern financial green, AA on white (4.7:1). */
-    --bank-primary:        54 168 82;    /* #36A852 primary green */
-    --bank-primary-hover:  33 135 57;    /* #218739 hover / pressed (deeper) */
-    --bank-primary-strong: 18 100 40;    /* #126428 for text on tints (AAA-tuned) */
-    --bank-secondary:      54 168 82;    /* green */
-    /* Accent — Session 80.65: Green refresh. Verwendet für Conversion-CTAs,
-       Kicker, Hero-Mesh-Tinting. */
-    --bank-accent:         54 168 82;    /* #36A852 primary green — matches signature */
-    --bank-accent-strong:  33 135 57;    /* #218739 deeper green for hover */
-    /* Zusätzliche helle Grün-Slots (Session 80.65): dezente Flächen für Formulare,
-       Rechner, ausgewählte Karten, Info-Panels. */
-    --bank-primary-tint:   221 239 225;  /* #DDEFE1 helle grüne Fläche */
-    --bank-primary-soft:   242 248 243;  /* #F2F8F3 sehr helle grüne Fläche */
-    /* Gold-Slot bleibt für Premium/Rendite-Markierungen (weiterhin Wärme im Editorial). */
-    --bank-gold:           181 136 83;   /* #B58853 Allvest warm gold */
-    --bank-gold-soft:      248 240 220;  /* #F8F0DC very light warm surface */
-    --bank-success:        33 135 57;    /* #218739 dunkleres Grün — im Einklang mit primary-hover */
-    /* Primary CTA fill — Green (AA on white 4.7:1). */
-    --bank-signature:        54 168 82;   /* #36A852 primary green */
-    --bank-signature-hover:  33 135 57;   /* #218739 pressed */
+    --bank-primary:        255 122 89;   /* #FF7A59 Koralle */
+    --bank-primary-hover:  240 96 61;    /* #F0603D */
+    --bank-primary-strong: 212 81 47;    /* #D4512F */
+    --bank-secondary:      14 139 141;   /* #0E8B8D Petrol */
+    --bank-accent:         14 139 141;   /* #0E8B8D Petrol */
+    --bank-accent-strong:  11 111 113;   /* #0B6F71 */
+    --bank-primary-tint:   255 230 216;  /* #FFE6D8 */
+    --bank-primary-soft:   255 243 236;  /* #FFF3EC */
+    --bank-gold:           240 140 100;  /* #F08C64 */
+    --bank-gold-soft:      255 241 234;  /* #FFF1EA */
+    --bank-success:        34 197 94;    /* #22C55E Grün */
+    --bank-signature:        255 122 89;  /* #FF7A59 Koralle */
+    --bank-signature-hover:  240 96 61;   /* #F0603D */
     --bank-error:          220 38 38;
 
     /* --------------------------------------------------------------------
@@ -57,17 +50,17 @@
        Values are intentionally muted to preserve the Private-Banking mood.
        Use for icons, small badges, KPI numerics, tags, borders, chart lines.
        -------------------------------------------------------------------- */
-    --bank-petrol:         0 87 176;      /* #0057B0 — bright royal blue (icons/data) */
-    --bank-petrol-strong:  0 55 129;      /* #003781 — hover/pressed */
-    --bank-petrol-ink:     0 31 77;       /* #001F4D — text on light bg (AAA) */
-    --bank-petrol-tint:    237 240 247;   /* #EDF0F7 — very light royal-blue surface */
-    --bank-petrol-border:  199 210 229;   /* #C7D2E5 — subtle border */
+    --bank-petrol:         14 139 141;    /* #0E8B8D Petrol */
+    --bank-petrol-strong:  11 111 113;    /* #0B6F71 */
+    --bank-petrol-ink:     10 79 80;      /* #0A4F50 */
+    --bank-petrol-tint:    225 243 243;   /* #E1F3F3 */
+    --bank-petrol-border:  181 222 223;   /* #B5DEDF */
 
-    --bank-coral:          204 88 96;     /* #CC5860 — attention / brand accent (rare) */
-    --bank-coral-strong:   176 68 76;     /* #B0444C */
-    --bank-coral-ink:      120 48 54;     /* #783036 */
-    --bank-coral-tint:     252 237 239;   /* #FCEDEF */
-    --bank-coral-border:   243 209 213;   /* #F3D1D5 */
+    --bank-coral:          255 122 89;    /* #FF7A59 Koralle */
+    --bank-coral-strong:   212 81 47;     /* #D4512F */
+    --bank-coral-ink:      140 50 28;     /* #8C321C */
+    --bank-coral-tint:     255 236 228;   /* #FFECE4 */
+    --bank-coral-border:   255 199 168;   /* #FFC7A8 Pfirsich */
 
     --bank-violet:         112 100 156;   /* #70649C — differentiation */
     --bank-violet-strong:  86 78 128;     /* #564E80 */
@@ -81,11 +74,11 @@
     --bank-amber-tint:     248 240 220;   /* #F8F0DC — warm gold surface */
     --bank-amber-border:   232 219 190;   /* #E8DBBE — hairline */
 
-    --bank-info:           30 100 190;    /* #1E64BE — data / information */
-    --bank-info-strong:    0 68 148;      /* #004494 */
-    --bank-info-ink:       0 42 92;       /* #002A5C */
-    --bank-info-tint:      232 240 250;   /* #E8F0FA */
-    --bank-info-border:    195 213 236;   /* #C3D5EC */
+    --bank-info:           14 139 141;    /* #0E8B8D */
+    --bank-info-strong:    15 45 86;      /* #0F2D56 */
+    --bank-info-ink:       15 45 86;      /* #0F2D56 */
+    --bank-info-tint:      230 243 247;   /* #E6F3F7 */
+    --bank-info-border:    190 220 230;   /* #BEDCE6 */
 
     /* --------------------------------------------------------------------
        Session 80.26c — Blush / dusty-rose editorial accent (additive slot).
@@ -103,61 +96,56 @@
 
     /* Session 80.51 — Gold (Allvest-inspiriertes warmes Gold).
        Wealth, investment, premium markers. AA-tuned via check-contrast.py. */
-    --bank-gold:           181 136 83;   /* #B58853 Allvest warm gold */
-    --bank-gold-strong:    134 100 50;   /* #866432 AA on tint (4.79:1) + white (5.4:1) */
-    --bank-gold-ink:       93 69 32;     /* #5D4520 AAA on white (8.9:1) */
-    --bank-gold-tint:      248 240 220;  /* #F8F0DC very light warm surface */
-    --bank-gold-border:    232 219 190;  /* #E8DBBE hairline */
-    --bank-gold-soft:      248 240 220;  /* aliases warm-gold tint */
+    --bank-gold:           240 140 100;  /* #F08C64 */
+    --bank-gold-strong:    212 81 47;    /* #D4512F */
+    --bank-gold-ink:       140 50 28;    /* #8C321C */
+    --bank-gold-tint:      255 241 234;  /* #FFF1EA */
+    --bank-gold-border:    255 199 168;  /* #FFC7A8 */
+    --bank-gold-soft:      255 241 234;
 
-    /* Session 80.51 — Champagne. Editoriale Warmtöne, ergänzt Gold. */
-    --bank-champagne:        213 195 165;  /* #D5C3A5 base */
-    --bank-champagne-strong: 158 130 88;   /* #9E8258 AA-tuned */
-    --bank-champagne-ink:    92 75 51;     /* #5C4B33 AAA */
-    --bank-champagne-tint:   250 245 236;  /* #FAF5EC warm section break */
-    --bank-champagne-border: 231 220 202;  /* #E7DCCA hairline */
+    --bank-champagne:        255 199 168;  /* #FFC7A8 Pfirsich */
+    --bank-champagne-strong: 212 81 47;    /* #D4512F */
+    --bank-champagne-ink:    140 50 28;    /* #8C321C */
+    --bank-champagne-tint:   255 248 245;  /* #FFF8F5 */
+    --bank-champagne-border: 255 220 200;  /* #FFDCC8 */
 
-    /* Session 80.51 — Sage → kühles Blaugrau (statt Sage-Grün), harmoniert
-       mit Royal-Blue-Primary. Wird jetzt für Stabilität/Struktur genutzt. */
-    --bank-sage:             120 148 176;  /* #7894B0 blue-grey base */
-    --bank-sage-strong:      74 100 130;   /* #4A6482 AA on white (5.3:1) */
-    --bank-sage-ink:         42 62 88;     /* #2A3E58 AAA */
-    --bank-sage-tint:        238 243 249;  /* #EEF3F9 surface */
-    --bank-sage-border:      201 214 229;  /* #C9D6E5 hairline */
+    --bank-sage:             14 139 141;   /* #0E8B8D */
+    --bank-sage-strong:      11 111 113;   /* #0B6F71 */
+    --bank-sage-ink:         15 45 86;     /* #0F2D56 */
+    --bank-sage-tint:        230 243 247;  /* #E6F3F7 */
+    --bank-sage-border:      190 220 230;  /* #BEDCE6 */
 
-    /* Dark contrast bands — warm-cool anthracite footers */
-    --bank-ink:            30 34 44;     /* #1E222C footer/dark bands, warm-cool */
-    --bank-ink-hover:      44 48 60;     /* #2C303C */
-    --bank-ink-soft:       56 60 72;     /* #383C48 */
-    --bank-ink-elev:       76 80 92;     /* #4C505C */
+    --bank-ink:            15 45 86;     /* #0F2D56 Dunkelblau */
+    --bank-ink-hover:      22 58 106;    /* #163A6A */
+    --bank-ink-soft:       30 68 120;    /* #1E4478 */
+    --bank-ink-elev:       45 85 135;    /* #2D5587 */
     --bank-on-ink:         255 255 255;
 
-    /* shadcn — Royal-Blue-primary + warm neutral border (Session 80.51) */
-    --background: 0 0% 100%;
-    --foreground: 240 8% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 8% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 8% 12%;
-    --primary: 134 52% 44%;             /* #36A852 primary green (Session 80.65) */
+    --background: 194 52% 94%;           /* #E6F3F7 */
+    --foreground: 215 70% 20%;           /* #0F2D56 */
+    --card: 18 100% 98%;                 /* #FFF8F5 */
+    --card-foreground: 215 70% 20%;
+    --popover: 18 100% 98%;
+    --popover-foreground: 215 70% 20%;
+    --primary: 12 100% 67%;              /* #FF7A59 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 39 42% 94%;             /* #F7F3EC warmgrey-lighter */
-    --secondary-foreground: 240 8% 12%;
-    --muted: 39 42% 94%;
-    --muted-foreground: 35 9% 38%;       /* warm muted text */
-    --accent: 39 42% 91%;                /* warmer neutral for hover */
-    --accent-foreground: 217 100% 25%;   /* royal blue on accent */
+    --secondary: 194 52% 94%;
+    --secondary-foreground: 215 70% 20%;
+    --muted: 194 52% 94%;
+    --muted-foreground: 215 30% 35%;     /* #3F5675 */
+    --accent: 22 100% 94%;               /* Pfirsich hell */
+    --accent-foreground: 215 70% 20%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 35 22% 86%;                /* warm neutral border */
-    --input: 35 22% 86%;
-    --ring: 217 100% 25%;
+    --border: 220 13% 91%;               /* #E5E7EB */
+    --input: 220 13% 91%;
+    --ring: 181 82% 30%;                 /* #0E8B8D */
     --radius: 0.5rem;
-    --chart-1: 217 100% 25%;             /* royal blue */
-    --chart-2: 240 8% 12%;               /* near-black */
-    --chart-3: 32 39% 52%;               /* warm gold */
-    --chart-4: 217 60% 40%;              /* mid royal blue */
-    --chart-5: 35 10% 38%;               /* warm muted */
+    --chart-1: 181 82% 30%;              /* Petrol */
+    --chart-2: 215 70% 20%;              /* Dunkelblau */
+    --chart-3: 12 100% 67%;              /* Koralle */
+    --chart-4: 142 71% 45%;              /* Grün */
+    --chart-5: 22 100% 83%;              /* Pfirsich */
   }
 
   .dark {
@@ -177,14 +165,14 @@
     --bank-text-muted:     174 180 184;  /* #AEB4B8 Meta / Zeit / Publisher */
     --bank-text-soft:      143 151 157;  /* #8F979D sehr dezent */
 
-    --bank-primary:        54 168 82;    /* #36A852 Corporate Green — unverändert */
-    --bank-primary-hover:  73 188 102;   /* #49BC66 Hover-Grün — heller für Dark */
-    --bank-primary-strong: 105 214 138;  /* #69D68A für Text auf dunklen Tints */
-    --bank-secondary:      54 168 82;
-    --bank-accent:         54 168 82;
-    --bank-accent-strong:  73 188 102;
-    --bank-primary-tint:    22 44 30;    /* dunkelgrüne Fläche für Card-Tint */
-    --bank-primary-soft:    18 32 24;    /* sehr dezente Grün-Fläche */
+    --bank-primary:        255 122 89;   /* #FF7A59 Koralle */
+    --bank-primary-hover:  255 145 117;  /* #FF9175 */
+    --bank-primary-strong: 255 199 168;  /* #FFC7A8 */
+    --bank-secondary:      14 139 141;
+    --bank-accent:         14 139 141;   /* #0E8B8D Petrol */
+    --bank-accent-strong:  40 170 172;
+    --bank-primary-tint:    60 34 28;
+    --bank-primary-soft:    40 26 22;
     /* Gold Akzent (Champagner) — für kleine Premium-Highlights. */
     --bank-gold:           200 163 106;  /* #C8A36A */
     --bank-gold-soft:       46 36 20;    /* very dark warm surface */
@@ -204,10 +192,9 @@
     --bank-sage-ink:         220 232 248;
     --bank-sage-tint:         24 32 48;
     --bank-sage-border:       60 78 108;
-    --bank-success:        73 188 102;
-    /* Primary CTA fill (dark) — bestehendes Grün, hell für Contrast. */
-    --bank-signature:        54 168 82;
-    --bank-signature-hover:  73 188 102;
+    --bank-success:        34 197 94;
+    --bank-signature:        255 122 89;
+    --bank-signature-hover:  255 145 117;
     --bank-error:          239 68 68;
 
     /* Session 80.26 — Dark-mode semantic accents (softened for contrast) */
@@ -263,7 +250,7 @@
     --card-foreground: 45 33% 94%;
     --popover: 212 12% 22%;              /* #30363D */
     --popover-foreground: 45 33% 94%;
-    --primary: 134 55% 52%;              /* #43C266 brighter green for dark */
+    --primary: 12 100% 67%;              /* #FF7A59 */
     --primary-foreground: 214 11% 10%;
     --secondary: 213 12% 19%;            /* #292E34 */
     --secondary-foreground: 45 33% 94%;
@@ -275,8 +262,8 @@
     --destructive-foreground: 0 0% 100%;
     --border: 212 9% 32%;                /* #4A5159 */
     --input: 212 9% 32%;
-    --ring: 134 55% 52%;                 /* green ring */
-    --chart-1: 134 55% 52%;              /* green */
+    --ring: 181 82% 30%;
+    --chart-1: 181 70% 45%;
     --chart-2: 32 45% 62%;               /* champagne gold */
     --chart-3: 212 8% 55%;               /* graphite mid */
     --chart-4: 200 30% 60%;              /* cool grey-blue */
@@ -287,26 +274,26 @@
      Dashboard — Fröhlich Palette
      ---------------------------------------------------------------------- */
   .dashboard-theme {
-    --bank-bg:             255 255 255;
-    --bank-surface:        255 255 255;
-    --bank-surface-elev:   236 243 250;  /* #ECF3FA */
-    --bank-border:         226 232 240;  /* #E2E8F0 */
+    --bank-bg:             230 243 247;  /* #E6F3F7 */
+    --bank-surface:        255 248 245;  /* #FFF8F5 */
+    --bank-surface-elev:   230 243 247;  /* #E6F3F7 */
+    --bank-border:         229 231 235;  /* #E5E7EB */
 
-    --bank-text:           30 41 59;     /* #1E293B */
-    --bank-text-muted:     100 116 139;  /* #64748B */
+    --bank-text:           15 45 86;     /* #0F2D56 */
+    --bank-text-muted:     63 86 117;    /* #3F5675 */
 
-    --bank-primary:        76 124 186;   /* #4C7CBA */
-    --bank-primary-hover:  58 100 153;   /* #3A6499 */
-    --bank-secondary:      76 124 186;   /* #386EA8 */
-    --bank-accent:         76 124 186;   /* #4C7CBA */
-    --bank-accent-strong:  76 124 186;
+    --bank-primary:        255 122 89;   /* #FF7A59 */
+    --bank-primary-hover:  240 96 61;    /* #F0603D */
+    --bank-secondary:      14 139 141;   /* #0E8B8D */
+    --bank-accent:         14 139 141;   /* #0E8B8D */
+    --bank-accent-strong:  11 111 113;
 
-    --bank-gold:           201 169 97;   /* #C9A961 warm gold */
-    --bank-gold-soft:      250 244 226;  /* #FAF4E2 */
+    --bank-gold:           240 140 100;  /* #F08C64 */
+    --bank-gold-soft:      255 241 234;  /* #FFF1EA */
 
-    --bank-success:        16 185 129;
-    --bank-signature:        76 124 186;
-    --bank-signature-hover:  58 100 153;
+    --bank-success:        34 197 94;    /* #22C55E */
+    --bank-signature:        255 122 89;
+    --bank-signature-hover:  240 96 61;
     --bank-error:          220 38 38;
   }
 
@@ -319,10 +306,10 @@
     --bank-text:           241 245 250;
     --bank-text-muted:     148 166 188;
 
-    --bank-primary:        125 165 206;   /* #7DA5CE */
-    --bank-primary-hover:  156 185 218;
-    --bank-accent:         125 165 206;
-    --bank-accent-strong:  95 133 179;
+    --bank-primary:        255 122 89;
+    --bank-primary-hover:  255 145 117;
+    --bank-accent:         14 139 141;
+    --bank-accent-strong:  40 170 172;
 
     --bank-gold:           212 184 128;   /* #D4B880 */
     --bank-gold-soft:      41 33 18;
@@ -1364,3 +1351,7 @@
     box-shadow: none;
   }
 }
+
+/* Palette 2026 — Buttons/aktive Flächen in Koralle */
+.bg-bank-accent { background-color: rgb(var(--bank-primary) / var(--tw-bg-opacity, 1)); }
+.hover\:bg-bank-accent-strong:hover { background-color: rgb(var(--bank-primary-hover) / var(--tw-bg-opacity, 1)); }

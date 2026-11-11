@@ -2,7 +2,7 @@ import React from 'react';
 import { Search, MapPin, Briefcase, Layers } from 'lucide-react';
 
 const Field = ({ icon: Icon, label, children }) => (
-  <label className="flex min-w-0 flex-1 flex-col gap-1 rounded-xl bg-[#F7F5F0] px-4 py-2.5 focus-within:ring-2 focus-within:ring-[#36A852]/40">
+  <label className="flex min-w-0 flex-1 flex-col gap-1 rounded-xl bg-[#F7F5F0] px-4 py-2.5 focus-within:ring-2 focus-within:ring-[#FF7A59]/40">
     <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#686A64]"><Icon size={12} />{label}</span>
     {children}
   </label>
@@ -40,7 +40,7 @@ export default function JobSearchBar({ value, onChange, onSubmit, locations = []
         </select>
       </Field>
       <button type="submit" data-testid="job-search-submit"
-        className="rounded-xl bg-[#36A852] px-6 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#2E9446] md:col-span-2 lg:col-span-1">
+        className="rounded-xl bg-[#FF7A59] px-6 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#2E9446] md:col-span-2 lg:col-span-1">
         Stellenangebote finden
       </button>
     </form>

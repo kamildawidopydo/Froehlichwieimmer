@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 logger = logging.getLogger("weekly_digest")
 
-FROEHLICH_SITE_URL = os.environ.get("FRONTEND_URL", "https://finance-platform-v2.preview.emergentagent.com").rstrip("/")
+FROEHLICH_SITE_URL = os.environ.get("FRONTEND_URL", "https://invest-portal-180--8qn7tg8i.preview.emergentagent.com").rstrip("/")
 
 
 def _unsubscribe_secret() -> str:

@@ -31,7 +31,7 @@ const Breadcrumb = ({ pathname }) => {
           <li key={it.to + i} className="flex items-center gap-1">
             {i > 0 && <ChevronRight size={13} />}
             {i === items.length - 1 ? <span className="font-medium text-[#1E222C]">{it.label}</span>
-              : <Link to={it.to} className="hover:text-[#36A852]" data-testid={`career-crumb-${i}`}>{it.label}</Link>}
+              : <Link to={it.to} className="hover:text-[#FF7A59]" data-testid={`career-crumb-${i}`}>{it.label}</Link>}
           </li>
         ))}
       </ol>
@@ -42,10 +42,10 @@ const Breadcrumb = ({ pathname }) => {
 const CareerLinks = () => (
   <section className="border-t border-black/5 bg-white" data-testid="career-links">
     <div className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#36A852]">Karriere bei der Fröhlich Vermögensberatung GmbH</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Karriere bei der Fröhlich Vermögensberatung GmbH</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} className="rounded-full border border-black/10 px-4 py-2 text-sm text-[#1E222C] transition-colors hover:border-[#36A852] hover:text-[#36A852]"
+          <Link key={l.to} to={l.to} className="rounded-full border border-black/10 px-4 py-2 text-sm text-[#1E222C] transition-colors hover:border-[#FF7A59] hover:text-[#FF7A59]"
             data-testid={`career-link-${l.label.toLowerCase().replace(/[^a-z]/g, '')}`}>{l.label}</Link>
         ))}
       </div>
@@ -80,7 +80,7 @@ export default function CareerLayout() {
         </div>
       )}
       <Breadcrumb pathname={pathname} />
-      {!status && <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="animate-spin text-[#36A852]" /></div>}
+      {!status && <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="animate-spin text-[#FF7A59]" /></div>}
       {status && !visible && <Closed />}
       {visible && <Outlet context={{ status }} />}
       {visible && <CareerLinks />}

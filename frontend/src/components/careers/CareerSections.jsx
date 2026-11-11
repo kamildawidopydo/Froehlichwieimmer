@@ -9,7 +9,7 @@ export const DraftNote = ({ show }) =>
 
 export const SectionHead = ({ eyebrow, title, children }) => (
   <div className="max-w-2xl">
-    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#36A852]">{eyebrow}</p>
+    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">{eyebrow}</p>
     <h2 className="mt-3 font-display text-3xl leading-tight text-[#1E222C] sm:text-4xl">{title}</h2>
     {children}
   </div>
@@ -22,7 +22,7 @@ export const ValuesSection = () => (
       {VALUE_CARDS.map(({ icon: Icon, title, text }, i) => (
         <motion.div key={title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06 }}
           className="flex flex-col rounded-2xl border border-black/5 bg-white p-7 transition-transform hover:-translate-y-1" data-testid={`value-card-${i}`}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#36A852]/10"><Icon size={20} className="text-[#36A852]" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF7A59]/10"><Icon size={20} className="text-[#FF7A59]" /></span>
           <h3 className="mt-5 text-lg font-semibold leading-snug text-[#1E222C]">{title}</h3>
           <p className="mt-2 text-[14.5px] leading-relaxed text-[#555]">{text}</p>
         </motion.div>
@@ -44,7 +44,7 @@ export const PathsSection = () => (
               <p.icon size={22} className="text-[#7BD58F]" />
               <h3 className="mt-3 font-display text-3xl">{p.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-white/85 lg:min-h-[7.5rem]">{p.claim}</p>
-              <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1E222C] transition-colors group-hover:bg-[#36A852] group-hover:text-white" data-testid={`career-path-more-${p.slug}`}>Mehr erfahren <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
+              <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1E222C] transition-colors group-hover:bg-[#FF7A59] group-hover:text-white" data-testid={`career-path-more-${p.slug}`}>Mehr erfahren <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" /></span>
             </div>
           </Link>
         ))}
@@ -62,7 +62,7 @@ export const WebsiteSection = () => (
         <p className="mt-5 leading-relaxed text-white/80">Auf www.essenceinvest.com erhalten Interessenten und Kunden Informationen über unsere Leistungen und digitalen Angebote.</p>
         <p className="mt-4 leading-relaxed text-white/80">Der Internetauftritt ergänzt die persönliche Beratung der Fröhlich Vermögensberatung GmbH und ermöglicht einen zeitgemäßen Zugang zu den bereitgestellten Informationen und Funktionen.</p>
       </div>
-      <Link to="/" className="inline-flex items-center gap-2 self-end rounded-full bg-[#36A852] px-7 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5" data-testid="career-website-btn">Unsere Website entdecken <ArrowRight size={16} /></Link>
+      <Link to="/" className="inline-flex items-center gap-2 self-end rounded-full bg-[#FF7A59] px-7 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5" data-testid="career-website-btn">Unsere Website entdecken <ArrowRight size={16} /></Link>
     </div>
   </section>
 );

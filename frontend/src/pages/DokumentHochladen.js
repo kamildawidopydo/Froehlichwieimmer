@@ -227,7 +227,7 @@ const DokumentHochladen = () => {
                     Dokument · Upload
                   </p>
                   <h1 className="mt-4 font-display text-[1.75rem] font-light text-[#252722]">
-                    Sicherer <em className="italic text-[#36A852]">Zugang</em>
+                    Sicherer <em className="italic text-[#FF7A59]">Zugang</em>
                   </h1>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-[#686A64]">
                     Bitte geben Sie Ihren Namen und den Einmal-Zugangscode ein.
@@ -245,7 +245,7 @@ const DokumentHochladen = () => {
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Vor- und Nachname"
                       autoComplete="name"
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#36A852] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#36A852]/30"
+                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <label className="block">
@@ -259,7 +259,7 @@ const DokumentHochladen = () => {
                       placeholder="name@beispiel.de"
                       autoComplete="email"
                       data-testid="doc-upload-email"
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#36A852] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#36A852]/30"
+                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <label className="block">
@@ -272,13 +272,13 @@ const DokumentHochladen = () => {
                       onChange={(e) => setCode(e.target.value)}
                       placeholder="ABCD1234"
                       autoFocus
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center font-mono text-[15px] tracking-[0.18em] text-[#252722] placeholder-[#9B9A93] focus:border-[#36A852] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#36A852]/30"
+                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center font-mono text-[15px] tracking-[0.18em] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <button
                     type="submit"
                     disabled={verifying}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#36A852] bg-[#36A852] font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-white transition-all hover:border-[#218739] hover:bg-[#218739] disabled:opacity-50"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#FF7A59] bg-[#FF7A59] font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-white transition-all hover:border-[#F0603D] hover:bg-[#F0603D] disabled:opacity-50"
                   >
                     {verifying ? 'Wird geprüft…' : 'Weiter'}
                     <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
@@ -286,7 +286,7 @@ const DokumentHochladen = () => {
                 </form>
 
                 <div className="mt-8 flex items-center justify-center gap-2 border-t border-[#D8D3C9] pt-6">
-                  <ShieldCheck className="h-4 w-4 text-[#36A852]" strokeWidth={1.5} />
+                  <ShieldCheck className="h-4 w-4 text-[#FF7A59]" strokeWidth={1.5} />
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#686A64]">
                     Einmal-Code · Verschlüsselt
                   </span>

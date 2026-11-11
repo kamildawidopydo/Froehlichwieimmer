@@ -342,7 +342,7 @@ const Navigation = () => {
                   <Link
                     to="/register"
                     data-testid="nav-register-btn"
-                    className="inline-flex shrink-0 cursor-pointer items-center rounded-md bg-[rgb(var(--bank-accent))] px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-[rgb(var(--bank-accent-strong))]"
+                    className="inline-flex shrink-0 cursor-pointer items-center rounded-md bg-[rgb(var(--bank-primary))] px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-[rgb(var(--bank-primary-hover))]"
                   >
                     <span className="min-[1400px]:hidden">{navActions.registerShort}</span>
                     <span className="hidden min-[1400px]:inline">{navActions.register}</span>

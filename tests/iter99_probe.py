@@ -1,5 +1,5 @@
 import requests, json, sys
-B = "https://finance-platform-v2.preview.emergentagent.com"
+B = "https://invest-portal-180--8qn7tg8i.preview.emergentagent.com"
 def login(e, p):
     s = requests.Session()
     r = s.post(f"{B}/api/auth/login", json={"email": e, "password": p}); print(e, r.status_code)

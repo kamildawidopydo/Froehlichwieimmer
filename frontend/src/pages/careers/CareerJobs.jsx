@@ -15,9 +15,9 @@ const Group = ({ title, options, value, onPick, testid }) => options.length === 
     <div className="space-y-1">
       {[['', 'Alle'], ...options].map(([v, l]) => (
         <button key={v || 'all'} type="button" onClick={() => onPick(v)} data-testid={`${testid}-${v || 'all'}`}
-          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors ${value === v ? 'bg-[#36A852]/10 font-semibold text-[#1E222C]' : 'text-[#444] hover:bg-black/[0.03]'}`}>
-          <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${value === v ? 'border-[#36A852]' : 'border-black/20'}`}>
-            {value === v && <span className="h-2 w-2 rounded-full bg-[#36A852]" />}
+          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors ${value === v ? 'bg-[#FF7A59]/10 font-semibold text-[#1E222C]' : 'text-[#444] hover:bg-black/[0.03]'}`}>
+          <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${value === v ? 'border-[#FF7A59]' : 'border-black/20'}`}>
+            {value === v && <span className="h-2 w-2 rounded-full bg-[#FF7A59]" />}
           </span>{l}
         </button>
       ))}
@@ -65,19 +65,19 @@ export default function CareerJobs() {
         <form onSubmit={(e) => { e.preventDefault(); apply(filters); }} role="search"
           className="flex flex-wrap gap-2 rounded-2xl bg-white p-2.5 shadow-[0_30px_60px_-30px_rgba(30,34,44,0.5)] sm:flex-nowrap" data-testid="job-search-form">
           <label className="flex basis-full items-center gap-3 rounded-xl bg-[#F7F5F0] px-4 sm:flex-1 sm:basis-auto">
-            <Search size={18} className="shrink-0 text-[#36A852]" />
+            <Search size={18} className="shrink-0 text-[#FF7A59]" />
             <input className="w-full bg-transparent py-3.5 text-[15px] outline-none" placeholder="Jobtitel oder Stichwort" aria-label="Jobtitel oder Stichwort"
               value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} data-testid="job-search-q" />
           </label>
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-[#F7F5F0] px-4 sm:w-60 sm:flex-none">
-            <MapPin size={18} className="shrink-0 text-[#36A852]" />
+            <MapPin size={18} className="shrink-0 text-[#FF7A59]" />
             <select className="w-full cursor-pointer bg-transparent py-3.5 text-[15px] outline-none" aria-label="Arbeitsort" value={filters.location}
               onChange={(e) => apply({ ...filters, location: e.target.value })} data-testid="job-search-location">
               <option value="">Alle Arbeitsorte</option>
               {data.locations.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
           </label>
-          <button type="submit" className="rounded-xl bg-[#36A852] px-5 text-[15px] font-semibold text-white hover:bg-[#2E9446] sm:px-7" data-testid="job-search-submit">
+          <button type="submit" className="rounded-xl bg-[#FF7A59] px-5 text-[15px] font-semibold text-white hover:bg-[#2E9446] sm:px-7" data-testid="job-search-submit">
             <span className="hidden sm:inline">Stellenangebote finden</span><Search size={18} className="sm:hidden" />
           </button>
         </form>
@@ -96,19 +96,19 @@ export default function CareerJobs() {
               <button type="button" onClick={() => setShowFilters(true)} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/10 bg-white px-4 py-2 text-sm lg:hidden" data-testid="job-filter-open">
                 <SlidersHorizontal size={15} /> Filter{activeCount > 0 && ` (${activeCount})`}
               </button>
-              {(activeCount > 0 || filters.q) && <button type="button" onClick={() => apply(EMPTY)} className="text-sm font-medium text-[#36A852]" data-testid="job-filter-reset">Zurücksetzen</button>}
+              {(activeCount > 0 || filters.q) && <button type="button" onClick={() => apply(EMPTY)} className="text-sm font-medium text-[#FF7A59]" data-testid="job-filter-reset">Zurücksetzen</button>}
               <select value={filters.sort} onChange={(e) => apply({ ...filters, sort: e.target.value })} className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm" data-testid="job-sort-select" aria-label="Sortierung">
                 <option value="newest">Neueste zuerst</option>
                 <option value="title">Alphabetisch</option>
               </select>
             </div>
           </div>
-          {loading ? <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#36A852]" /></div>
+          {loading ? <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#FF7A59]" /></div>
             : data.items.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-black/10 bg-white p-12 text-center" data-testid="job-results-empty">
-                <SearchX className="mx-auto text-[#36A852]" />
+                <SearchX className="mx-auto text-[#FF7A59]" />
                 <p className="mt-3 text-[#555]">Keine passenden Stellen gefunden.</p>
-                <button type="button" onClick={() => apply(EMPTY)} className="mt-5 inline-block rounded-full bg-[#36A852] px-6 py-3 text-sm font-semibold text-white" data-testid="job-empty-reset">Filter zurücksetzen</button>
+                <button type="button" onClick={() => apply(EMPTY)} className="mt-5 inline-block rounded-full bg-[#FF7A59] px-6 py-3 text-sm font-semibold text-white" data-testid="job-empty-reset">Filter zurücksetzen</button>
               </div>
             ) : <div className="space-y-3">{data.items.map((j, i) => <JobRow key={j.id} job={j} index={i} />)}</div>}
         </div>
@@ -119,7 +119,7 @@ export default function CareerJobs() {
           <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-4" onClick={(e) => e.stopPropagation()} data-testid="job-filter-sheet">
             <div className="flex items-center justify-between"><p className="text-lg font-semibold">Filter</p><button type="button" onClick={() => setShowFilters(false)} aria-label="Schließen"><X /></button></div>
             {filterPanel}
-            <button type="button" onClick={() => setShowFilters(false)} className="mt-2 w-full rounded-full bg-[#36A852] py-3.5 font-semibold text-white" data-testid="job-filter-apply">{data.items.length} {data.items.length === 1 ? 'Stelle' : 'Stellen'} anzeigen</button>
+            <button type="button" onClick={() => setShowFilters(false)} className="mt-2 w-full rounded-full bg-[#FF7A59] py-3.5 font-semibold text-white" data-testid="job-filter-apply">{data.items.length} {data.items.length === 1 ? 'Stelle' : 'Stellen'} anzeigen</button>
           </div>
         </div>
       )}

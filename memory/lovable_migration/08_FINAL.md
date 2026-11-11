@@ -78,7 +78,7 @@
 
 ## Links
 
-- Preview: https://finance-platform-v2.preview.emergentagent.com
+- Preview: https://invest-portal-180--8qn7tg8i.preview.emergentagent.com
 - Prod (nach Deploy): https://finance-platform-v2.emergent.host
 - Deployment-Job: 4cb1a3eb-243a-47a8-a2cd-9c32d6e04c42 (erste Runde)
 - Deployment-Job: Finale Runde läuft parallel zu diesem Report

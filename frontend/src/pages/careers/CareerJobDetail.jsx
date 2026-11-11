@@ -14,7 +14,7 @@ const Block = ({ title, items, text, testid }) => (
       <ul className="mt-5 space-y-3">
         {items.map((t) => (
           <li key={t} className="flex gap-3 text-[15px] leading-relaxed text-[#333]">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#36A852]/12"><Check size={12} className="text-[#36A852]" /></span>{t}
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FF7A59]/12"><Check size={12} className="text-[#FF7A59]" /></span>{t}
           </li>
         ))}
       </ul>
@@ -29,11 +29,11 @@ const ProcessBlock = ({ enabled }) => (
     <h2 className="font-display text-2xl text-[#1E222C]">Informationen zum Bewerbungsprozess</h2>
     <ol className="mt-5 space-y-3 text-[15px] leading-relaxed text-[#333]">
       {['Sie bewerben sich online über unser Bewerbungsformular – Lebenslauf als PDF, weitere Unterlagen optional.', 'Sie erhalten eine Eingangsbestätigung per E-Mail.', 'Wir sichten Ihre Unterlagen sorgfältig.', 'Bei passender Qualifikation melden wir uns für ein persönliches Kennenlernen.'].map((t, i) => (
-        <li key={t} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#36A852]/12 text-xs font-semibold text-[#2E8B45]">{i + 1}</span>{t}</li>
+        <li key={t} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF7A59]/12 text-xs font-semibold text-[#2E8B45]">{i + 1}</span>{t}</li>
       ))}
     </ol>
     {!enabled && <p className="mt-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="job-detail-apply-disabled">Online-Bewerbungen sind derzeit noch nicht freigeschaltet.</p>}
-    <p className="mt-4 text-sm text-[#686A64]">Informationen zur Verarbeitung Ihrer Daten finden Sie in den <Link to="/karriere/datenschutz" className="font-semibold text-[#36A852] underline">Datenschutzhinweisen für Bewerber</Link>.</p>
+    <p className="mt-4 text-sm text-[#686A64]">Informationen zur Verarbeitung Ihrer Daten finden Sie in den <Link to="/karriere/datenschutz" className="font-semibold text-[#FF7A59] underline">Datenschutzhinweisen für Bewerber</Link>.</p>
   </section>
 );
 
@@ -47,11 +47,11 @@ export default function CareerJobDetail() {
       .then((r) => setJob(r.data)).catch(() => setJob(null));
   }, [slug, status.is_staff]);
 
-  if (job === undefined) return <div className="flex justify-center py-32"><Loader2 className="animate-spin text-[#36A852]" /></div>;
+  if (job === undefined) return <div className="flex justify-center py-32"><Loader2 className="animate-spin text-[#FF7A59]" /></div>;
   if (!job) return (
     <div className="py-32 text-center" data-testid="job-detail-not-found">
       <h1 className="font-display text-3xl">Diese Stelle ist nicht verfügbar.</h1>
-      <Link to="/karriere/stellen" className="mt-6 inline-block font-semibold text-[#36A852]">Zu allen Stellenangeboten</Link>
+      <Link to="/karriere/stellen" className="mt-6 inline-block font-semibold text-[#FF7A59]">Zu allen Stellenangeboten</Link>
     </div>
   );
 
@@ -69,7 +69,7 @@ export default function CareerJobDetail() {
     [Globe, 'Internetauftritt', 'www.essenceinvest.com'],
   ];
   const applyLink = `/karriere/bewerben?stelle=${job.slug}&ort=${encodeURIComponent(job.location || '')}`;
-  const ApplyBtn = ({ className, testid }) => <Link to={applyLink} className={`${className} bg-[#36A852] text-white`} data-testid={testid}>Jetzt bewerben</Link>;
+  const ApplyBtn = ({ className, testid }) => <Link to={applyLink} className={`${className} bg-[#FF7A59] text-white`} data-testid={testid}>Jetzt bewerben</Link>;
   const heroImg = CAREER_PATHS.find((p) => p.level === job.level)?.image || '/assets/careers/hero.jpg';
   const share = async () => {
     const url = window.location.href;
@@ -109,7 +109,7 @@ export default function CareerJobDetail() {
             <h2 className="font-display text-2xl text-[#1E222C]">Arbeitsort und Beschäftigungsmodell</h2>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {workFacts.map(([Icon, k, v]) => (
-                <div key={k} className="flex gap-3 rounded-xl bg-[#F7F5F0] p-4"><Icon size={18} className="mt-0.5 shrink-0 text-[#36A852]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
+                <div key={k} className="flex gap-3 rounded-xl bg-[#F7F5F0] p-4"><Icon size={18} className="mt-0.5 shrink-0 text-[#FF7A59]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
               ))}
             </dl>
             {job.employment_type?.includes(' oder ') && <p className="mt-4 text-sm text-[#686A64]" data-testid="job-detail-contract-note">Die endgültige Vertragsform wird im Rahmen des Bewerbungsprozesses individuell festgelegt.</p>}
@@ -121,7 +121,7 @@ export default function CareerJobDetail() {
           <div className="rounded-2xl border border-black/5 bg-white p-6">
             <dl className="space-y-4">
               {facts.map(([Icon, k, v]) => (
-                <div key={k} className="flex gap-3"><Icon size={18} className="mt-0.5 text-[#36A852]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
+                <div key={k} className="flex gap-3"><Icon size={18} className="mt-0.5 text-[#FF7A59]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
               ))}
             </dl>
             <ApplyBtn className="mt-6 block rounded-full py-3.5 text-center font-semibold" testid="job-detail-apply-side" />

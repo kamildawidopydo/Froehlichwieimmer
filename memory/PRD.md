@@ -124,7 +124,7 @@ User betreibt eine Pan-European Savings/Credit-Comparison-Plattform „essencein
 
 ## 2. Aktuelle Status (Oktober 2026)
 
-- **Preview-URL**: https://finance-platform-v2.preview.emergentagent.com
+- **Preview-URL**: https://invest-portal-180--8qn7tg8i.preview.emergentagent.com
 - **Production-URL**: https://finance-platform-v2.emergent.host (Deployment läuft)
 - **Custom-Domain**: `essenceinvest.com` zeigt aktuell noch auf Lovable (DNS-Umzug steht an)
 

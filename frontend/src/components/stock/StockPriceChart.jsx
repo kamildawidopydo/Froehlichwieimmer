@@ -179,7 +179,7 @@ function ChartCanvas({ points, positive, currency, range }) {
     setTip({ idx, x: xs[idx], y: ys[idx] });
   };
 
-  const stroke = positive ? '#36A852' : '#DC2626';
+  const stroke = positive ? '#FF7A59' : '#DC2626';
   const fill = positive ? 'rgba(54,168,82,0.08)' : 'rgba(220,38,38,0.08)';
   const areaPath = `${path} L${xs[xs.length - 1].toFixed(2)},${H - PAD.b} L${xs[0].toFixed(2)},${H - PAD.b} Z`;
 

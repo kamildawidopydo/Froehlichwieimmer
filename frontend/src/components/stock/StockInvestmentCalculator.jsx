@@ -277,7 +277,7 @@ function NormalisedChart({ points, stockPositive, stockLabel, benchLabel }) {
   const stockPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(2)},${y(p.stock).toFixed(2)}`).join(' ');
   const benchPts = points.map((p, i) => (p.bench != null ? { i, v: p.bench } : null)).filter(Boolean);
   const benchPath = benchPts.map((p, k) => `${k === 0 ? 'M' : 'L'}${x(p.i).toFixed(2)},${y(p.v).toFixed(2)}`).join(' ');
-  const stockColor = stockPositive ? '#36A852' : '#DC2626';
+  const stockColor = stockPositive ? '#FF7A59' : '#DC2626';
   const benchColor = 'currentColor';
   return (
     <div className="mt-6">

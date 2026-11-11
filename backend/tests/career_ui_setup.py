@@ -4,9 +4,9 @@ import os
 from datetime import date, timedelta
 import requests
 
-BASE = "https://finance-platform-v2.preview.emergentagent.com/api/careers"
+BASE = "https://invest-portal-180--8qn7tg8i.preview.emergentagent.com/api/careers"
 s = requests.Session()
-s.post("https://finance-platform-v2.preview.emergentagent.com/api/auth/login", json={"email": "admin@kapitalmitte.com", "password": "admin123"})
+s.post("https://invest-portal-180--8qn7tg8i.preview.emergentagent.com/api/auth/login", json={"email": "admin@kapitalmitte.com", "password": "admin123"})
 s.headers["Authorization"] = f"Bearer {s.cookies.get('access_token')}"
 if sys.argv[1] == "up":
     print(s.put(f"{BASE}/admin/settings", json={"site_public": False, "applications_enabled": True, "retention_days": 180}).status_code)

@@ -15,7 +15,7 @@ const NAV = [
 export default function RecruitingLayout() {
   const { user, loading, logout } = useAuth();
   const { pathname, search } = useLocation();
-  if (loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-[#36A852]" /></div>;
+  if (loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-[#FF7A59]" /></div>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (user.must_change_password) return <Navigate to="/reset-password?mode=force" replace />;
   if (!['admin', 'recruiting'].includes(user.role)) return <Navigate to="/" replace />;
@@ -27,7 +27,7 @@ export default function RecruitingLayout() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandLogo alt="Essence Invest" imgClassName="h-[36px] w-auto max-w-[50vw] object-contain object-left sm:h-[40px]" />
-            <span className="hidden text-xs font-semibold uppercase tracking-[0.16em] text-[#36A852] sm:inline">Recruiting</span>
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.16em] text-[#FF7A59] sm:inline">Recruiting</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <Link to="/karriere" target="_blank" className="hidden items-center gap-1 rounded-full border border-black/10 px-3 py-1.5 sm:inline-flex" data-testid="recruiting-preview-link"><ExternalLink size={14} /> Karriereseite</Link>
@@ -38,7 +38,7 @@ export default function RecruitingLayout() {
         <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 lg:px-8">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} data-testid={`recruiting-nav-${label.toLowerCase().replace(/[^a-z]/g, '')}`}
-              className={({ isActive }) => `inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${isActive ? 'border-[#36A852] text-[#1E222C]' : 'border-transparent text-[#686A64] hover:text-[#1E222C]'}`}>
+              className={({ isActive }) => `inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${isActive ? 'border-[#FF7A59] text-[#1E222C]' : 'border-transparent text-[#686A64] hover:text-[#1E222C]'}`}>
               <Icon size={15} />{label}
             </NavLink>
           ))}

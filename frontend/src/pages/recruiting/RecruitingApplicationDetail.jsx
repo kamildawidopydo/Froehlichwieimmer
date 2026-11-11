@@ -41,7 +41,7 @@ export default function RecruitingApplicationDetail() {
         <div className="space-y-6">
           <section className="rounded-2xl border border-black/5 bg-white p-6">
             <dl>
-              <Row k="E-Mail" v={<a href={`mailto:${a.email}`} className="text-[#36A852]">{a.email}</a>} />
+              <Row k="E-Mail" v={<a href={`mailto:${a.email}`} className="text-[#FF7A59]">{a.email}</a>} />
               <Row k="Telefon" v={a.phone} />
               <Row k="Gewünschter Arbeitsort" v={a.preferred_location} />
               <Row k="Berufserfahrung" v={a.experience} />
@@ -53,7 +53,7 @@ export default function RecruitingApplicationDetail() {
             <h2 className="font-semibold">Unterlagen</h2>
             {a.files.length === 0 ? <p className="mt-3 text-sm text-[#686A64]">Keine Dokumente hochgeladen.</p> : a.files.map((f) => (
               <a key={f.file_id} href={fileUrl(f.file_id)} className="mt-3 flex items-center justify-between rounded-xl border border-black/5 px-4 py-3 text-sm hover:bg-black/[0.02]" data-testid={`app-file-${f.file_id}`}>
-                <span className="truncate">{f.kind === 'cv' ? 'Lebenslauf · ' : ''}{f.name}</span><Download size={15} className="text-[#36A852]" />
+                <span className="truncate">{f.kind === 'cv' ? 'Lebenslauf · ' : ''}{f.name}</span><Download size={15} className="text-[#FF7A59]" />
               </a>
             ))}
           </section>
@@ -68,10 +68,10 @@ export default function RecruitingApplicationDetail() {
           <section className="rounded-2xl border border-black/5 bg-white p-6">
             <h2 className="font-semibold">Interne Notizen</h2>
             <textarea rows={3} className="mt-3 w-full rounded-lg border border-black/10 px-3 py-2 text-sm" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz hinzufügen…" data-testid="app-detail-note-input" />
-            <button type="button" disabled={!note.trim()} onClick={() => { patch({ note }, 'Notiz gespeichert'); setNote(''); }} className="mt-2 rounded-full bg-[#36A852] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" data-testid="app-detail-note-save">Notiz speichern</button>
+            <button type="button" disabled={!note.trim()} onClick={() => { patch({ note }, 'Notiz gespeichert'); setNote(''); }} className="mt-2 rounded-full bg-[#FF7A59] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" data-testid="app-detail-note-save">Notiz speichern</button>
             <ul className="mt-4 space-y-3">
               {[...a.notes].reverse().map((n, i) => (
-                <li key={i} className={`rounded-lg p-3 text-sm ${n.system ? 'bg-black/[0.03] text-[#686A64]' : 'bg-[#36A852]/8'}`} data-testid="app-detail-note">
+                <li key={i} className={`rounded-lg p-3 text-sm ${n.system ? 'bg-black/[0.03] text-[#686A64]' : 'bg-[#FF7A59]/8'}`} data-testid="app-detail-note">
                   <p className="whitespace-pre-wrap">{n.text}</p>
                   <p className="mt-1 text-xs text-[#686A64]">{n.author} · {new Date(n.at).toLocaleString('de-DE')}</p>
                 </li>

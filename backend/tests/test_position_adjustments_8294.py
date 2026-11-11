@@ -4,7 +4,7 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://finance-platform-v2.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://invest-portal-180--8qn7tg8i.preview.emergentagent.com").rstrip("/")
 
 ADMIN_EMAIL = "patron@froehlich-vermoegensberatung.de"
 ADMIN_PASS = "500Euro!"

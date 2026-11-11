@@ -13,7 +13,7 @@ const RANGES = [
   { key: '5y', label: '5 Jahre' },
 ];
 
-const SERIES_COLORS = ['#36A852', '#B98E3C', '#4A5C6C', '#8B3A62']; // green/gold/graphite/plum
+const SERIES_COLORS = ['#FF7A59', '#B98E3C', '#4A5C6C', '#8B3A62']; // green/gold/graphite/plum
 const BENCH_COLOR = '#94A3B8';
 
 const fmtPct = (v, digits = 2) => {

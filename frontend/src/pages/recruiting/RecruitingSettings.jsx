@@ -32,7 +32,7 @@ const Team = () => {
       <form onSubmit={add} className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input required className="flex-1 rounded-lg border border-black/10 px-3 py-2 text-sm" placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} data-testid="team-name" />
         <input required type="email" className="flex-1 rounded-lg border border-black/10 px-3 py-2 text-sm" placeholder="E-Mail" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} data-testid="team-email" />
-        <button type="submit" className="rounded-full bg-[#36A852] px-4 py-2 text-sm font-semibold text-white" data-testid="team-add">Zugang anlegen</button>
+        <button type="submit" className="rounded-full bg-[#FF7A59] px-4 py-2 text-sm font-semibold text-white" data-testid="team-add">Zugang anlegen</button>
       </form>
       {created && (
         <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm" data-testid="team-created">
@@ -84,7 +84,7 @@ export default function RecruitingSettings() {
           <label className="text-sm"><span className="mb-1 block font-medium">Aufbewahrungsfrist (Tage)</span>
             <input type="number" min={30} max={3650} className="w-full rounded-lg border border-black/10 px-3 py-2" value={s.retention_days} onChange={(e) => setS({ ...s, retention_days: e.target.value })} data-testid="settings-retention-days" /></label>
         </div>
-        <button type="button" onClick={() => save(s)} className="mt-4 rounded-full bg-[#36A852] px-5 py-2 text-sm font-semibold text-white" data-testid="settings-save">Speichern</button>
+        <button type="button" onClick={() => save(s)} className="mt-4 rounded-full bg-[#FF7A59] px-5 py-2 text-sm font-semibold text-white" data-testid="settings-save">Speichern</button>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F7F5F0] p-4 text-sm">
           <span data-testid="settings-expired-count">{s.expired_count} Bewerbung(en) überschreiten die Aufbewahrungsfrist.</span>
           <button type="button" disabled={!s.expired_count} onClick={runRetention} className="rounded-full border border-rose-200 px-4 py-2 text-rose-700 disabled:opacity-40" data-testid="settings-run-retention">Jetzt löschen</button>

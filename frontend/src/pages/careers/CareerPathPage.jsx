@@ -30,11 +30,11 @@ export default function CareerPathPage() {
         <div>
           <h2 className="font-display text-3xl">Ihr Weg zur Fröhlich Vermögensberatung GmbH<DraftNote show={status.is_staff} /></h2>
           <p className="mt-4 leading-relaxed text-[#555]">{path.intro}</p>
-          <Link to={`/karriere/stellen?level=${path.level}`} className="mt-8 inline-block rounded-full bg-[#36A852] px-7 py-3.5 font-semibold text-white" data-testid="career-path-jobs-btn">Passende Stellenangebote</Link>
+          <Link to={`/karriere/stellen?level=${path.level}`} className="mt-8 inline-block rounded-full bg-[#FF7A59] px-7 py-3.5 font-semibold text-white" data-testid="career-path-jobs-btn">Passende Stellenangebote</Link>
         </div>
         <ul className="space-y-3 rounded-2xl border border-black/5 bg-white p-7">
           {path.points.map((p) => (
-            <li key={p} className="flex gap-3"><Check size={18} className="mt-0.5 text-[#36A852]" />{p}</li>
+            <li key={p} className="flex gap-3"><Check size={18} className="mt-0.5 text-[#FF7A59]" />{p}</li>
           ))}
         </ul>
       </section>
