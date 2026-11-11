@@ -1,0 +1,53 @@
+{
+  "summary": "Frontend-only visual QA of the new 2026 palette (navy/petrol/hellblau/cream/coral/peach/green/grey). I scanned computed styles with Playwright on 32 public routes and 19 dashboard routes, looking for old colours (#36A852, #4C7CBA, beige) and low-contrast text. I also checked dark mode (dashboard, depot, home) and mobile at 390px (home, dashboard, sidebar drawer). The palette is applied correctly almost everywhere: body bg is hellblau, cards are cream #FFF8F5, text is navy #0F2D56, nav-register-btn is coral rgb(255,122,89), active sidebar items are coral, positive values are #22C55E and borders are #E5E7EB. No layout regressions, no horizontal overflow on mobile and no JS errors were introduced. Remaining problems: leftovers of the old palette (the career section and one SVG), 2 dark-mode text-visibility bugs (both pre-existing, not new), and WCAG contrast weaknesses that come with the requested palette itself.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home page bonus section 'Jetzt Bonus sichern.' (DARK MODE)", "issue": "The section uses bg-bank-mint, and --bank-mint is not overridden in .dark, so it stays light peach rgb(255,230,216) while the headline/body text turn light (#F5F2EA). The headline is almost invisible (contrast 1.07:1). This was already the case before (light mint). Fix: add --bank-mint to the .dark block (e.g. 60 34 28).", "selector": "section.bg-bank-mint", "priority": "HIGH"},
+      {"component": "Mein Depot chart toggle 'Vermögen' (DARK MODE)", "issue": "The active toggle uses 'bg-bank-text text-white'. In dark mode --bank-text is light rgb(241,245,250), so the white label is invisible (1.09:1). The same pattern breaks the '— Kundendokumente / Risiken der Kapitalanlage / Freistellungsauftrag / Informationsbogen' items on the depot page.", "selector": "[data-testid='mein-depot-metric-total']", "priority": "MEDIUM"},
+      {"component": "/produkte/tagesgeld hero secondary CTA 'Zinsrechner'", "issue": "The secondary link sits on a dark photo overlay and is barely readable in light mode (screenshot).", "selector": "hero a 'Zinsrechner'", "priority": "LOW"},
+      {"component": "/produkte/festgeld image banner kicker 'Regulierte Partnerbanken'", "issue": "Petrol text-bank-accent rgb(14,139,141) on a dark photo is nearly invisible.", "selector": ".text-bank-accent (font-mono 10px kicker over image)", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Old palette leftovers (not partner-bank pages)", "issues": [
+        "Career pages: CareerHome/CareerJobs/CareerJobDetail/CareerApply/CareerAbout/CareerPathPage/CareerPrivacy plus components/careers/* (CareerLayout, CareerSections, JobCard, JobSearchBar, JobsPerspectives, EmployerProfile, JobsEmptyState) hardcode a warm beige page bg bg-[#F7F5F0], dark hero bg-[#1E222C], text-[#1E222C] and grey text-[#686A64]. /karriere shows a beige page instead of hellblau.",
+        "/kredit 'So einfach geht's' illustration: components/credit/CreditProcessSteps.jsx hardcodes the old green rgb(54,168,82) in roughly 10 SVG fill/stroke attributes, so it is clearly visible old green.",
+        "pages/DokumentHochladen.js uses hardcoded warm greys text-[#686A64], text-[#252722] and border-[#D8D3C9]. components/VisitorWelcomeGate.jsx also contains old warm hex values.",
+        "pages/recruiting/* (internal recruiting area) still uses the old #F7F5F0/#1E222C palette.",
+        "index.css ~line 1017: dot-pattern SVG still uses fill %234C7CBA (old blue), but at 0.04 opacity, so it is practically invisible."
+      ]},
+      {"screen": "Palette-inherent contrast (WCAG AA)", "issues": [
+        "Coral #FF7A59 as TEXT on hellblau or cream is about 2.3:1 (links 'Vergessen?', 'Registrieren', 'Anmelden', 'Alle Aktien', kicker labels). Below AA 4.5:1. If text links/labels should stay coral, consider the darker #D4512F (--bank-primary-strong).",
+        "Gold/peach-tone kickers #F08C64 (THEMEN chips, news category kickers) are about 2.1:1.",
+        "Positive-return green #22C55E as text on cream is about 2.2:1 (e.g. '+321,00 €' on the login teaser). Readable but below AA; a darker green such as #15803D for text would pass."
+      ]},
+      {"screen": "Consistency (minor)", "issues": [
+        "Some primary CTAs are navy, not coral: Festgeld hero 'Festgeldangebote vergleichen', Newsletter 'Kostenlos abonnieren', and the active depot filter chip 'Alle'.",
+        "Profile settings sub-nav: the active 'Konto' item has a navy left border, not coral.",
+        ".dark .dashboard-theme still sets --bank-signature to blue 125 165 206."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Dark mode: add --bank-mint (and --bank-primary-tint if needed) overrides in .dark so bg-bank-mint sections (home bonus banner) are dark with readable text.",
+    "Dark mode: replace 'bg-bank-text text-white' toggles on Mein Depot (Vermögen/Gesamt G/V chart toggle and document list items) with tokens that invert properly (e.g. bg-bank-ink text-bank-on-ink or bg-bank-primary text-white).",
+    "Recolour CreditProcessSteps.jsx SVG: rgb(54,168,82) -> coral/petrol tokens.",
+    "Migrate career pages and components (bg-[#F7F5F0], bg-[#1E222C], text-[#1E222C], text-[#686A64]) and DokumentHochladen.js / VisitorWelcomeGate.jsx warm-grey hex values to the new palette tokens.",
+    "Optional: fix the old-blue dot pattern at index.css ~1017 (%234C7CBA).",
+    "Optional (accessibility): use a darker coral (#D4512F) and darker green for small TEXT, keeping #FF7A59 and #22C55E for fills, buttons and icons.",
+    "Improve contrast of hero overlay texts on /produkte/tagesgeld ('Zinsrechner') and /produkte/festgeld (petrol kicker over the photo)."
+  ],
+  "critical_code_review_comments": [
+    "index.css: the .dark block has no --bank-mint override, so every bg-bank-mint surface stays light in dark mode.",
+    "The end-of-file override '.bg-bank-accent -> --bank-primary' makes the class name misleading (bank-accent is petrol, but the class paints coral). It works, but text-bank-accent / border-bank-accent stay petrol while bg-bank-accent is coral. This is intentional per E1, just be aware of it.",
+    "There are many hardcoded hex values in careers/recruiting and DokumentHochladen that bypass the tokens, so palette changes will keep missing them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "88% (palette applied correctly on 47/51 scanned routes; 4 routes with leftovers or contrast issues, plus 2 dark-mode visibility bugs)"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login as tester@mester.de / HHHKKK222. Welcome modal: [role=dialog] select nth(1) pick index 1, then click 'Akzeptieren'. Login testids: login-email-input, login-password-input, login-submit-btn. The dark toggle has no testid: button[aria-label='Dunkles Design aktivieren']. Computed light body bg is rgb(232,244,248) (approx. #E6F3F7). 401 console errors on public pages are the anonymous auth check (expected). 404s on /dashboard/ipo are external favicon/unavatar logos (not related). Re-check: /karriere bg, /kredit SVG, dark home bonus section, dark depot 'Vermögen' toggle."
+}

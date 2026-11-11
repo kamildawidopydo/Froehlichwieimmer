@@ -505,3 +505,8 @@ Siehe `/app/memory/test_credentials.md`
 - `risk_note`-Badge auf der Kundenkarte entfernt (nur Rabobank hatte ihn). Risiken weiter unter „Produktdetails & Risiken“.
 - Kaufdialog (BondBuyDialog) zeigt vor der verbindlichen Bestätigung Kurzhinweis + ausführliche Risiken; Bestätigung erst nach Häkchen `bond-buy-risk-ack`. Nicht veröffentlicht.
 
+
+## 2026-11-11 — Neues Farbschema (nur Farben)
+- Palette: Dunkelblau #0F2D56 (Text), Petrol #0E8B8D (Akzente/Icons), Hellblau #E6F3F7 (Seiten-BG), Cremeweiß #FFF8F5 (Karten), Koralle #FF7A59 (Buttons/aktiv), Pfirsich #FFC7A8 (Flächen), Grün #22C55E (Gewinne), Hellgrau #E5E7EB (Rahmen)
+- Umgesetzt über zentrale Tokens in frontend/src/index.css (:root, .dark, .dashboard-theme) + Ersatz alter Hex-Werte (Karriere, Recruiting, Kredit-SVG, DokumentHochladen, WelcomeGate). Partnerbank-Dokumentseiten (Postbank/ING/bunq/BBVA/Knab) behalten Bankfarben.
+- Getestet: iteration_119 (32 öffentliche + 19 Dashboard-Routen)

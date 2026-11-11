@@ -86,7 +86,7 @@ export default function VisitorWelcomeGate() {
       aria-labelledby="visitor-welcome-title"
       data-testid="visitor-welcome-gate"
     >
-      <div className="flex max-h-[min(92vh,860px)] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl bg-[#F4F1EA] shadow-2xl">
+      <div className="flex max-h-[min(92vh,860px)] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl bg-[#FFF8F5] shadow-2xl">
         <div className="overflow-y-auto px-6 py-7 sm:px-10 sm:py-9">
           <h1
             id="visitor-welcome-title"
@@ -209,7 +209,7 @@ export default function VisitorWelcomeGate() {
           </div>
         </div>
 
-        <div className="flex shrink-0 justify-end border-t border-black/10 bg-[#EDE9E0] px-6 py-4 sm:px-10">
+        <div className="flex shrink-0 justify-end border-t border-black/10 bg-[#E5E7EB] px-6 py-4 sm:px-10">
           <Button
             type="button"
             disabled={!canAccept}

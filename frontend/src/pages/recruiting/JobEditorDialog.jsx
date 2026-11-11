@@ -10,7 +10,7 @@ const toText = (j) => ({ ...EMPTY, ...j, levels: j.levels?.length ? j.levels : [
 const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
 
 const L = ({ label, children, hint }) => (
-  <label className="block text-sm"><span className="mb-1 block font-medium">{label}</span>{children}{hint && <span className="mt-1 block text-xs text-[#686A64]">{hint}</span>}</label>
+  <label className="block text-sm"><span className="mb-1 block font-medium">{label}</span>{children}{hint && <span className="mt-1 block text-xs text-[#3F5675]">{hint}</span>}</label>
 );
 
 export default function JobEditorDialog({ job, open, onClose, onSaved }) {

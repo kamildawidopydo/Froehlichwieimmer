@@ -218,7 +218,7 @@ const DokumentHochladen = () => {
           <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center px-6 py-16">
             <div className="topo-pattern pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden />
             <div className="relative z-10 w-full max-w-md">
-              <div className="relative border border-[#D8D3C9] bg-[#FBFAF7] px-7 py-12 shadow-[0_1px_3px_rgba(37,39,34,0.04),0_10px_28px_-8px_rgba(37,39,34,0.10)] sm:px-12 sm:py-14">
+              <div className="relative border border-[#E5E7EB] bg-[#FBFAF7] px-7 py-12 shadow-[0_1px_3px_rgba(37,39,34,0.04),0_10px_28px_-8px_rgba(37,39,34,0.10)] sm:px-12 sm:py-14">
                 <div className="mb-9 flex flex-col items-center text-center">
                   <div className="mb-6 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#B58A52]/40 bg-white">
                     <Lock className="h-7 w-7 text-[#B58A52]" strokeWidth={1.4} />
@@ -226,17 +226,17 @@ const DokumentHochladen = () => {
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.32em] text-[#B58A52]">
                     Dokument · Upload
                   </p>
-                  <h1 className="mt-4 font-display text-[1.75rem] font-light text-[#252722]">
+                  <h1 className="mt-4 font-display text-[1.75rem] font-light text-[#0F2D56]">
                     Sicherer <em className="italic text-[#FF7A59]">Zugang</em>
                   </h1>
-                  <p className="mt-4 text-[13.5px] leading-relaxed text-[#686A64]">
+                  <p className="mt-4 text-[13.5px] leading-relaxed text-[#3F5675]">
                     Bitte geben Sie Ihren Namen und den Einmal-Zugangscode ein.
                   </p>
                 </div>
 
                 <form onSubmit={handleVerify} className="space-y-4">
                   <label className="block">
-                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#686A64]">
+                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#3F5675]">
                       Ihr Name
                     </span>
                     <input
@@ -245,11 +245,11 @@ const DokumentHochladen = () => {
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Vor- und Nachname"
                       autoComplete="name"
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
+                      className="block w-full border border-[#E5E7EB] bg-white px-5 py-4 text-center text-[15px] text-[#0F2D56] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#686A64]">
+                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#3F5675]">
                       Ihre E-Mail (für die Eingangsbestätigung)
                     </span>
                     <input
@@ -259,11 +259,11 @@ const DokumentHochladen = () => {
                       placeholder="name@beispiel.de"
                       autoComplete="email"
                       data-testid="doc-upload-email"
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center text-[15px] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
+                      className="block w-full border border-[#E5E7EB] bg-white px-5 py-4 text-center text-[15px] text-[#0F2D56] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#686A64]">
+                    <span className="mb-2 block text-center font-mono text-[10px] uppercase tracking-[0.24em] text-[#3F5675]">
                       Zugangscode
                     </span>
                     <input
@@ -272,7 +272,7 @@ const DokumentHochladen = () => {
                       onChange={(e) => setCode(e.target.value)}
                       placeholder="ABCD1234"
                       autoFocus
-                      className="block w-full border border-[#D8D3C9] bg-white px-5 py-4 text-center font-mono text-[15px] tracking-[0.18em] text-[#252722] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
+                      className="block w-full border border-[#E5E7EB] bg-white px-5 py-4 text-center font-mono text-[15px] tracking-[0.18em] text-[#0F2D56] placeholder-[#9B9A93] focus:border-[#FF7A59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A59]/30"
                     />
                   </label>
                   <button
@@ -285,9 +285,9 @@ const DokumentHochladen = () => {
                   </button>
                 </form>
 
-                <div className="mt-8 flex items-center justify-center gap-2 border-t border-[#D8D3C9] pt-6">
+                <div className="mt-8 flex items-center justify-center gap-2 border-t border-[#E5E7EB] pt-6">
                   <ShieldCheck className="h-4 w-4 text-[#FF7A59]" strokeWidth={1.5} />
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#686A64]">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#3F5675]">
                     Einmal-Code · Verschlüsselt
                   </span>
                 </div>

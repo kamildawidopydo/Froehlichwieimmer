@@ -12,7 +12,7 @@ const Kpi = ({ icon: Icon, label, value, testid }) => (
   <div className="rounded-2xl border border-black/5 bg-white p-5" data-testid={testid}>
     <Icon size={18} className="text-[#FF7A59]" />
     <p className="mt-3 text-3xl font-semibold tabular-nums">{value}</p>
-    <p className="text-sm text-[#686A64]">{label}</p>
+    <p className="text-sm text-[#3F5675]">{label}</p>
   </div>
 );
 
@@ -44,7 +44,7 @@ export default function RecruitingOverview() {
         </section>
         <section className="rounded-2xl border border-black/5 bg-white p-6">
           <h2 className="font-semibold">Bewerbungen pro Stelle</h2>
-          {s.per_job.length === 0 ? <p className="mt-4 text-sm text-[#686A64]">Noch keine Bewerbungen eingegangen.</p> : (
+          {s.per_job.length === 0 ? <p className="mt-4 text-sm text-[#3F5675]">Noch keine Bewerbungen eingegangen.</p> : (
             <div className="mt-4 space-y-3">
               {s.per_job.map((p) => (
                 <div key={p.job} data-testid="stat-per-job-row">

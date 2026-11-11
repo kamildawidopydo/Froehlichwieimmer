@@ -11,11 +11,11 @@ const EMPTY = { q: '', location: '', employment_type: '', level: '', area: '', s
 
 const Group = ({ title, options, value, onPick, testid }) => options.length === 0 ? null : (
   <fieldset className="border-b border-black/5 py-5 last:border-0" data-testid={testid}>
-    <legend className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-[#686A64]">{title}</legend>
+    <legend className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-[#3F5675]">{title}</legend>
     <div className="space-y-1">
       {[['', 'Alle'], ...options].map(([v, l]) => (
         <button key={v || 'all'} type="button" onClick={() => onPick(v)} data-testid={`${testid}-${v || 'all'}`}
-          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors ${value === v ? 'bg-[#FF7A59]/10 font-semibold text-[#1E222C]' : 'text-[#444] hover:bg-black/[0.03]'}`}>
+          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors ${value === v ? 'bg-[#FF7A59]/10 font-semibold text-[#0F2D56]' : 'text-[#444] hover:bg-black/[0.03]'}`}>
           <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${value === v ? 'border-[#FF7A59]' : 'border-black/20'}`}>
             {value === v && <span className="h-2 w-2 rounded-full bg-[#FF7A59]" />}
           </span>{l}
@@ -53,7 +53,7 @@ export default function CareerJobs() {
   return (
     <>
       <PageMeta title="Stellenangebote | Karriere bei der Fröhlich Vermögensberatung GmbH" description="Alle offenen Stellen der Fröhlich Vermögensberatung GmbH – filtern nach Karrierelevel, Beschäftigungsart und Standort." path="/karriere/stellen" />
-      <section className="relative isolate overflow-hidden bg-[#1E222C] pb-28 pt-14">
+      <section className="relative isolate overflow-hidden bg-[#0F2D56] pb-28 pt-14">
         <img src="/assets/careers/office.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30" />
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7BD58F]">Jobbörse</p>
@@ -64,12 +64,12 @@ export default function CareerJobs() {
       <div className="relative z-10 mx-auto -mt-12 max-w-7xl px-5 lg:px-8">
         <form onSubmit={(e) => { e.preventDefault(); apply(filters); }} role="search"
           className="flex flex-wrap gap-2 rounded-2xl bg-white p-2.5 shadow-[0_30px_60px_-30px_rgba(30,34,44,0.5)] sm:flex-nowrap" data-testid="job-search-form">
-          <label className="flex basis-full items-center gap-3 rounded-xl bg-[#F7F5F0] px-4 sm:flex-1 sm:basis-auto">
+          <label className="flex basis-full items-center gap-3 rounded-xl bg-[#E6F3F7] px-4 sm:flex-1 sm:basis-auto">
             <Search size={18} className="shrink-0 text-[#FF7A59]" />
             <input className="w-full bg-transparent py-3.5 text-[15px] outline-none" placeholder="Jobtitel oder Stichwort" aria-label="Jobtitel oder Stichwort"
               value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} data-testid="job-search-q" />
           </label>
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-[#F7F5F0] px-4 sm:w-60 sm:flex-none">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-[#E6F3F7] px-4 sm:w-60 sm:flex-none">
             <MapPin size={18} className="shrink-0 text-[#FF7A59]" />
             <select className="w-full cursor-pointer bg-transparent py-3.5 text-[15px] outline-none" aria-label="Arbeitsort" value={filters.location}
               onChange={(e) => apply({ ...filters, location: e.target.value })} data-testid="job-search-location">

@@ -172,6 +172,7 @@
     --bank-accent:         14 139 141;   /* #0E8B8D Petrol */
     --bank-accent-strong:  40 170 172;
     --bank-primary-tint:    60 34 28;
+    --bank-mint:            60 34 28;
     --bank-primary-soft:    40 26 22;
     /* Gold Akzent (Champagner) — für kleine Premium-Highlights. */
     --bank-gold:           200 163 106;  /* #C8A36A */
@@ -1014,7 +1015,7 @@
 
   /* Fine dot matrix — subtle texture (replaces organic grain) */
   .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='1' cy='1' r='0.65' fill='%234C7CBA' fill-opacity='0.04'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='1' cy='1' r='0.65' fill='%23FF7A59' fill-opacity='0.04'/%3E%3C/svg%3E");
     background-size: 24px 24px;
   }
 
@@ -1355,3 +1356,5 @@
 /* Palette 2026 — Buttons/aktive Flächen in Koralle */
 .bg-bank-accent { background-color: rgb(var(--bank-primary) / var(--tw-bg-opacity, 1)); }
 .hover\:bg-bank-accent-strong:hover { background-color: rgb(var(--bank-primary-hover) / var(--tw-bg-opacity, 1)); }
+
+.dark .bg-bank-text.text-white { color: rgb(15 45 86); }

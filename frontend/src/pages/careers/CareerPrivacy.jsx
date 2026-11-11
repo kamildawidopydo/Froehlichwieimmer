@@ -2,7 +2,7 @@ import React from 'react';
 import PageMeta from '@/components/PageMeta';
 
 const S = ({ title, children }) => (
-  <section className="mt-8"><h2 className="text-xl font-semibold text-[#1E222C]">{title}</h2><div className="mt-3 space-y-3 leading-relaxed text-[#444]">{children}</div></section>
+  <section className="mt-8"><h2 className="text-xl font-semibold text-[#0F2D56]">{title}</h2><div className="mt-3 space-y-3 leading-relaxed text-[#444]">{children}</div></section>
 );
 
 export default function CareerPrivacy() {

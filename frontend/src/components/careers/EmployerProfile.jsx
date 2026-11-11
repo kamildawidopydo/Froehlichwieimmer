@@ -25,10 +25,10 @@ export default function EmployerProfile({ showMore = true }) {
       <div className="grid gap-10 rounded-3xl border border-black/5 bg-white p-7 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:p-14">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Arbeitgeber</p>
-          <h2 className="mt-3 font-display text-3xl leading-tight text-[#1E222C] sm:text-4xl" data-testid="employer-profile-title">
+          <h2 className="mt-3 font-display text-3xl leading-tight text-[#0F2D56] sm:text-4xl" data-testid="employer-profile-title">
             Fröhlich Vermögensberatung GmbH – <span className="text-[#FF7A59]">Ihr möglicher zukünftiger Arbeitgeber</span>
           </h2>
-          <p className="mt-6 font-display text-xl text-[#1E222C]">Finanzielle Entscheidungen sind Vertrauenssache.</p>
+          <p className="mt-6 font-display text-xl text-[#0F2D56]">Finanzielle Entscheidungen sind Vertrauenssache.</p>
           {TEXT.map((t) => <p key={t} className="mt-4 leading-relaxed text-[#555]">{t}</p>)}
           <div className="mt-8 flex flex-wrap gap-3">
             {showMore && <Link to="/karriere/ueber-uns" className="rounded-full bg-[#FF7A59] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2E9446]" data-testid="employer-profile-more">Mehr über das Unternehmen</Link>}
@@ -37,9 +37,9 @@ export default function EmployerProfile({ showMore = true }) {
         </div>
         <dl className="grid content-start gap-3 sm:grid-cols-2">
           {FACTS.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="flex gap-4 rounded-2xl bg-[#F7F5F0] p-5" data-testid={`employer-fact-${label.toLowerCase()}`}>
+            <div key={label} className="flex gap-4 rounded-2xl bg-[#E6F3F7] p-5" data-testid={`employer-fact-${label.toLowerCase()}`}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF7A59]/10"><Icon size={18} className="text-[#FF7A59]" /></span>
-              <div className="min-w-0"><dt className="text-xs text-[#686A64]">{label}</dt><dd className="mt-0.5 break-words font-medium leading-snug text-[#1E222C]">{value}</dd></div>
+              <div className="min-w-0"><dt className="text-xs text-[#3F5675]">{label}</dt><dd className="mt-0.5 break-words font-medium leading-snug text-[#0F2D56]">{value}</dd></div>
             </div>
           ))}
         </dl>

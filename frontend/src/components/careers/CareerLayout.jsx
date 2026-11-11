@@ -26,11 +26,11 @@ const Breadcrumb = ({ pathname }) => {
   if (parts[0] === 'stellen' && parts[1]) items.push({ to: pathname, label: 'Stellenanzeige' });
   return (
     <nav aria-label="Brotkrumen" className="border-b border-black/5 bg-white" data-testid="career-breadcrumb">
-      <ol className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-5 py-3 text-[13px] text-[#686A64] lg:px-8">
+      <ol className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-5 py-3 text-[13px] text-[#3F5675] lg:px-8">
         {items.map((it, i) => (
           <li key={it.to + i} className="flex items-center gap-1">
             {i > 0 && <ChevronRight size={13} />}
-            {i === items.length - 1 ? <span className="font-medium text-[#1E222C]">{it.label}</span>
+            {i === items.length - 1 ? <span className="font-medium text-[#0F2D56]">{it.label}</span>
               : <Link to={it.to} className="hover:text-[#FF7A59]" data-testid={`career-crumb-${i}`}>{it.label}</Link>}
           </li>
         ))}
@@ -45,19 +45,19 @@ const CareerLinks = () => (
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Karriere bei der Fröhlich Vermögensberatung GmbH</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} className="rounded-full border border-black/10 px-4 py-2 text-sm text-[#1E222C] transition-colors hover:border-[#FF7A59] hover:text-[#FF7A59]"
+          <Link key={l.to} to={l.to} className="rounded-full border border-black/10 px-4 py-2 text-sm text-[#0F2D56] transition-colors hover:border-[#FF7A59] hover:text-[#FF7A59]"
             data-testid={`career-link-${l.label.toLowerCase().replace(/[^a-z]/g, '')}`}>{l.label}</Link>
         ))}
       </div>
-      <p className="mt-6 text-xs text-[#686A64]">www.essenceinvest.com ist der Internetauftritt der Fröhlich Vermögensberatung GmbH.</p>
+      <p className="mt-6 text-xs text-[#3F5675]">www.essenceinvest.com ist der Internetauftritt der Fröhlich Vermögensberatung GmbH.</p>
     </div>
   </section>
 );
 
 const Closed = () => (
   <div className="flex min-h-[50vh] flex-col items-center justify-center px-6 text-center" data-testid="career-closed">
-    <h1 className="font-display text-4xl text-[#1E222C]">Unser Karriereportal ist in Vorbereitung.</h1>
-    <Link to="/" className="mt-8 rounded-full border border-[#1E222C]/15 px-6 py-3 text-sm font-semibold">Zur Startseite</Link>
+    <h1 className="font-display text-4xl text-[#0F2D56]">Unser Karriereportal ist in Vorbereitung.</h1>
+    <Link to="/" className="mt-8 rounded-full border border-[#0F2D56]/15 px-6 py-3 text-sm font-semibold">Zur Startseite</Link>
   </div>
 );
 
@@ -72,7 +72,7 @@ export default function CareerLayout() {
 
   const visible = status && (status.site_public || status.is_staff);
   return (
-    <div className="bg-[#F7F5F0] font-sans text-[#1E222C]" data-testid="career-layout">
+    <div className="bg-[#E6F3F7] font-sans text-[#0F2D56]" data-testid="career-layout">
       {status && !status.site_public && <Helmet><meta name="robots" content="noindex,nofollow" /></Helmet>}
       {status?.is_staff && !status.site_public && (
         <div className="bg-amber-100 px-4 py-2 text-center text-[13px] text-amber-900" data-testid="career-preview-banner">

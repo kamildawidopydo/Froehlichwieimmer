@@ -17,9 +17,9 @@ export default function CareerPathPage() {
   return (
     <>
       <PageMeta title={`${path.title} | Karriere bei der Fröhlich Vermögensberatung GmbH`} description={path.claim} path={`/karriere/${path.slug}`} />
-      <section className="relative isolate overflow-hidden bg-[#1E222C]" data-testid={`career-path-${path.slug}`}>
+      <section className="relative isolate overflow-hidden bg-[#0F2D56]" data-testid={`career-path-${path.slug}`}>
         <img src={path.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-top opacity-45" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1E222C] to-[#1E222C]/20" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0F2D56] to-[#0F2D56]/20" />
         <div className="mx-auto max-w-7xl px-5 py-24 lg:px-8 lg:py-32">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7BD58F]">Karriereweg</p>
           <h1 className="mt-4 font-display text-4xl text-white sm:text-5xl lg:text-6xl">{path.title}</h1>

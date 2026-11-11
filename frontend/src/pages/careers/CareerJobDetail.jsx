@@ -8,7 +8,7 @@ import { CAREER_PATHS, LEVEL_LABEL, formatDate } from '@/lib/careersContent';
 
 const Block = ({ title, items, text, testid }) => (
   <section className="rounded-2xl border border-black/5 bg-white p-7 lg:p-9" data-testid={testid}>
-    <h2 className="font-display text-2xl text-[#1E222C]">{title}</h2>
+    <h2 className="font-display text-2xl text-[#0F2D56]">{title}</h2>
     {text && <p className="mt-4 leading-relaxed text-[#555]">{text}</p>}
     {items?.length > 0 && (
       <ul className="mt-5 space-y-3">
@@ -26,14 +26,14 @@ const Missing = () => <span className="inline-flex items-center gap-1 text-amber
 
 const ProcessBlock = ({ enabled }) => (
   <section className="rounded-2xl border border-black/5 bg-white p-7 lg:p-9" data-testid="job-detail-process">
-    <h2 className="font-display text-2xl text-[#1E222C]">Informationen zum Bewerbungsprozess</h2>
+    <h2 className="font-display text-2xl text-[#0F2D56]">Informationen zum Bewerbungsprozess</h2>
     <ol className="mt-5 space-y-3 text-[15px] leading-relaxed text-[#333]">
       {['Sie bewerben sich online über unser Bewerbungsformular – Lebenslauf als PDF, weitere Unterlagen optional.', 'Sie erhalten eine Eingangsbestätigung per E-Mail.', 'Wir sichten Ihre Unterlagen sorgfältig.', 'Bei passender Qualifikation melden wir uns für ein persönliches Kennenlernen.'].map((t, i) => (
         <li key={t} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF7A59]/12 text-xs font-semibold text-[#2E8B45]">{i + 1}</span>{t}</li>
       ))}
     </ol>
     {!enabled && <p className="mt-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="job-detail-apply-disabled">Online-Bewerbungen sind derzeit noch nicht freigeschaltet.</p>}
-    <p className="mt-4 text-sm text-[#686A64]">Informationen zur Verarbeitung Ihrer Daten finden Sie in den <Link to="/karriere/datenschutz" className="font-semibold text-[#FF7A59] underline">Datenschutzhinweisen für Bewerber</Link>.</p>
+    <p className="mt-4 text-sm text-[#3F5675]">Informationen zur Verarbeitung Ihrer Daten finden Sie in den <Link to="/karriere/datenschutz" className="font-semibold text-[#FF7A59] underline">Datenschutzhinweisen für Bewerber</Link>.</p>
   </section>
 );
 
@@ -81,9 +81,9 @@ export default function CareerJobDetail() {
   return (
     <>
       <PageMeta title={`${job.title} | Karriere bei der Fröhlich Vermögensberatung GmbH`} description={job.summary} path={`/karriere/stellen/${job.slug}`} />
-      <section className="relative isolate overflow-hidden bg-[#1E222C] pb-16 pt-10 text-white">
+      <section className="relative isolate overflow-hidden bg-[#0F2D56] pb-16 pt-10 text-white">
         <img src={heroImg} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-top opacity-30" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1E222C] via-[#1E222C]/85 to-[#1E222C]/40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0F2D56] via-[#0F2D56]/85 to-[#0F2D56]/40" />
         <div className="mx-auto max-w-5xl px-5 lg:px-8">
           <Link to="/karriere/stellen" className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white" data-testid="job-detail-back"><ArrowLeft size={15} /> Alle Stellenangebote</Link>
           {job.status === 'draft' && <span className="ml-3 rounded-full bg-amber-200 px-3 py-1 text-xs font-semibold text-amber-900">Entwurf – nicht öffentlich</span>}
@@ -106,13 +106,13 @@ export default function CareerJobDetail() {
           <Block title="Das bringen Sie mit" items={job.requirements} testid="job-detail-requirements" />
           <Block title="Das erwartet Sie bei uns" items={job.offer} testid="job-detail-offer" />
           <section className="rounded-2xl border border-black/5 bg-white p-7 lg:p-9" data-testid="job-detail-work">
-            <h2 className="font-display text-2xl text-[#1E222C]">Arbeitsort und Beschäftigungsmodell</h2>
+            <h2 className="font-display text-2xl text-[#0F2D56]">Arbeitsort und Beschäftigungsmodell</h2>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {workFacts.map(([Icon, k, v]) => (
-                <div key={k} className="flex gap-3 rounded-xl bg-[#F7F5F0] p-4"><Icon size={18} className="mt-0.5 shrink-0 text-[#FF7A59]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
+                <div key={k} className="flex gap-3 rounded-xl bg-[#E6F3F7] p-4"><Icon size={18} className="mt-0.5 shrink-0 text-[#FF7A59]" /><div><dt className="text-xs text-[#3F5675]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
               ))}
             </dl>
-            {job.employment_type?.includes(' oder ') && <p className="mt-4 text-sm text-[#686A64]" data-testid="job-detail-contract-note">Die endgültige Vertragsform wird im Rahmen des Bewerbungsprozesses individuell festgelegt.</p>}
+            {job.employment_type?.includes(' oder ') && <p className="mt-4 text-sm text-[#3F5675]" data-testid="job-detail-contract-note">Die endgültige Vertragsform wird im Rahmen des Bewerbungsprozesses individuell festgelegt.</p>}
           </section>
           {job.career_path && <Block title="Ihr Karriereweg" text={job.career_path} testid="job-detail-career-path" />}
           <ProcessBlock enabled={status.applications_enabled} />
@@ -121,7 +121,7 @@ export default function CareerJobDetail() {
           <div className="rounded-2xl border border-black/5 bg-white p-6">
             <dl className="space-y-4">
               {facts.map(([Icon, k, v]) => (
-                <div key={k} className="flex gap-3"><Icon size={18} className="mt-0.5 text-[#FF7A59]" /><div><dt className="text-xs text-[#686A64]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
+                <div key={k} className="flex gap-3"><Icon size={18} className="mt-0.5 text-[#FF7A59]" /><div><dt className="text-xs text-[#3F5675]">{k}</dt><dd className="font-medium">{v}</dd></div></div>
               ))}
             </dl>
             <ApplyBtn className="mt-6 block rounded-full py-3.5 text-center font-semibold" testid="job-detail-apply-side" />

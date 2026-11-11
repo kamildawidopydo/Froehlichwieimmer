@@ -21,7 +21,7 @@ export default function RecruitingLayout() {
   if (!['admin', 'recruiting'].includes(user.role)) return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen bg-[#F4F3EF] font-sans text-[#1E222C]">
+    <div className="min-h-screen bg-[#F4F3EF] font-sans text-[#0F2D56]">
       <Helmet><meta name="robots" content="noindex,nofollow" /><title>Recruiting · Essence Invest</title></Helmet>
       <header className="sticky top-0 z-30 border-b border-black/5 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
@@ -38,7 +38,7 @@ export default function RecruitingLayout() {
         <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 lg:px-8">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} data-testid={`recruiting-nav-${label.toLowerCase().replace(/[^a-z]/g, '')}`}
-              className={({ isActive }) => `inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${isActive ? 'border-[#FF7A59] text-[#1E222C]' : 'border-transparent text-[#686A64] hover:text-[#1E222C]'}`}>
+              className={({ isActive }) => `inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${isActive ? 'border-[#FF7A59] text-[#0F2D56]' : 'border-transparent text-[#3F5675] hover:text-[#0F2D56]'}`}>
               <Icon size={15} />{label}
             </NavLink>
           ))}

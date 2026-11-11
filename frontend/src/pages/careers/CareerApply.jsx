@@ -9,10 +9,10 @@ const MAX = 10 * 1024 * 1024;
 
 const F = ({ label, required, children, hint, error, testid }) => (
   <label className="block">
-    <span className="mb-1.5 block text-sm font-medium text-[#1E222C]">{label}{required && <span className="text-[#FF7A59]"> *</span>}</span>
+    <span className="mb-1.5 block text-sm font-medium text-[#0F2D56]">{label}{required && <span className="text-[#FF7A59]"> *</span>}</span>
     {children}
     {error ? <span className="mt-1.5 block text-xs font-medium text-rose-600" role="alert" data-testid={testid ? `${testid}-error` : undefined}>{error}</span>
-      : hint && <span className="mt-1 block text-xs text-[#686A64]">{hint}</span>}
+      : hint && <span className="mt-1 block text-xs text-[#3F5675]">{hint}</span>}
   </label>
 );
 
@@ -185,7 +185,7 @@ export default function CareerApply() {
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF7A59] py-4 text-base font-semibold text-white transition-colors hover:bg-[#2E9446] disabled:cursor-not-allowed disabled:opacity-50">
             {busy && <Loader2 size={18} className="animate-spin" />} Bewerbung absenden
           </button>
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#686A64]"><Lock size={12} /> Verschlüsselte Übertragung · Zugriff nur für unser Recruiting-Team</p>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#3F5675]"><Lock size={12} /> Verschlüsselte Übertragung · Zugriff nur für unser Recruiting-Team</p>
         </div>
       </form>
     </div>

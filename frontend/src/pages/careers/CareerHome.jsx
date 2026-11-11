@@ -12,9 +12,9 @@ import EmployerProfile from '@/components/careers/EmployerProfile';
 import { CAREER_PATHS } from '@/lib/careersContent';
 
 const Hero = () => (
-  <section className="relative isolate overflow-hidden bg-[#1E222C]" data-testid="career-hero">
+  <section className="relative isolate overflow-hidden bg-[#0F2D56]" data-testid="career-hero">
     <img src="/assets/careers/hero.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full scale-105 object-cover opacity-60" fetchpriority="high" />
-    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1E222C] via-[#1E222C]/75 to-[#1E222C]/10" />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0F2D56] via-[#0F2D56]/75 to-[#0F2D56]/10" />
     <div className="mx-auto max-w-7xl px-5 pb-40 pt-20 lg:px-8 lg:pb-48 lg:pt-28">
       <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
         className="max-w-3xl font-display text-4xl leading-[1.08] text-white sm:text-5xl lg:text-6xl" data-testid="career-hero-title">
@@ -31,7 +31,7 @@ const Hero = () => (
         <span className="mr-1 text-[13px] text-white/60">Direkt zu:</span>
         {CAREER_PATHS.map((p) => (
           <Link key={p.slug} to={`/karriere/${p.slug}`} data-testid={`career-hero-chip-${p.slug}`}
-            className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] font-medium text-white backdrop-blur transition-colors hover:bg-white hover:text-[#1E222C]">{p.title}</Link>
+            className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] font-medium text-white backdrop-blur transition-colors hover:bg-white hover:text-[#0F2D56]">{p.title}</Link>
         ))}
       </motion.div>
     </div>
@@ -43,14 +43,14 @@ const Intro = () => (
     <div className="grid gap-8 lg:grid-cols-[220px_1fr] lg:gap-16">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Willkommen</p>
       <div className="max-w-3xl border-l-2 border-[#FF7A59] pl-6 sm:pl-10">
-        <p className="font-display text-2xl leading-snug text-[#1E222C] sm:text-3xl">
+        <p className="font-display text-2xl leading-snug text-[#0F2D56] sm:text-3xl">
           Sie interessieren sich für Finanzmärkte, Vermögensberatung und die finanziellen Ziele von Menschen?
         </p>
         <p className="mt-6 text-base leading-relaxed text-[#555] md:text-lg">
           Bei der Fröhlich Vermögensberatung GmbH stehen persönliche Beratung, individuelle finanzielle Lösungen und ein verantwortungsvoller Umgang mit den Interessen unserer Kunden im Mittelpunkt.
         </p>
         <p className="mt-4 text-base leading-relaxed text-[#555] md:text-lg">
-          Über unseren Internetauftritt <span className="font-semibold text-[#1E222C]">www.essenceinvest.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
+          Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.essenceinvest.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
         </p>
         <p className="mt-4 text-base leading-relaxed text-[#555] md:text-lg">
           Lernen Sie unser Unternehmen kennen und entdecken Sie die unterschiedlichen Tätigkeitsbereiche und beruflichen Perspektiven in der Vermögensberatung.
@@ -85,7 +85,7 @@ const ClosingCta = ({ applicationsEnabled }) => (
             <h2 className="font-display text-3xl sm:text-4xl">Nicht die passende Stelle dabei?</h2>
             <p className="mt-3 max-w-xl text-white/85">Wir freuen uns auch über Ihre Initiativbewerbung.</p>
           </div>
-          <Link to="/karriere/bewerben?initiativ=1" className="rounded-full bg-white px-7 py-3.5 font-semibold text-[#1E222C] transition-transform hover:-translate-y-0.5" data-testid="career-cta-initiative">Initiativ bewerben</Link>
+          <Link to="/karriere/bewerben?initiativ=1" className="rounded-full bg-white px-7 py-3.5 font-semibold text-[#0F2D56] transition-transform hover:-translate-y-0.5" data-testid="career-cta-initiative">Initiativ bewerben</Link>
         </>
       ) : (
         <>
@@ -93,7 +93,7 @@ const ClosingCta = ({ applicationsEnabled }) => (
             <h2 className="font-display text-3xl sm:text-4xl">Entdecken Sie Ihre beruflichen Perspektiven</h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-white/85">Wir bereiten derzeit unsere aktuellen Karrieremöglichkeiten vor. Lernen Sie die Fröhlich Vermögensberatung GmbH kennen und entdecken Sie, welche beruflichen Perspektiven unser Unternehmen bietet.</p>
           </div>
-          <Link to="/karriere/ueber-uns" className="shrink-0 rounded-full bg-white px-7 py-3.5 font-semibold text-[#1E222C] transition-transform hover:-translate-y-0.5" data-testid="career-cta-about">Mehr über uns erfahren</Link>
+          <Link to="/karriere/ueber-uns" className="shrink-0 rounded-full bg-white px-7 py-3.5 font-semibold text-[#0F2D56] transition-transform hover:-translate-y-0.5" data-testid="career-cta-about">Mehr über uns erfahren</Link>
         </>
       )}
     </div>

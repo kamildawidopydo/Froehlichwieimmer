@@ -12,7 +12,7 @@ const Meta = ({ icon: Icon, children, missing }) => (
 
 const Badges = ({ job }) => (
   <div className="flex flex-wrap items-center gap-2">
-    {job.area && <span className="rounded-full bg-[#1E222C]/5 px-3 py-1 text-[11.5px] font-semibold text-[#1E222C]">{job.area}</span>}
+    {job.area && <span className="rounded-full bg-[#0F2D56]/5 px-3 py-1 text-[11.5px] font-semibold text-[#0F2D56]">{job.area}</span>}
     {(job.levels?.length ? job.levels : [job.level]).map((l) => <span key={l} className="rounded-full bg-[#FF7A59]/10 px-3 py-1 text-[11.5px] font-semibold text-[#2E8B45]">{LEVEL_LABEL[l]}</span>)}
     {job.status === 'draft' && <span className="rounded-full bg-amber-100 px-3 py-1 text-[11.5px] font-semibold text-amber-800" data-testid="job-card-draft-badge">Entwurf</span>}
   </div>
@@ -27,7 +27,7 @@ const Facts = ({ job }) => (
 
 const ViewBtn = ({ job, className = '' }) => (
   <Link to={`/karriere/stellen/${job.slug}`} data-testid={`job-card-view-${job.slug}`}
-    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#1E222C] transition-colors hover:border-[#FF7A59] hover:text-[#2E8B45] ${className}`}>
+    className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white px-5 py-2.5 text-[13.5px] font-semibold text-[#0F2D56] transition-colors hover:border-[#FF7A59] hover:text-[#2E8B45] ${className}`}>
     Stelle ansehen <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
   </Link>
 );
@@ -47,7 +47,7 @@ export function JobRow({ job, index = 0 }) {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <Badges job={job} />
-          <h3 className="mt-2.5 font-display text-[21px] leading-snug text-[#1E222C] sm:text-[23px]">
+          <h3 className="mt-2.5 font-display text-[21px] leading-snug text-[#0F2D56] sm:text-[23px]">
             <Link to={`/karriere/stellen/${job.slug}`} className="after:absolute after:inset-0 group-hover:text-[#FF7A59]" data-testid={`job-card-more-${job.slug}`}>{job.title}</Link>
           </h3>
           <Facts job={job} />
@@ -71,7 +71,7 @@ export default function JobCard({ job, index = 0 }) {
     >
       <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[#FF7A59] transition-transform duration-300 group-hover:scale-x-100" />
       <Badges job={job} />
-      <h3 className="mt-4 font-display text-[22px] leading-snug text-[#1E222C]">
+      <h3 className="mt-4 font-display text-[22px] leading-snug text-[#0F2D56]">
         <Link to={`/karriere/stellen/${job.slug}`} className="hover:text-[#FF7A59]" data-testid={`job-card-more-${job.slug}`}>{job.title}</Link>
       </h3>
       <Facts job={job} />
