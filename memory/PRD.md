@@ -547,3 +547,8 @@ Siehe `/app/memory/test_credentials.md`
 - Migrationsskript: backend/scripts/market_news_migrate.py
 - Nutzungsrechte (Stand 11/2026): Bundesbank „Nachdruck nur mit Quellenangabe gestattet“ (keine separate Website-Lizenz); Destatis dl-de/by-2-0 (gewerblich + Bearbeitung mit Kennzeichnung); EZB Copyright: freie Nutzung mit Quellenangabe, Änderungen kennzeichnen, Ausnahme Dokumente mit Autorennamen (nur mit Genehmigung → nur Zusammenfassung); Fed/SEC/EIA gemeinfrei (17 U.S.C. §105); EU-Kommission CC BY 4.0 (derzeit alle gefiltert).
 - Tests: iteration_123/124, pytest 44/44.
+
+## 2026-11-12 — Finanznachrichten v4 (Quellenvermerke, Faktenprüfung, Kosten)
+- Sanitizer behält Autoren-, Lizenz- und Datenquellenvermerke (EIA „Data source/Note/Principal contributors“ werden in <p> gefasst); entfernt nur Kontakt/Navigation/Werbung/Tags.
+- Übersetzung: Ziffernabgleich + 2. LLM-Faktenprüfung (Zinsen, Beträge, Währungen, Daten, Namen, Richtung, ZB-Entscheidungen). Nur translation_status=verified wird angezeigt; bei Fehler 1 Neuversuch mit Fehlerliste, danach rejected (keine Wiederholung). Tageslimit 100 LLM-Aufrufe (market_news_meta.llm_usage, mit Zählern); Limit → zurückgestellt, nicht verworfen.
+- Stand: 41/41 englische Meldungen geprüft. Verbrauch einmalig 163 Aufrufe (~350k Input-/75k Output-Tokens ≈ 2 USD); laufend ~40 Meldungen/Monat × ~3 Aufrufe ≈ 2 USD/Monat.

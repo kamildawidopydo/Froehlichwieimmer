@@ -24,7 +24,7 @@ const PROSE = 'space-y-4 text-base leading-relaxed text-bank-text';
 const GermanSummary = ({ a }) => (
   <div data-testid="article-summary-de">
     <p className="mb-4 rounded-lg border border-bank-border bg-bank-surface px-4 py-2 text-xs text-bank-text-muted" data-testid="article-translation-note">
-      Deutsche Zusammenfassung der englischen Originalmeldung, KI-gestützt erstellt. Zahlen und Daten wurden automatisch mit dem Original abgeglichen. Maßgeblich ist der Originaltext.
+      Deutsche Zusammenfassung der englischen Originalmeldung, KI-gestützt erstellt und in einem zweiten, unabhängigen KI-Prüfschritt mit dem Original abgeglichen (Zahlen, Beträge, Daten, Namen, Entscheidungen). Maßgeblich ist der Originaltext.
     </p>
     <div className={PROSE}>{a.body_de.map((p, i) => <p key={i}>{p}</p>)}</div>
   </div>
