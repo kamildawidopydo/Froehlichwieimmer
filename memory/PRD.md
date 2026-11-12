@@ -538,3 +538,10 @@ Siehe `/app/memory/test_credentials.md`
 ## 2026-11-12 — Interne Artikelseiten Finanznachrichten
 - GET /api/market-news/article/{id}: Volltext von Quellseite (bs4-Whitelist-Sanitizer, keine Bilder/Skripte, Kontakt-/Zum-Thema-Blöcke entfernt), Cache 12h in market_news.content_html, Fallback Vorspann, related (3, gleiche Kategorie).
 - Frontend: /news/finanznachrichten/:id (pages/news/MarketNewsArticlePage.jsx); Karten/Schlagzeilen nutzen interne Links; Zurück → /#finanznachrichten (Section-id). Getestet iteration_122 (Backend 23/23, Frontend 95% → Fixes umgesetzt).
+
+## 2026-11-12 — Finanznachrichten v3 (Kategorien, Deutsch, Rechte)
+- Neue Quellen: U.S. EIA Today in Energy (Rohstoffe, gemeinfrei), U.S. SEC Pressemitteilungen (Börse/Unternehmen, gemeinfrei). Feed-Regeln: fixed/allowed/rules. URL-Hash behält Query (EIA ?id=). Einträge ohne Datum werden übersprungen.
+- Englische Meldungen: deutsche KI-Zusammenfassung (claude-sonnet-5-5, EMERGENT_LLM_KEY) mit Zahlenabgleich (Ziffern ⊆ Original), Felder title_de/teaser_de/body_de; Vorab-Warmup (Volltext + Übersetzung) nach jedem Refresh und beim Start.
+- EZB-Dokumente mit Autorennamen (/press/key|inter|blog/, /pub/) nur Zusammenfassung, kein Volltext (EZB-Copyright-Ausnahme).
+- Bereinigung: WhatsApp/+++, Kontakt, Media-Inquiries, leere Schlussüberschriften.
+- Migrationsskript: backend/scripts/market_news_migrate.py

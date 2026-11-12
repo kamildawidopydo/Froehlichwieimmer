@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
 import PageMeta from '@/components/PageMeta';
 import { apiUrl } from '@/lib/apiBase';
 import { NewsImage } from '@/components/market-news/NewsImage';
-import { NewsHeadline, NewsMetaLine } from '@/components/market-news/NewsCards';
+import { NewsHeadline, NewsMetaLine, displayTitle } from '@/components/market-news/NewsCards';
 import { categoryLabel } from '@/components/market-news/newsMeta';
 
 const BackLink = () => (
@@ -18,23 +19,68 @@ const StateBox = ({ testId, children }) => (
   <div data-testid={testId} className="mx-auto max-w-3xl px-5 py-24 text-center text-bank-text-muted">{children}</div>
 );
 
-const ArticleBody = ({ a }) => (
-  a.content_status === 'full' ? (
+const PROSE = 'space-y-4 text-base leading-relaxed text-bank-text';
+
+const GermanSummary = ({ a }) => (
+  <div data-testid="article-summary-de">
+    <p className="mb-4 rounded-lg border border-bank-border bg-bank-surface px-4 py-2 text-xs text-bank-text-muted" data-testid="article-translation-note">
+      Deutsche Zusammenfassung der englischen Originalmeldung, KI-gestützt erstellt. Zahlen und Daten wurden automatisch mit dem Original abgeglichen. Maßgeblich ist der Originaltext.
+    </p>
+    <div className={PROSE}>{a.body_de.map((p, i) => <p key={i}>{p}</p>)}</div>
+  </div>
+);
+
+const OriginalToggle = ({ a }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-8 border-t border-bank-border pt-4">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid="article-original-toggle"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-bank-petrol hover:underline">
+        {open ? 'Englischen Originaltext ausblenden' : 'Englischen Originaltext anzeigen'}
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="mt-4"><FullText a={a} /></div>}
+    </div>
+  );
+};
+
+const ArticleBody = ({ a }) => {
+  if (a.body_de?.length) {
+    return (
+      <>
+        <GermanSummary a={a} />
+        {a.content_status === 'full' && <OriginalToggle a={a} />}
+      </>
+    );
+  }
+  return a.content_status === 'full' ? <FullText a={a} /> : <SummaryOnly a={a} />;
+};
+
+const FullText = ({ a }) => (
     <div data-testid="article-content"
       className="space-y-4 text-base leading-relaxed text-bank-text [&_a]:text-bank-petrol [&_a]:underline [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_table]:w-full [&_table]:text-sm [&_td]:border [&_td]:border-bank-border [&_td]:p-2 [&_th]:border [&_th]:border-bank-border [&_th]:p-2 [&_ul]:list-disc [&_ul]:space-y-1"
       dangerouslySetInnerHTML={{ __html: a.content_html }} />
-  ) : (
-    <div data-testid="article-content-summary" className="space-y-3 text-base leading-relaxed text-bank-text">
-      <p>{a.summary || 'Für diese Meldung liegt derzeit nur die Überschrift vor.'}</p>
-      <p className="text-sm text-bank-text-muted">Der vollständige Text ist momentan nur bei der Quelle verfügbar.</p>
-    </div>
-  )
+);
+
+const SummaryOnly = ({ a }) => (
+  <div data-testid="article-content-summary" className="space-y-3 text-base leading-relaxed text-bank-text">
+    <p>{a.summary_de || a.summary || 'Für diese Meldung liegt derzeit nur die Überschrift vor.'}</p>
+    <p className="text-sm text-bank-text-muted">
+      {a.full_text_allowed === false
+        ? 'Der vollständige Text darf aus urheberrechtlichen Gründen nur bei der Quelle gelesen werden.'
+        : 'Der vollständige Text ist momentan nur bei der Quelle verfügbar.'}
+    </p>
+  </div>
 );
 
 const SourceBox = ({ a }) => (
   <aside data-testid="article-source-box" className="mt-10 rounded-xl border border-bank-border bg-bank-surface p-5 text-sm text-bank-text-muted">
     <p>{a.license || `Quelle: ${a.source}`}.</p>
-    <p className="mt-1">Die Meldung wird unverändert in Originalsprache wiedergegeben{a.image_url ? '.' : '; Bilder und Grafiken der Quelle werden nicht übernommen.'}</p>
+    <p className="mt-1">
+      {a.body_de?.length ? 'Deutsche Zusammenfassung: eigene Bearbeitung auf Grundlage der Originalmeldung. ' : ''}
+      {a.content_status === 'full' ? 'Originaltext unverändert, ohne Kontakt- und Fußzeilen der Quellseite' : 'Volltext nur bei der Quelle'}
+      {a.image_url ? '.' : '; Bilder und Grafiken der Quelle werden nicht übernommen.'}
+    </p>
     <a href={a.url} target="_blank" rel="noopener noreferrer" data-testid="article-original-link"
       className="mt-3 inline-flex items-center gap-1.5 font-medium text-bank-petrol hover:underline">
       Originalmeldung ansehen <ExternalLink className="h-3.5 w-3.5" />
@@ -71,14 +117,15 @@ export default function MarketNewsArticlePage() {
 
   return (
     <div className="bg-gradient-to-b from-white to-bank-bg" data-testid="market-news-article-page">
-      <PageMeta title={`${a.title} — Finanznachrichten | Fröhlich Vermögensberatung`}
-        description={(a.summary || a.title).slice(0, 160)} path={`/news/finanznachrichten/${a.id}`} />
+      <PageMeta title={`${displayTitle(a)} — Finanznachrichten | Fröhlich Vermögensberatung`}
+        description={(a.summary_de || a.summary || a.title).slice(0, 160)} path={`/news/finanznachrichten/${a.id}`} />
       <article className="mx-auto max-w-3xl px-5 py-10 sm:px-8 lg:py-14">
         <BackLink />
         <span className="mt-8 block text-[11px] font-semibold uppercase tracking-[0.14em] text-bank-petrol" data-testid="article-category">
           {categoryLabel(a.category)}
         </span>
-        <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-bank-text sm:text-4xl" data-testid="article-title">{a.title}</h1>
+        <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-bank-text sm:text-4xl" data-testid="article-title">{displayTitle(a)}</h1>
+        {a.title_de && <p className="mt-2 text-sm italic text-bank-text-muted" data-testid="article-original-title">Original: {a.title}</p>}
         <div className="mt-3" data-testid="article-meta"><NewsMetaLine item={a} /></div>
         {a.image_url && <NewsImage src={a.image_url} alt={a.title} eager className="mt-8 aspect-[16/9] w-full rounded-xl" />}
         <div className="mt-8"><ArticleBody a={a} /></div>

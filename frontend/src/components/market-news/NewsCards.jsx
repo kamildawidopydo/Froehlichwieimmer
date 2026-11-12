@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { NewsImage } from './NewsImage';
 import { categoryLabel, formatNewsTime } from './newsMeta';
 
+export const displayTitle = (item) => item.title_de || item.title;
+export const displaySummary = (item) => item.summary_de || item.summary;
+
 export const articlePath = (item) => `/news/finanznachrichten/${item.id}`;
 
 export const NewsMetaLine = ({ item }) => (
@@ -10,6 +13,7 @@ export const NewsMetaLine = ({ item }) => (
     <time dateTime={item.published_at}>{formatNewsTime(item.published_at)}</time>
     <span aria-hidden="true">·</span>
     <span className="font-medium text-bank-petrol" title={item.license || undefined}>{item.source}</span>
+    {item.translated && <span className="text-bank-text-soft" data-testid="news-translated-badge">· Deutsche Zusammenfassung</span>}
   </p>
 );
 
@@ -33,10 +37,10 @@ export const NewsFeatureCard = ({ item, testId, eager = false }) => (
         {categoryLabel(item.category)}
       </span>
       <h3 className="line-clamp-4 font-display text-xl font-semibold leading-snug text-bank-text group-hover:underline group-hover:decoration-bank-primary/60 group-hover:underline-offset-4 sm:text-2xl">
-        {item.title}
+        {displayTitle(item)}
       </h3>
-      {item.summary && (
-        <p className="line-clamp-3 text-sm leading-relaxed text-bank-text-muted">{item.summary}</p>
+      {displaySummary(item) && (
+        <p className="line-clamp-3 text-sm leading-relaxed text-bank-text-muted">{displaySummary(item)}</p>
       )}
       <div className="mt-auto pt-1">
         <NewsMetaLine item={item} />
@@ -58,7 +62,7 @@ export const NewsHeadline = ({ item, testId }) => (
           {categoryLabel(item.category)}
         </span>
         <p className="line-clamp-2 text-sm font-semibold leading-snug text-bank-text group-hover:text-bank-primary-strong">
-          {item.title}
+          {displayTitle(item)}
         </p>
         <NewsMetaLine item={item} />
       </div>

@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import html
+import json
 import logging
 import os
 import re
@@ -49,10 +50,18 @@ FEEDS = [
     {"source": "Europäische Kommission", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=de", "default": "wirtschaft",
      "license": "Quelle: Europäische Union", "strict": True, "german_only": True},
     {"source": "EZB", "url": "https://www.ecb.europa.eu/rss/press.html", "default": "zinsen",
-     "license": "Quelle: Europäische Zentralbank"},
+     "license": "Quelle: Europäische Zentralbank", "lang": "en"},
     {"source": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "default": "zinsen",
-     "license": "Source: Federal Reserve Board (public domain)"},
+     "license": "Quelle: Federal Reserve Board (gemeinfrei)", "lang": "en"},
+    {"source": "U.S. Energy Information Administration", "url": "https://www.eia.gov/rss/todayinenergy.xml",
+     "default": "rohstoffe", "fixed": "rohstoffe",
+     "license": "Quelle: U.S. Energy Information Administration (gemeinfrei)", "lang": "en"},
+    {"source": "U.S. SEC", "url": "https://www.sec.gov/news/pressreleases.rss", "default": "boerse",
+     "allowed": ["boerse", "unternehmen"],
+     "rules": [(r"\b(charges?|charged|fraud|settles?|agrees? to pay|obtains? (final )?judgment|ponzi)\b", "unternehmen")],
+     "license": "Quelle: U.S. Securities and Exchange Commission (gemeinfrei)", "lang": "en"},
 ]
+_FEED_BY_SOURCE = {f["source"]: f for f in FEEDS}
 ACTIVE_SOURCES = sorted({f["source"] for f in FEEDS})
 _LICENSE = {f["source"]: f["license"] for f in FEEDS}
 
@@ -69,11 +78,11 @@ _CAT_SLUGS = {c["slug"] for c in CATEGORIES}
 
 # Reihenfolge = Priorität bei Gleichstand
 CATEGORY_KEYWORDS = {
-    "rohstoffe": ["gold", "silber", "ölpreis", "öl ", "brent", "wti", "opec", "rohstoff", "kupfer", "erdgas", "gaspreis", "lithium"],
-    "immobilien": ["immobilie", "wohnung", "miete", "bauzins", "baufinanzierung", "hauspreis", "wohnungsbau", "vonovia", "gewerbeimmobilie"],
+    "rohstoffe": ["gold", "silber", "ölpreis", "öl ", "brent", "wti", "opec", "rohstoff", "kupfer", "erdgas", "gaspreis", "lithium", "rohöl", "erdöl", "heizöl", "kraftstoff", "energiepreis", "crude oil", "petroleum", "gasoline", "natural gas", "lng", "refiner", "coal", "diesel", "barrel"],
+    "immobilien": ["immobilie", "wohnung", "miete", "bauzins", "baufinanzierung", "hauspreis", "häuserpreis", "wohnungsbau", "vonovia", "gewerbeimmobilie", "baugenehmigung", "grundsteuer", "grundvermögen", "wohnimmobilie", "housing", "mortgage", "real estate", "residential property"],
     "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "finanzstabilität", "financial stability", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
-    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "dollar", "devisen", "wechselkurs", "bitcoin"],
-    "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition"],
+    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "securities", "investor", "wertpapier", "kapitalmarkt", "börsengang", "exchange act", "broker", "fund", "dollar", "devisen", "wechselkurs", "bitcoin"],
+    "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition", "zusammenschluss", "fusionskontrolle", "kartell", "beihilfe", "company", "companies", "charged", "fraud", "holding company", "bancorp"],
     "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang"],
 }
 
@@ -110,6 +119,17 @@ def _categorize(text: str, default: str) -> str:
         if n > score:
             best, score = cat, n
     return best
+
+
+def _feed_category(feed: dict, text: str) -> str:
+    if feed.get("fixed"):
+        return feed["fixed"]
+    for rx, rcat in feed.get("rules", []):
+        if re.search(rx, text, re.IGNORECASE):
+            return rcat
+    cat = _categorize(text, feed["default"])
+    allowed = feed.get("allowed")
+    return cat if not allowed or cat in allowed else feed["default"]
 
 
 def _story_key(title: str) -> str:
@@ -154,7 +174,7 @@ def _published(entry) -> Optional[datetime]:
 
 
 def _norm_url(u: str) -> str:
-    return (u or "").split("?")[0].split("#")[0].rstrip("/")
+    return (u or "").split("#")[0].rstrip("/")
 
 
 async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
@@ -180,7 +200,9 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
             continue
         if feed.get("strict") and not any(p.search(text) for pats in _CAT_PATTERNS.values() for p in pats):
             continue
-        pub = _published(e) or datetime.now(timezone.utc)
+        pub = _published(e)
+        if pub is None:
+            continue
         img = _extract_rss_image(e)
         items.append({
             "title": title,
@@ -188,7 +210,8 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
             "url": link,
             "image_url": img if img and img.startswith("https") else None,
             "source": feed["source"],
-            "category": _categorize(text, feed["default"]),
+            "category": _feed_category(feed, text),
+            "lang": feed.get("lang", "de"),
             "published_at": pub,
         })
     return items
@@ -233,6 +256,7 @@ async def refresh_market_news() -> dict:
         await _mark_duplicates(now)
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         _response_cache.clear()
+        asyncio.create_task(_warm_articles())
         logger.info("market_news refresh inserted=%s", inserted)
         return {"inserted": inserted, "at": now.isoformat()}
 
@@ -263,6 +287,7 @@ async def _ensure_fresh() -> Optional[datetime]:
 @router.on_event("startup")
 async def _warm_market_news():
     _start_refresh()
+    asyncio.create_task(_warm_articles())
 
 
 def _serialize(d: dict) -> dict:
@@ -276,6 +301,10 @@ def _serialize(d: dict) -> dict:
         "license": _LICENSE.get(d["source"], ""),
         "category": d["category"],
         "published_at": d["published_at"].isoformat(),
+        "lang": d.get("lang", "de"),
+        "title_de": d.get("title_de"),
+        "summary_de": d.get("teaser_de"),
+        "translated": bool(d.get("title_de")),
     }
 
 
@@ -310,7 +339,7 @@ async def list_market_news(
         query["category"] = category
     if q.strip():
         rx = re.escape(q.strip())
-        query["$or"] = [{"title": {"$regex": rx, "$options": "i"}}, {"summary": {"$regex": rx, "$options": "i"}}]
+        query["$or"] = [{f: {"$regex": rx, "$options": "i"}} for f in ("title", "summary", "title_de", "teaser_de")]
     total = await _col.count_documents(query)
     docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
     payload = {
@@ -393,8 +422,12 @@ def _sanitize(node, base_url: str) -> str:
                 el.unwrap()
     for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
         txt = el.get_text(" ", strip=True).lower()
-        if not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:")) or "kontaktformular" in txt:
+        if (not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:", "+++"))
+                or "kontaktformular" in txt or "whatsapp" in txt or "for media inquiries" in txt):
             el.decompose()
+    children = [c for c in node.contents if getattr(c, "name", None)]
+    while children and children[-1].name in ("h2", "h3", "h4"):
+        children.pop().decompose()
     return "".join(str(c) for c in node.contents if getattr(c, "name", None)).strip()
 
 
@@ -416,13 +449,15 @@ async def _fetch_article_html(url: str, source: str) -> Optional[str]:
     return html_out if text_len >= MIN_ARTICLE_CHARS else None
 
 
-@router.get("/article/{item_id}")
-async def get_market_news_article(item_id: str):
-    if not re.fullmatch(r"[0-9a-f]{40}", item_id):
-        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
-    doc = await _col.find_one({"_id": item_id, "source": {"$in": ACTIVE_SOURCES}, "hidden": {"$ne": True}})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
+_AUTHORED_ECB = ("/press/key/", "/press/inter/", "/press/blog/", "/pub/")
+
+
+def _full_text_allowed(doc: dict) -> bool:
+    # EZB: Dokumente mit Autorennamen (Reden, Interviews, Blogs, Papiere) nur mit schriftlicher Genehmigung
+    return not (doc["source"] == "EZB" and any(x in doc["url"] for x in _AUTHORED_ECB))
+
+
+async def _ensure_content(doc: dict) -> dict:
     now = datetime.now(timezone.utc)
     fetched = doc.get("content_fetched_at")
     if not fetched or now - fetched >= ARTICLE_TTL:
@@ -431,10 +466,110 @@ async def get_market_news_article(item_id: str):
         if content or not doc.get("content_html"):
             update["content_html"] = content
             doc["content_html"] = content
-        await _col.update_one({"_id": item_id}, {"$set": update})
+        await _col.update_one({"_id": doc["_id"]}, {"$set": update})
+        doc["content_fetched_at"] = now
+    return doc
+
+
+# ── Deutsche Zusammenfassungen englischer Meldungen (KI-gestützt, als solche gekennzeichnet) ──
+from emergentintegrations.llm.chat import LlmChat, UserMessage  # noqa: E402
+
+_DIGITS = re.compile(r"\d+")
+_translate_sem = asyncio.Semaphore(3)
+_SUMMARY_SYSTEM = (
+    "Du bist Finanzredakteur. Du erhältst eine englische Originalmeldung einer Behörde oder Zentralbank. "
+    "Erstelle eine sachliche, vollständige deutsche Zusammenfassung ausschließlich auf Basis des Textes. "
+    "Regeln: Keine eigenen Fakten, Wertungen oder Prognosen ergänzen. Alle Zahlen, Prozentwerte, Daten, "
+    "Namen und Institutionen exakt übernehmen (nur deutsche Schreibweise, z. B. 4,5 % statt 4.5%). "
+    "Zitate sinngemäß in indirekter Rede. Antworte NUR mit JSON: "
+    '{"title_de": "...", "teaser_de": "1-2 Sätze", "paragraphs_de": ["Absatz", "..."]} '
+    "mit 3 bis 7 Absätzen."
+)
+
+
+def _digit_set(text: str) -> set:
+    return set(_DIGITS.findall(text or ""))
+
+
+async def _translate_doc(doc: dict) -> bool:
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key or doc.get("lang") != "en" or doc.get("title_de"):
+        return False
+    body = BeautifulSoup(doc.get("content_html") or "", "lxml").get_text(" ", strip=True)
+    source_text = f"Titel: {doc['title']}\n\nVorspann: {doc.get('summary', '')}\n\nText: {body[:12000]}"
+    allowed = _digit_set(source_text) | _digit_set(doc["published_at"].strftime("%d %m %Y"))
+    async with _translate_sem:
+        for attempt in range(2):
+            try:
+                chat = LlmChat(api_key=api_key, session_id=f"mn-de-{doc['_id'][:12]}-{attempt}",
+                               system_message=_SUMMARY_SYSTEM).with_model("anthropic", "claude-sonnet-5-5")
+                raw = await chat.send_message(UserMessage(text=source_text))
+                raw = getattr(raw, "text", None) or str(raw)
+                m = re.search(r"\{.*\}", raw, re.S)
+                data = json.loads(m.group(0)) if m else None
+                paras = [p.strip() for p in (data or {}).get("paragraphs_de", []) if str(p).strip()]
+                out_text = " ".join([data.get("title_de", ""), data.get("teaser_de", ""), *paras]) if data else ""
+                if not data or not paras or not data.get("title_de"):
+                    continue
+                if not _digit_set(out_text) <= allowed:
+                    logger.warning("market_news translation number mismatch %s: %s", doc["_id"],
+                                   _digit_set(out_text) - allowed)
+                    continue
+                await _col.update_one({"_id": doc["_id"]}, {"$set": {
+                    "title_de": data["title_de"].strip(), "teaser_de": (data.get("teaser_de") or "").strip(),
+                    "body_de": paras, "translated_at": datetime.now(timezone.utc),
+                    "translation_model": "claude-sonnet-5-5"}})
+                doc.update(title_de=data["title_de"].strip(), teaser_de=data.get("teaser_de"), body_de=paras)
+                _response_cache.clear()
+                return True
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("market_news translation failed %s: %s", doc["_id"], exc)
+    return False
+
+
+_warm_lock = asyncio.Lock()
+
+
+async def _warm_articles(limit: int = 60) -> None:
+    """Volltexte vorab laden und englische Meldungen übersetzen, damit Artikelseiten sofort erscheinen."""
+    if _warm_lock.locked():
+        return
+    async with _warm_lock:
+        now = datetime.now(timezone.utc)
+        docs = await _col.find({
+            "source": {"$in": ACTIVE_SOURCES}, "hidden": {"$ne": True}, "duplicate_of": {"$exists": False},
+            "published_at": {"$gte": now - RETENTION},
+            "$or": [{"content_fetched_at": {"$exists": False}}, {"lang": "en", "title_de": {"$exists": False}}],
+        }).sort("published_at", -1).limit(limit).to_list(limit)
+
+        async def one(d):
+            if not d.get("content_fetched_at"):
+                await _ensure_content(d)
+            await _translate_doc(d)
+
+        await asyncio.gather(*[one(d) for d in docs], return_exceptions=True)
+
+
+@router.get("/article/{item_id}")
+async def get_market_news_article(item_id: str):
+    if not re.fullmatch(r"[0-9a-f]{40}", item_id):
+        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
+    doc = await _col.find_one({"_id": item_id, "source": {"$in": ACTIVE_SOURCES}, "hidden": {"$ne": True}})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
+    now = datetime.now(timezone.utc)
+    if not doc.get("content_fetched_at"):
+        await _ensure_content(doc)
+    elif now - doc["content_fetched_at"] >= ARTICLE_TTL:
+        asyncio.create_task(_ensure_content(dict(doc)))
+    if doc.get("lang") == "en" and not doc.get("title_de"):
+        asyncio.create_task(_translate_doc(dict(doc)))
     out = _serialize(doc)
-    out["content_html"] = doc.get("content_html")
-    out["content_status"] = "full" if doc.get("content_html") else "summary"
+    full_ok = _full_text_allowed(doc)
+    out["content_html"] = doc.get("content_html") if full_ok else None
+    out["content_status"] = "full" if out["content_html"] else "summary"
+    out["full_text_allowed"] = full_ok
+    out["body_de"] = doc.get("body_de")
     rel = await _col.find(
         {"_id": {"$ne": item_id}, "category": doc["category"], "source": {"$in": ACTIVE_SOURCES},
          "hidden": {"$ne": True}, "duplicate_of": {"$exists": False},
