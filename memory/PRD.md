@@ -523,3 +523,7 @@ Siehe `/app/memory/test_credentials.md`
 - Qualität: Dubletten (soft duplicate_of, gleiche Quelle/Ereignis), hidden-Flag für Ausschlüsse, Wortgrenzen-Kategorisierung, Bundesbank-Titel gekürzt, URL-Doppelslash fix.
 - Tests: iteration_121 (Backend 16/16, Frontend 100%), Nachkorrekturen per pytest 16/16 verifiziert.
 - Offen: lizenzierte Börsen-/Marktnachrichten (z. B. dpa-AFX, Reuters, Refinitiv – kostenpflichtig, Zustimmung nötig) oder DW nach Anfrage.
+
+## 2026-11-12 — Rohstoff-Tool: ON HOLD
+- TradingView-Widgets: gewerbliche Nutzung nicht ausdrücklich erlaubt (ToS §3), CFD-Preise teils abgeleitet (§11). Nutzer hat Anfrage an TradingView gewählt → Entwurf /app/memory/tradingview_anfrage.md. KEINE Widgets einbauen bis zur Zusage.
+- Kostenlose Alternativen mit kommerzieller Erlaubnis: EIA (Energie, täglich, gemeinfrei), Weltbank Pink Sheet (monatlich, CC BY 4.0), Metals.dev Free (100 Abrufe/Monat, Metalle), goldprice.dev Free (Gold/Silber/Kupfer, 15 Min verzögert, Credit-Link). Bestehende Yahoo-Anbindung unverändert.
