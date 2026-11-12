@@ -1,0 +1,66 @@
+import React from 'react';
+import { NewsImage } from './NewsImage';
+import { categoryLabel, formatNewsTime } from './newsMeta';
+
+export const NewsMetaLine = ({ item }) => (
+  <p className="flex flex-wrap items-center gap-x-2 text-xs text-bank-text-muted">
+    <time dateTime={item.published_at}>{formatNewsTime(item.published_at)}</time>
+    <span aria-hidden="true">·</span>
+    <span className="font-medium text-bank-petrol">{item.source}</span>
+  </p>
+);
+
+export const NewsFeatureCard = ({ item, testId }) => (
+  <a
+    href={item.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-testid={testId}
+    className="group flex flex-col overflow-hidden rounded-xl border border-bank-border bg-bank-surface transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-petrol"
+  >
+    <div className="relative aspect-[16/9] overflow-hidden">
+      <NewsImage
+        src={item.image_url}
+        alt={item.title}
+        className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
+      />
+    </div>
+    <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bank-petrol">
+        {categoryLabel(item.category)}
+      </span>
+      <h3 className="font-display text-xl font-semibold leading-snug text-bank-text group-hover:underline group-hover:decoration-bank-primary/60 group-hover:underline-offset-4 sm:text-2xl">
+        {item.title}
+      </h3>
+      {item.summary && (
+        <p className="line-clamp-3 text-sm leading-relaxed text-bank-text-muted">{item.summary}</p>
+      )}
+      <div className="mt-auto pt-1">
+        <NewsMetaLine item={item} />
+      </div>
+    </div>
+  </a>
+);
+
+export const NewsHeadline = ({ item, testId }) => (
+  <li>
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid={testId}
+      className="group flex gap-4 rounded-lg px-2 py-3 transition-colors duration-200 hover:bg-bank-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-petrol"
+    >
+      <NewsImage src={item.image_url} alt="" className="h-16 w-24 shrink-0 rounded-md" />
+      <div className="min-w-0 space-y-1">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-bank-petrol">
+          {categoryLabel(item.category)}
+        </span>
+        <p className="line-clamp-2 text-sm font-semibold leading-snug text-bank-text group-hover:text-bank-primary-strong">
+          {item.title}
+        </p>
+        <NewsMetaLine item={item} />
+      </div>
+    </a>
+  </li>
+);

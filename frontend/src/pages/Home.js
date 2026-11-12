@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import BankingHero from '@/components/BankingHero';
+import MarketNewsSection from '@/components/market-news/MarketNewsSection';
 import HomeNewsMarketShell from '@/components/home/HomeNewsMarketShell';
 import HomePostHero from '@/components/home/HomePostHero';
 import HomeSavingsFaqSection from '@/components/home/HomeSavingsFaqSection';
@@ -178,6 +179,7 @@ const Home = () => {
         topicSlug={inquiryTopicSlug}
       />
       <ProductInquiryStickyCta onOpenWizard={openProductInquiry} />
+      <MarketNewsSection />
       <BankingHero />
 
       {/* ── News-Vorschau (kompakt, direkt unter dem Hero) ─────────────── */}

@@ -1,0 +1,141 @@
+import React, { useEffect, useState } from 'react';
+import { Loader2, RefreshCw } from 'lucide-react';
+import { useMarketNews } from './useMarketNews';
+import { NewsFeatureCard, NewsHeadline } from './NewsCards';
+import { NewsCategoryNav, NewsSearch } from './NewsControls';
+import { MarketToolsSlot } from './MarketTools';
+import { formatNewsTime } from './newsMeta';
+
+const useDebounced = (value, ms = 350) => {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+};
+
+const Skeleton = () => (
+  <div className="grid gap-6 md:grid-cols-2" data-testid="market-news-loading" aria-busy="true">
+    {[0, 1].map((i) => (
+      <div key={i} className="animate-pulse overflow-hidden rounded-xl border border-bank-border bg-bank-surface">
+        <div className="aspect-[16/9] bg-bank-bg" />
+        <div className="space-y-3 p-6">
+          <div className="h-3 w-20 rounded bg-bank-bg" />
+          <div className="h-6 w-4/5 rounded bg-bank-bg" />
+          <div className="h-4 w-full rounded bg-bank-bg" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const Column = ({ lead, rest, idx }) => (
+  <div className="flex flex-col gap-3">
+    <NewsFeatureCard item={lead} testId={`market-news-feature-${idx}`} />
+    {rest.length > 0 && (
+      <ul className="divide-y divide-bank-border">
+        {rest.map((it, i) => (
+          <NewsHeadline key={it.id} item={it} testId={`market-news-headline-${idx}-${i}`} />
+        ))}
+      </ul>
+    )}
+  </div>
+);
+
+const Message = ({ testId, title, text, action }) => (
+  <div data-testid={testId} className="rounded-xl border border-bank-border bg-bank-surface px-6 py-10 text-center">
+    <p className="font-display text-lg font-semibold text-bank-text">{title}</p>
+    <p className="mt-1 text-sm text-bank-text-muted">{text}</p>
+    {action}
+  </div>
+);
+
+const NewsBody = ({ news }) => {
+  const { items, status, total, loadMore, loadingMore, reload } = news;
+  if (status === 'loading') return <Skeleton />;
+  if (status === 'error') {
+    return (
+      <Message
+        testId="market-news-error"
+        title="Nachrichten vorübergehend nicht verfügbar"
+        text="Die Nachrichtenquellen sind derzeit nicht erreichbar. Bitte versuchen Sie es in wenigen Minuten erneut."
+        action={
+          <button type="button" onClick={() => reload()} data-testid="market-news-retry-btn"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-bank-primary px-5 py-2 text-sm font-semibold text-white hover:bg-bank-primary-hover">
+            <RefreshCw className="h-4 w-4" /> Erneut laden
+          </button>
+        }
+      />
+    );
+  }
+  if (!items.length) {
+    return <Message testId="market-news-empty" title="Keine passenden Nachrichten" text="Bitte wählen Sie eine andere Kategorie oder ändern Sie den Suchbegriff." />;
+  }
+  const [a, b, ...others] = items;
+  const colA = others.slice(0, 3);
+  const colB = others.slice(3, 6);
+  const more = others.slice(6);
+  return (
+    <>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Column lead={a} rest={colA} idx={0} />
+        {b && <Column lead={b} rest={colB} idx={1} />}
+      </div>
+      {more.length > 0 && (
+        <ul className="mt-4 grid gap-x-6 divide-bank-border md:grid-cols-2" data-testid="market-news-more-list">
+          {more.map((it, i) => (
+            <NewsHeadline key={it.id} item={it} testId={`market-news-more-${i}`} />
+          ))}
+        </ul>
+      )}
+      {items.length < total && (
+        <div className="mt-8 flex justify-center">
+          <button type="button" onClick={loadMore} disabled={loadingMore} data-testid="market-news-load-more-btn"
+            className="inline-flex items-center gap-2 rounded-full border border-bank-primary px-6 py-2.5 text-sm font-semibold text-bank-primary-strong transition-colors duration-200 hover:bg-bank-primary hover:text-white disabled:opacity-60">
+            {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
+            Weitere Nachrichten laden
+          </button>
+        </div>
+      )}
+    </>
+  );
+};
+
+const MarketNewsSection = () => {
+  const [category, setCategory] = useState('alle');
+  const [query, setQuery] = useState('');
+  const q = useDebounced(query.trim());
+  const news = useMarketNews({ category, q });
+
+  return (
+    <section aria-labelledby="market-news-title" data-testid="market-news-section"
+      className="border-b border-bank-border bg-gradient-to-b from-white to-bank-bg">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-14 xl:px-16">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bank-petrol">Börse · Wirtschaft · Finanzen</p>
+            <h2 id="market-news-title" className="mt-2 font-display text-3xl font-semibold text-bank-text sm:text-4xl">
+              Finanznachrichten
+            </h2>
+            {news.updatedAt && (
+              <p className="mt-1 text-xs text-bank-text-muted" data-testid="market-news-updated-at">
+                Aktualisiert {formatNewsTime(news.updatedAt)} · Originalmeldungen der genannten Quellen
+              </p>
+            )}
+          </div>
+          <NewsSearch value={query} onChange={setQuery} />
+        </div>
+        <div className="mt-6 border-b border-bank-border pb-3">
+          <NewsCategoryNav value={category} onChange={setCategory} />
+        </div>
+        <div className="mt-6 space-y-6">
+          <MarketToolsSlot />
+          <NewsBody news={news} />
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default MarketNewsSection;
