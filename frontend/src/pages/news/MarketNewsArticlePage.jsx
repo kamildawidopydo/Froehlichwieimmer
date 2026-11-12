@@ -50,6 +50,11 @@ const ArticleBody = ({ a }) => {
       <>
         <GermanSummary a={a} />
         {a.content_status === 'full' && <OriginalToggle a={a} />}
+        {a.full_text_allowed === false && (
+          <p className="mt-6 text-sm text-bank-text-muted" data-testid="article-copyright-note">
+            Der vollständige Text darf aus urheberrechtlichen Gründen nur bei der Quelle gelesen werden.
+          </p>
+        )}
       </>
     );
   }

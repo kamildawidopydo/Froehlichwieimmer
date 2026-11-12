@@ -52,12 +52,15 @@ FEEDS = [
     {"source": "EZB", "url": "https://www.ecb.europa.eu/rss/press.html", "default": "zinsen",
      "license": "Quelle: Europäische Zentralbank", "lang": "en"},
     {"source": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "default": "zinsen",
-     "license": "Quelle: Federal Reserve Board (gemeinfrei)", "lang": "en"},
+     "license": "Quelle: Federal Reserve Board (gemeinfrei)", "lang": "en", "rules_title_only": True,
+     "rules": [(r"approv\w* (of )?(the )?applications?|announces? (its )?approval|enforcement action", "unternehmen")]},
     {"source": "U.S. Energy Information Administration", "url": "https://www.eia.gov/rss/todayinenergy.xml",
-     "default": "rohstoffe", "fixed": "rohstoffe",
+     "default": "wirtschaft", "allowed": ["rohstoffe", "wirtschaft"], "rules_title_only": True,
+     "rules": [(r"\b(oil|crude|petroleum|gasoline|diesel|distillate|jet fuel|propane|natural gas|lng|coal|refiner\w*|barrels?|uranium|ethanol|biofuel\w*|fuel prices?)\b", "rohstoffe")],
      "license": "Quelle: U.S. Energy Information Administration (gemeinfrei)", "lang": "en"},
     {"source": "U.S. SEC", "url": "https://www.sec.gov/news/pressreleases.rss", "default": "boerse",
      "allowed": ["boerse", "unternehmen"],
+     "rules_title_only": True,
      "rules": [(r"\b(charges?|charged|fraud|settles?|agrees? to pay|obtains? (final )?judgment|ponzi)\b", "unternehmen")],
      "license": "Quelle: U.S. Securities and Exchange Commission (gemeinfrei)", "lang": "en"},
 ]
@@ -83,7 +86,7 @@ CATEGORY_KEYWORDS = {
     "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "finanzstabilität", "financial stability", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
     "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "securities", "investor", "wertpapier", "kapitalmarkt", "börsengang", "exchange act", "broker", "fund", "dollar", "devisen", "wechselkurs", "bitcoin"],
     "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition", "zusammenschluss", "fusionskontrolle", "kartell", "beihilfe", "company", "companies", "charged", "fraud", "holding company", "bancorp"],
-    "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang"],
+    "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang", "zahlungsbilanz", "leistungsbilanz", "handelsbilanz", "außenhandel"],
 }
 
 EXCLUDE = ["tenderergebnis", "daily news", "tenderverfahren", "announcement of auction", "ankündigung auktion", "auktionsergebnis", "results of auction", "fußball", "bundesliga", "promi", "horoskop", "rezept", "tatort", "gewinnspiel"]
@@ -121,11 +124,11 @@ def _categorize(text: str, default: str) -> str:
     return best
 
 
-def _feed_category(feed: dict, text: str) -> str:
+def _feed_category(feed: dict, text: str, title: str = "") -> str:
     if feed.get("fixed"):
         return feed["fixed"]
     for rx, rcat in feed.get("rules", []):
-        if re.search(rx, text, re.IGNORECASE):
+        if re.search(rx, title if feed.get("rules_title_only") and title else text, re.IGNORECASE):
             return rcat
     cat = _categorize(text, feed["default"])
     allowed = feed.get("allowed")
@@ -210,7 +213,7 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
             "url": link,
             "image_url": img if img and img.startswith("https") else None,
             "source": feed["source"],
-            "category": _feed_category(feed, text),
+            "category": _feed_category(feed, text, title),
             "lang": feed.get("lang", "de"),
             "published_at": pub,
         })
@@ -423,7 +426,8 @@ def _sanitize(node, base_url: str) -> str:
     for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
         txt = el.get_text(" ", strip=True).lower()
         if (not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:", "+++"))
-                or "kontaktformular" in txt or "whatsapp" in txt or "for media inquiries" in txt):
+                or "kontaktformular" in txt or "whatsapp" in txt or "for media inquiries" in txt
+                or txt.startswith(("data source:", "data sources:", "source:"))):
             el.decompose()
     children = [c for c in node.contents if getattr(c, "name", None)]
     while children and children[-1].name in ("h2", "h3", "h4"):
@@ -495,9 +499,13 @@ async def _translate_doc(doc: dict) -> bool:
     api_key = os.environ.get("EMERGENT_LLM_KEY")
     if not api_key or doc.get("lang") != "en" or doc.get("title_de"):
         return False
+    failed_at = doc.get("translation_failed_at")
+    if doc.get("translation_attempts", 0) >= 3 or (failed_at and datetime.now(timezone.utc) - failed_at < timedelta(hours=24)):
+        return False
     body = BeautifulSoup(doc.get("content_html") or "", "lxml").get_text(" ", strip=True)
     source_text = f"Titel: {doc['title']}\n\nVorspann: {doc.get('summary', '')}\n\nText: {body[:12000]}"
     allowed = _digit_set(source_text) | _digit_set(doc["published_at"].strftime("%d %m %Y"))
+    allowed |= {str(int(x) + 12) for x in allowed if x.isdigit() and 1 <= int(x) <= 11} | {"00"}
     async with _translate_sem:
         for attempt in range(2):
             try:
@@ -524,6 +532,8 @@ async def _translate_doc(doc: dict) -> bool:
                 return True
             except Exception as exc:  # noqa: BLE001
                 logger.warning("market_news translation failed %s: %s", doc["_id"], exc)
+    await _col.update_one({"_id": doc["_id"]}, {"$set": {"translation_failed_at": datetime.now(timezone.utc)},
+                                                "$inc": {"translation_attempts": 1}})
     return False
 
 

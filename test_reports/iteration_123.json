@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the Finanznachrichten improvements from both ends. Backend: 38/38 pytest passed (test_market_news.py, test_market_news_article.py and the new test_market_news_translation.py). Category counts: boerse 8 (7 SEC + 1 ECB speech on securities settlement), unternehmen 2, rohstoffe 10 (EIA), zinsen 25, wirtschaft 1, immobilien 1. 39/40 English items have title_de/summary_de with translated=true; German items have translated=false. Spot-checked 2 EIA items: the numbers match the original (701.000/655.000/200.000 b/d; 4,8/1,8/2,1/0,8/0,7/0,3/0,2/0,6 Mio. b/d). ECB /press/key/ items return full_text_allowed=false and content_html=null. The Bundesbank/Destatis full texts contain no WhatsApp/Kontaktformular/Telefon:/+++ and no dangling final heading. Search works for Rohöl (German title), crude, Leitzins and SEC. Article API takes 0.1-0.16s, the list 0.12s. Frontend: overview cards show German titles and teasers plus the 'Deutsche Zusammenfassung' badge. All 6 category pills fill. Search for Rohöl and load more (+7) work. The EIA article page shows the German h1, 'Original: …', the translation note, a toggle that shows/hides the English article-content (aria-expanded correct) and a source box with a gemeinfrei license and an original link (target _blank). The back link goes to /#finanznachrichten with the section scrolled to the top. At 390px mobile there is no horizontal overflow on home or article, including with the original text open. The only console errors are the existing 401s from the auth check.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "_translate_doc / _warm_articles / GET /api/market-news/article/{id}", "issue": "Repeated LLM cost on number mismatch. Item 52af5a23 ('SEC Announces Roundtable on Machine-Understandable Data…') fails the digit check every time (extra digits {'00','15'}, probably a time converted from 'p.m.' to 24h). Nothing records the failure, so every warm cycle (15 min) and every article view triggers 2 more Claude calls. The log shows 12 failed calls for this item today, plus 2 each for 46e9c798 and 847a7abc. Store translation_failed_at/attempts, back off (e.g. 24h, max 3 tries), and normalise time formats or allow the digits of 12h→24h conversions."},
+      {"endpoint": "GET /api/market-news (categorisation)", "issue": "EIA uses fixed='rohstoffe', so pure power and vehicle topics land in Rohstoffe: 'Hybrid sales rise while battery electric sales remain lower…', 'U.S. small-scale solar generation has quadrupled…', 'PJM, ERCOT, and SWPP all set peak load records…', 'Monthly wind generation in ISO-NE…', 'share of solar generation with co-located battery storage'. That is 5 of 10 Rohstoffe items with no commodity reference. Consider keeping only items that match the rohstoffe keywords (oil/gas/LNG/coal/refinery…), or sending the rest to wirtschaft."},
+      {"endpoint": "GET /api/market-news (categorisation)", "issue": "Borderline assignments: 'SEC Announces Fiscal Year 2027 Examination Priorities' goes to unternehmen (via the fraud/charges rule in the summary; it is regulatory, so boerse fits better). 'Die deutsche Zahlungsbilanz im September 2026' (Bundesbank) and 'Philip R. Lane: AI adoption in Europe' go to zinsen (wirtschaft fits better). Fed approvals of bank holding company applications go to zinsen (unternehmen is arguable). Not clearly wrong, but Wirtschaft has only 1 item while it could hold these."},
+      {"endpoint": "GET /api/market-news/article/{id} (EIA content)", "issue": "The EIA original full text keeps the 'Data source: … Note:' prefix and the 'Principal contributors: … Tags: …' footer. Add these to the sanitizer noise rules."},
+      {"endpoint": "GET /api/market-news", "issue": "Sorting is published_at only, with no tiebreaker. Several items share a timestamp (e.g. 2026-10-30T14:00 EZB + EIA, 2026-10-29T14:00 EZB + EIA), so skip/limit paging can be non-deterministic. Add a secondary sort on _id."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MarketNewsArticlePage ArticleBody (ECB speech)", "issue": "For ECB speeches (full_text_allowed=false) with body_de, ArticleBody renders only GermanSummary. The note 'Der vollständige Text darf aus urheberrechtlichen Gründen nur bei der Quelle gelesen werden.' never appears; it only shows in SummaryOnly when body_de is empty. The source box only says 'Volltext nur bei der Quelle'. Render the copyright note when full_text_allowed===false, regardless of body_de.", "selector": "[data-testid='article-summary-de']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Overview headlines (NewsHeadline meta line)", "issues": ["With long source names ('U.S. Energy Information Administration'), the '· Deutsche Zusammenfassung' badge wraps to its own line and starts with a dot. It looks slightly off. Consider a shorter label ('DE-Zusammenfassung') or put the separator in a gap instead of the text."]},
+      {"screen": "Translation note", "issues": ["The note says 'Zahlen und Daten wurden automatisch mit dem Original abgeglichen', but the check is digit-set inclusion only: swapped or misplaced numbers would pass. Wording is acceptable, but be aware of it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news_translation.py", "/app/backend/tests/test_market_news.py", "/app/backend/tests/test_market_news_article.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add failure tracking/backoff to _translate_doc so items that fail the digit check (e.g. 52af5a23) are not re-sent to the LLM on every warm cycle and article view",
+    "Show the 'aus urheberrechtlichen Gründen' note on ECB speech pages (full_text_allowed=false) even when a German summary exists",
+    "Revisit EIA fixed='rohstoffe': solar/wind/EV/power-load items do not fit Rohstoffe",
+    "Strip EIA 'Data source:' / 'Principal contributors: … Tags: …' from content_html",
+    "Add _id as a secondary sort key in list_market_news and related"
+  ],
+  "critical_code_review_comments": [
+    "market_news.py is ~580 lines and mixes feed ingest, sanitizer, LLM summarisation and routes, with mid-file imports (E402). Split into feeds / article / translation modules.",
+    "MarketNewsArticlePage.jsx imports from lucide-react twice (ChevronDown separately). Merge them.",
+    "The _translate_doc digit check allows any digit that appears anywhere in the source text, so it is weak against swapped figures. It also falsely rejects legitimate format conversions (times, 12h→24h), which causes the repeated retries described above.",
+    "ECB speeches: a detailed 3-7 paragraph German summary of an authored speech may itself count as an adaptation. Check this against the ECB reuse terms, as was done for full text."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news.py (ALLOWED sources + EIA/SEC; paging test no longer strips the ?id= query, which collapsed EIA URLs; Lagarde search test also checks title_de/summary_de)", "/app/backend/tests/test_market_news_translation.py (new)"],
+  "success_rate": {"backend": "100% (38/38), with 5 minor issues", "frontend": "95% (all flows work; 1 missing copyright note)"},
+  "seed_data_creation": "None. Read-only tests. No mass re-translation was triggered; article views of already translated items do not call the LLM. Viewing the untranslated SEC item may have caused a few extra retries.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Welcome modal: [role=dialog] select nth(1) -> 'Privatperson / Privatanleger', then [data-testid=visitor-accept-btn]. Article testids: article-title, article-original-title, article-meta, article-summary-de, article-translation-note, article-original-toggle, article-content, article-content-summary, article-source-box, article-original-link, article-back-link. Sample IDs: EIA cb0904074ee2b3441319371cc6fcc84e3ae00131, ECB speech 380ce0e2b07203cc333537fb97ef4910d72f01dc. EIA URLs differ only by ?id=, so never strip the query when deduping."
+}

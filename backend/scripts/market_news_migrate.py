@@ -6,7 +6,7 @@ async def main():
     async for d in m._col.find({"source":{"$in":m.ACTIVE_SOURCES}}):
         f=m._FEED_BY_SOURCE[d["source"]]; text=f'{d["title"]} {d.get("summary","")}'
         bad = any(x in text.lower() for x in m.EXCLUDE) or (f.get("strict") and not any(p.search(text) for pats in m._CAT_PATTERNS.values() for p in pats)) or (f.get("german_only") and "/en/" in d["url"])
-        await m._col.update_one({"_id":d["_id"]},{"$set":{"category":m._feed_category(f,text),"hidden":bool(bad),"lang":f.get("lang","de")}})
+        await m._col.update_one({"_id":d["_id"]},{"$set":{"category":m._feed_category(f,text,d["title"]),"hidden":bool(bad) or bool(d.get("hidden_manual")),"lang":f.get("lang","de")}})
     print(await m.refresh_market_news(), flush=True)
     t=time.time(); await m._warm_articles(); print("warm s", round(time.time()-t), flush=True)
     q={"source":{"$in":m.ACTIVE_SOURCES},"hidden":{"$ne":True},"duplicate_of":{"$exists":False}}

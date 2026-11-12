@@ -8,7 +8,8 @@ import requests
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 API = f"{BASE_URL}/api/market-news"
 CATS = ["boerse", "wirtschaft", "unternehmen", "zinsen", "immobilien", "rohstoffe"]
-ALLOWED = {"Deutsche Bundesbank", "Statistisches Bundesamt", "Europäische Kommission", "EZB", "Federal Reserve"}
+ALLOWED = {"Deutsche Bundesbank", "Statistisches Bundesamt", "Europäische Kommission", "EZB", "Federal Reserve",
+           "U.S. Energy Information Administration", "U.S. SEC"}
 BANNED = ["tagesschau", "spiegel", "faz", "handelsblatt", "zeit", "n-tv", "wiwo", "wirtschaftswoche", "manager magazin", "dw", "deutsche welle"]
 
 
@@ -73,7 +74,7 @@ def test_paging_no_duplicates(s):
     for off in range(0, 48, 8):
         d = s.get(API, params={"offset": off, "limit": 8}, timeout=30).json()
         ids += [i["id"] for i in d["items"]]
-        urls += [i["url"].split("?")[0].rstrip("/") for i in d["items"]]
+        urls += [i["url"].split("#")[0].rstrip("/") for i in d["items"]]  # keep query: EIA uses ?id=
     assert len(ids) == len(set(ids))
     assert len(urls) == len(set(urls))
 
@@ -102,7 +103,7 @@ def test_category_filter(s, cat):
 def test_search(s):
     d = s.get(API, params={"q": "Lagarde", "limit": 40}, timeout=30).json()
     for i in d["items"]:
-        assert "lagarde" in (i["title"] + i["summary"]).lower()
+        assert "lagarde" in " ".join(filter(None, [i["title"], i["summary"], i.get("title_de"), i.get("summary_de")])).lower()
     n = s.get(API, params={"q": "xqzvwnonsense123"}, timeout=30).json()
     assert n["total"] == 0 and n["items"] == []
 
