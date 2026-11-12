@@ -1,0 +1,38 @@
+{
+  "summary": "Final QA of the homepage 'Finanznachrichten' section after the switch to official feeds. Backend: 16/16 pytest pass (test_market_news.py rewritten for the licensed sources). Only the 5 cleared sources appear (EZB 15, Fed 6, Bundesbank 3, Destatis 3, EU Commission 1 = 28 items). Every item has a license, the 'sources' list is complete, items are newest first, and paging shows no duplicate ids/urls and no near-duplicate titles. Category/q filters, regex-safe search and 422 validation work. Warm response ~0.1s. Frontend: the section is first after the header (top=134px=header bottom) and before banking-hero, and home-news-market-shell still renders below. The rest of the page renders while news loads (API delayed 5s: banking-hero visible, skeleton market-news-loading visible). Both feature cards show the branded placeholder with the source name. Feature and headline links (0/1 x 0..2) have target=_blank and rel=noopener, and a click opens the original (destatis.de) in a new tab. All 7 category buttons filter and set aria-pressed; unternehmen and rohstoffe show market-news-empty. Search is type=text with exactly 1 clear X; the nonsense-term empty state and clear-to-reset work. Load more: 4 clicks give 28/28 unique and the button disappears at the end. Attribution text and the Datenlizenz link (govdata dl-de/by-2-0) are correct. 1920/768/390: no horizontal overflow; 2 columns at 768, stacked at 390; category nav scrolls sideways. The nav link 'News & Märkte' goes to /news. The only console errors are the existing anonymous 401s from /api/auth/me. Git diff shows only additive changes (Home.js +2 lines, server.py router include).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/market-news (Cache-Control)", "issue": "The route sets 'public, max-age=60, stale-while-revalidate=300' (verified on localhost:8001), but the preview ingress/CDN overwrites it with 'no-store, no-cache, must-revalidate' on the public URL. Infrastructure, not app code; it may differ in production."},
+      {"endpoint": "/api/market-news (dedup)", "issue": "The two feature cards are the same event from the same source: Bundesbank 'Risiken für die Finanzstabilität bleiben erhöht' (press release) and 'Eingangsstatement anlässlich der Vorstellung des Finanzstabilitätsberichts 2026' (speech), published 2 minutes apart. _same_story misses it. Optional: suppress or demote same-source items within ~1h that share a key term (e.g. 'Finanzstabilitätsbericht')."},
+      {"endpoint": "/api/market-news (categorization)", "issue": "Some category labels are wrong. The Bundesbank Finanzstabilitätsbericht item is tagged 'immobilien' (from the summary text), and 'Cipollone: Cash and the digital euro' is tagged 'boerse' (from 'euro '). 22/28 items are 'zinsen', which is expected per the context note."},
+      {"endpoint": "/api/market-news (content)", "issue": "Bundesbank titles include the subtitle joined with ' | ', which makes very long feature headlines (8 lines at 768px). The EU Commission feed (language=de) returns an English speech with an /en/ URL. ECB URLs contain a double slash 'ecb.europa.eu//press/...' (links still work)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Homepage Finanznachrichten (tablet 768)", "issues": ["Very long Bundesbank titles (title + ' | ' + subtitle) make the feature cards tall. Consider line-clamp-3/4 on the feature h3 or splitting the title at ' | '."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news.py", "/app/test_reports/pytest/pytest_market_news.xml"],
+  "action_items": [
+    "Optional: split Bundesbank titles at ' | ' (use the first part as title) or clamp the feature headline lines",
+    "Optional: catch same-source, same-event pairs (Finanzstabilitätsbericht press release + speech) in the dedup",
+    "Optional: refine categorizer for 'Finanzstabilität' (-> zinsen/wirtschaft) and avoid 'euro ' -> boerse for digital-euro items",
+    "Info: Cache-Control is overwritten by the preview ingress; check in production if it matters"
+  ],
+  "critical_code_review_comments": [
+    "list_market_news: 'response: Response = None' works but should be a plain 'response: Response' parameter",
+    "_ensure_fresh_bg spawns a new task (plus a Mongo meta lookup) on every cache hit; consider throttling it",
+    "useMarketNews.loadMore has no AbortController; if the category changes during load-more, stale items could be appended to the new category list (small race)",
+    "@router.on_event('startup') is deprecated in FastAPI (lifespan preferred), but it works"
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% (error-state UI not verified: the welcome modal blocked the mocked-500 click; code path reviewed)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_market_news.py now asserts the official-source whitelist, license fields, no press hosts, near-dup titles (jaccard<0.6), warm cache <1s. Welcome modal: select index 1 in the 2nd <select>, click 'Akzeptieren'. 'Aktuelle Nachrichten' text is not on Home (HomeNewsPreview is not used by Home, before or after this change), so don't flag it as a regression; check home-news-market-shell instead."
+}

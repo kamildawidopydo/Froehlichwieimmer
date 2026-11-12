@@ -47,7 +47,7 @@ FEEDS = [
     {"source": "Statistisches Bundesamt", "url": "https://www.destatis.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/Aktuell.xml", "default": "wirtschaft",
      "license": "Quelle: Statistisches Bundesamt (Destatis), Datenlizenz by-2-0", "strict": True},
     {"source": "Europäische Kommission", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=de", "default": "wirtschaft",
-     "license": "Quelle: Europäische Union", "strict": True},
+     "license": "Quelle: Europäische Union", "strict": True, "german_only": True},
     {"source": "EZB", "url": "https://www.ecb.europa.eu/rss/press.html", "default": "zinsen",
      "license": "Quelle: Europäische Zentralbank"},
     {"source": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "default": "zinsen",
@@ -71,8 +71,8 @@ _CAT_SLUGS = {c["slug"] for c in CATEGORIES}
 CATEGORY_KEYWORDS = {
     "rohstoffe": ["gold", "silber", "ölpreis", "öl ", "brent", "wti", "opec", "rohstoff", "kupfer", "erdgas", "gaspreis", "lithium"],
     "immobilien": ["immobilie", "wohnung", "miete", "bauzins", "baufinanzierung", "hauspreis", "wohnungsbau", "vonovia", "gewerbeimmobilie"],
-    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
-    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "dollar", "euro ", "devisen", "wechselkurs", "bitcoin"],
+    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "finanzstabilität", "financial stability", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
+    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "dollar", "devisen", "wechselkurs", "bitcoin"],
     "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition"],
     "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang"],
 }
@@ -117,6 +117,12 @@ def _story_key(title: str) -> str:
 
 
 def _same_story(a: dict, b: dict) -> bool:
+    if a.get("source") and a.get("source") == b.get("source"):
+        if abs((a["published_at"] - b["published_at"]).total_seconds()) <= 3600:
+            la = {t[:14] for t in _norm_tokens(f"{a['title']} {(a.get('summary') or '')[:200]}") if len(t) >= 14}
+            lb = {t[:14] for t in _norm_tokens(f"{b['title']} {(b.get('summary') or '')[:200]}") if len(t) >= 14}
+            if la & lb:
+                return True
     ta, tb = _story_key(a["title"]), _story_key(b["title"])
     if max(_title_similarity(ta, tb), _title_similarity(a["title"], b["title"])) >= 0.45:
         return True
@@ -160,8 +166,8 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
         return []
     items = []
     for e in feedparser.parse(r.content).entries:
-        title = _clean(e.get("title", ""))
-        link = e.get("link") or ""
+        title = _clean(e.get("title", "")).split(" | ")[0].strip()
+        link = re.sub(r"(?<!:)//+", "/", e.get("link") or "")
         if not title or not link.startswith("http"):
             continue
         if feed.get("german_only") and "/en/" in link:
@@ -191,8 +197,8 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
 async def _mark_duplicates(now: datetime) -> None:
     """Gleiche Meldung mehrerer Quellen: älteste/erste behalten, übrige als Dublette markieren."""
     docs = await _col.find(
-        {"published_at": {"$gte": now - timedelta(days=3)}},
-        {"title": 1, "summary": 1, "published_at": 1, "image_url": 1, "duplicate_of": 1},
+        {"published_at": {"$gte": now - RETENTION}},
+        {"title": 1, "summary": 1, "published_at": 1, "image_url": 1, "duplicate_of": 1, "source": 1},
     ).sort("published_at", -1).to_list(2000)
     kept: List[dict] = []
     for d in docs:

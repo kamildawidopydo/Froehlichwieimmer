@@ -516,3 +516,10 @@ Siehe `/app/memory/test_credentials.md`
 - Frontend: components/market-news/* (MarketNewsSection, NewsCards, NewsControls, NewsImage, useMarketNews, newsMeta, MarketTools-Registry für künftige Kurs-Widgets). Home.js: <MarketNewsSection/> vor <BankingHero/>.
 - Getestet: iteration_120 (Backend 100%, Frontend 95% → Fixes: Dubletten, Kategorien, doppeltes X in Suche).
 - Offen: Referenzbild vom Nutzer noch nicht hochgeladen; Finanztools (DAX, Gold, EUR/USD) noch nicht ergänzt.
+
+## 2026-11-12 — QA & Rechtsprüfung Finanznachrichten
+- Presse-Feeds (tagesschau, SPIEGEL, FAZ, Handelsblatt, ZEIT, n-tv, WiWo, manager magazin, DW) deaktiviert: nur private/nicht-kommerzielle Nutzung bzw. Genehmigung nötig. Aktiv: Bundesbank, Destatis (dl-de/by-2-0), EU-Kommission (de), EZB, Federal Reserve. Quellen-/Lizenzzeile im Bereich.
+- Performance: nicht-blockierender Refresh, 60s-Antwortcache, Warm-up beim Start, Feed-Timeout 6s, Feature-Bilder eager.
+- Qualität: Dubletten (soft duplicate_of, gleiche Quelle/Ereignis), hidden-Flag für Ausschlüsse, Wortgrenzen-Kategorisierung, Bundesbank-Titel gekürzt, URL-Doppelslash fix.
+- Tests: iteration_121 (Backend 16/16, Frontend 100%), Nachkorrekturen per pytest 16/16 verifiziert.
+- Offen: lizenzierte Börsen-/Marktnachrichten (z. B. dpa-AFX, Reuters, Refinitiv – kostenpflichtig, Zustimmung nötig) oder DW nach Anfrage.

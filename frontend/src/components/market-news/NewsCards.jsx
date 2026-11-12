@@ -31,7 +31,7 @@ export const NewsFeatureCard = ({ item, testId, eager = false }) => (
       <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-bank-petrol">
         {categoryLabel(item.category)}
       </span>
-      <h3 className="font-display text-xl font-semibold leading-snug text-bank-text group-hover:underline group-hover:decoration-bank-primary/60 group-hover:underline-offset-4 sm:text-2xl">
+      <h3 className="line-clamp-4 font-display text-xl font-semibold leading-snug text-bank-text group-hover:underline group-hover:decoration-bank-primary/60 group-hover:underline-offset-4 sm:text-2xl">
         {item.title}
       </h3>
       {item.summary && (
