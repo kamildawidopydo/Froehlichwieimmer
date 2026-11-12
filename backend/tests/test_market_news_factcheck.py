@@ -3,7 +3,7 @@ import asyncio
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import requests
@@ -26,25 +26,9 @@ def run(coro):
     return asyncio.get_event_loop().run_until_complete(coro) if False else asyncio.run(coro)
 
 
-# ---------- fakes ----------
-class FakeCol:
-    def __init__(self):
-        self.updates = []
-
-    async def update_one(self, flt, upd, **kw):
-        self.updates.append(upd)
-
-
-class FakeMeta:
-    def __init__(self, calls=0):
-        self.doc = {"_id": "llm_usage", "day": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "calls": calls}
-        self.updates = []
-
-    async def find_one(self, flt):
-        return dict(self.doc)
-
-    async def update_one(self, flt, upd, **kw):
-        self.updates.append(upd)
+# ---------- fakes (stateful, support atomic claim flow) ----------
+sys.path.insert(0, os.path.dirname(__file__))
+from market_news_fakes import FakeCol, FakeMeta  # noqa: E402
 
 
 SRC_TITLE = "Federal Reserve issues FOMC statement"
@@ -78,6 +62,11 @@ def env(monkeypatch):
     monkeypatch.setattr(mn, "LlmChat", Chat)
     mn._translate_sem = asyncio.Semaphore(3)
 
+    def tr(doc):  # store doc in fake DB, then run the real _translate_doc (claim -> _translate_claimed -> release)
+        col.put(doc)
+        return run(mn._translate_doc(doc))
+    col.tr = tr
+
     def set_llm(fn):
         async def fake(system, text, session):
             calls.append((system is mn._VERIFY_SYSTEM, session))
@@ -92,15 +81,17 @@ def test_failed_verification_rejects(env):
     col, calls, set_llm = env
     set_llm(lambda s, t, sess: {"ok": False, "issues": ["Zinssatz falsch"]} if s is mn._VERIFY_SYSTEM else GOOD)
     doc = make_doc()
-    assert run(mn._translate_doc(doc)) is False
+    assert col.tr(doc) is False
     assert len(calls) == 4  # 2x summary + 2x verify
     last = col.updates[-1]
     assert last["$set"]["translation_status"] == "rejected"
-    assert set(last["$unset"]) == {"title_de", "teaser_de", "body_de"}
+    assert {"title_de", "teaser_de", "body_de", "translating_at"} <= set(last["$unset"])
+    final = col.store[doc["_id"]]
+    assert final["translation_status"] == "rejected" and "title_de" not in final and "translating_at" not in final
     assert "Zinssatz falsch" in last["$set"]["translation_issues"]
     # retry on rejected doc: no LLM calls
     n = len(calls)
-    assert run(mn._translate_doc(make_doc(translation_status="rejected"))) is False
+    assert col.tr(make_doc(translation_status="rejected")) is False
     assert len(calls) == n
     # feedback was passed into 2nd prompt
     assert not any("verified" == u.get("$set", {}).get("translation_status") for u in col.updates)
@@ -110,7 +101,7 @@ def test_failed_verification_rejects(env):
 def test_ok_with_issues_not_accepted(env):
     col, calls, set_llm = env
     set_llm(lambda s, t, sess: {"ok": True, "issues": ["Datum falsch"]} if s is mn._VERIFY_SYSTEM else GOOD)
-    assert run(mn._translate_doc(make_doc())) is False
+    assert col.tr(make_doc()) is False
     assert col.updates[-1]["$set"]["translation_status"] == "rejected"
 
 
@@ -121,8 +112,13 @@ def test_cap_reached_defers(env, monkeypatch):
     def boom(s, t, sess):
         raise mn._LlmCapReached()
     set_llm(boom)
-    assert run(mn._translate_doc(make_doc())) is False
-    assert col.updates == []
+    doc = make_doc()
+    assert col.tr(doc) is False
+    final = col.store[doc["_id"]]
+    # claim released (status/lease unset), no rejection, no attempt increment
+    assert "translation_status" not in final and "translating_at" not in final
+    assert "translation_attempts" not in final and "translation_failed_at" not in final
+    assert not any("$inc" in u or u.get("$set", {}).get("translation_status") == "rejected" for u in col.updates)
 
 
 # _llm itself raises cap exception at 100 calls/day before constructing LlmChat
@@ -144,7 +140,7 @@ def test_llm_cap_check(monkeypatch):
 def test_no_retranslate(env, status):
     col, calls, set_llm = env
     set_llm(lambda s, t, sess: GOOD)
-    assert run(mn._translate_doc(make_doc(translation_status=status, title_de="x", body_de=["y"]))) is False
+    assert col.tr(make_doc(translation_status=status, title_de="x", body_de=["y"])) is False
     assert calls == [] and col.updates == []
 
 
@@ -153,10 +149,15 @@ def test_success_verified(env):
     col, calls, set_llm = env
     set_llm(lambda s, t, sess: {"ok": True, "issues": []} if s is mn._VERIFY_SYSTEM else GOOD)
     doc = make_doc()
-    assert run(mn._translate_doc(doc)) is True
+    assert col.tr(doc) is True
     assert len(calls) == 2
-    st = col.updates[-1]["$set"]
+    flt, upd, matched = [w for w in col.writes if w[1].get("$set", {}).get("translation_status") == "verified"][-1]
+    assert matched and flt.get("translation_status") == "translating"  # conditional final write
+    st = upd["$set"]
     assert st["translation_status"] == "verified" and st["body_de"] == GOOD["paragraphs_de"]
+    final = col.store[doc["_id"]]
+    assert final["translation_status"] == "verified" and final["title_de"] == GOOD["title_de"]
+    assert "translating_at" not in final
 
 
 # Legacy unverified summary -> verify only (1 call, no re-translation)
@@ -164,8 +165,14 @@ def test_legacy_verify_only(env):
     col, calls, set_llm = env
     set_llm(lambda s, t, sess: {"ok": True, "issues": []})
     doc = make_doc(title_de="Alt", teaser_de="T", body_de=["Absatz"])
-    assert run(mn._translate_doc(doc)) is True
+    assert col.tr(doc) is True
     assert len(calls) == 1 and calls[0][0] is True
+    flt, upd, matched = [w for w in col.writes if w[1].get("$set", {}).get("translation_status") == "verified"][-1]
+    assert flt.get("translation_status") == "translating"
+    # legacy-verify $set must carry DE fields (fix for verified-without-title_de bug)
+    assert upd["$set"]["title_de"] == "Alt" and upd["$set"]["teaser_de"] == "T" and upd["$set"]["body_de"] == ["Absatz"]
+    final = col.store[doc["_id"]]
+    assert final["translation_status"] == "verified" and final["title_de"] == "Alt"
 
 
 # Invented numbers -> not verified (verify never reached), rejected
@@ -173,9 +180,118 @@ def test_extra_digits_rejected(env):
     col, calls, set_llm = env
     bad = {**GOOD, "paragraphs_de": ["Zins auf 7,25 Prozent im Jahr 2031."]}
     set_llm(lambda s, t, sess: {"ok": True, "issues": []} if s is mn._VERIFY_SYSTEM else bad)
-    assert run(mn._translate_doc(make_doc())) is False
+    assert col.tr(make_doc()) is False
     assert all(not c[0] for c in calls)
     assert col.updates[-1]["$set"]["translation_status"] == "rejected"
+
+
+# Claim: doc already being translated by another worker (fresh lease) -> no LLM calls, no writes
+def test_claim_blocked_by_fresh_lease(env):
+    col, calls, set_llm = env
+    set_llm(lambda s, t, sess: {"ok": True, "issues": []} if s is mn._VERIFY_SYSTEM else GOOD)
+    doc = make_doc()
+    col.put({**doc, "translation_status": "translating", "translating_at": datetime.now(timezone.utc)})
+    assert run(mn._translate_doc(doc)) is False  # caller holds a stale copy without status
+    assert calls == [] and col.writes == []
+    assert col.store[doc["_id"]]["translation_status"] == "translating"
+
+
+# Claim: stale lease (>15 min) can be taken over
+def test_claim_stale_lease_taken_over(env):
+    col, calls, set_llm = env
+    set_llm(lambda s, t, sess: {"ok": True, "issues": []} if s is mn._VERIFY_SYSTEM else GOOD)
+    doc = make_doc(translation_status="translating", translating_at=datetime.now(timezone.utc) - timedelta(minutes=16))
+    assert col.tr(doc) is True
+    assert col.store[doc["_id"]]["translation_status"] == "verified"
+
+
+# Race: doc rejected by worker A after B claimed?  B's final writes are conditional -> cannot set verified without fields
+def test_race_reject_then_late_verify(env):
+    col, calls, set_llm = env
+    doc = make_doc(title_de="Alt", teaser_de="T", body_de=["Absatz"])
+    col.put(doc)
+
+    def llm(s, t, sess):
+        # simulate concurrent worker rejecting while this run is mid-flight
+        col.store[doc["_id"]].update(translation_status="rejected")
+        for k in ("title_de", "teaser_de", "body_de"):
+            col.store[doc["_id"]].pop(k, None)
+        return {"ok": True, "issues": []}
+    set_llm(llm)
+    run(mn._translate_doc(doc))
+    final = col.store[doc["_id"]]
+    assert final["translation_status"] == "rejected" and "title_de" not in final
+    assert not any(w[2] and w[1].get("$set", {}).get("translation_status") == "verified" for w in col.writes)
+
+
+# Concurrent _translate_doc on same doc -> exactly one run reaches the LLM
+def test_concurrent_single_claim(env):
+    col, calls, set_llm = env
+    set_llm(lambda s, t, sess: {"ok": True, "issues": []} if s is mn._VERIFY_SYSTEM else GOOD)
+    doc = make_doc()
+    col.put(doc)
+
+    async def both():
+        return await asyncio.gather(mn._translate_doc(dict(doc)), mn._translate_doc(dict(doc)))
+    res = run(both())
+    assert sorted(res) == [False, True] and len(calls) == 2
+
+
+# Exception path: attempt counter incremented and claim released
+def test_exception_releases_claim(env):
+    col, calls, set_llm = env
+
+    def boom(s, t, sess):
+        raise RuntimeError("x")
+    set_llm(boom)
+    doc = make_doc()
+    assert col.tr(doc) is False
+    final = col.store[doc["_id"]]
+    assert final["translation_attempts"] == 1 and "translation_status" not in final and "translating_at" not in final
+
+
+# Atomic cap: below cap increments calls, at cap no increment; day rollover resets
+def test_llm_cap_atomic_increment(monkeypatch):
+    class Chat:
+        def __init__(self, **kw):
+            pass
+
+        def with_model(self, *a):
+            return self
+
+        async def send_message(self, m):
+            return '{"ok": true, "issues": []}'
+    monkeypatch.setattr(mn, "LlmChat", Chat)
+    monkeypatch.setenv("EMERGENT_LLM_KEY", "x")
+    meta = FakeMeta(calls=mn.LLM_DAILY_CAP - 1)
+    monkeypatch.setattr(mn, "_meta", meta)
+    assert run(mn._llm("s", "t", "sess")) == {"ok": True, "issues": []}
+    assert meta.doc["calls"] == mn.LLM_DAILY_CAP and meta.doc["output_chars"] > 0
+    with pytest.raises(mn._LlmCapReached):
+        run(mn._llm("s", "t", "sess"))
+    assert meta.doc["calls"] == mn.LLM_DAILY_CAP
+    old = FakeMeta(calls=mn.LLM_DAILY_CAP, day="2000-01-01")
+    monkeypatch.setattr(mn, "_meta", old)
+    run(mn._llm("s", "t", "sess"))
+    assert old.doc["calls"] == 1 and old.doc["day"] != "2000-01-01"
+
+
+# _serialize: verified without title_de must NOT be marked translated
+def test_serialize_verified_without_title():
+    base = {"_id": "c" * 40, "title": "T", "summary": "S", "url": "u", "source": "EZB", "category": "zentralbanken",
+            "published_at": datetime.now(timezone.utc), "lang": "en", "translation_status": "verified"}
+    assert mn._serialize(base)["translated"] is False
+
+
+# _sanitize: 'Tags:' inside combined EIA <p> removed, 'Principal contributors' kept
+def test_sanitize_tags_in_combined_p():
+    for html in ("<div><p>Main text about oil production rising strongly this year in Alaska region.</p>"
+                 "<p>Principal contributors: Jane Doe<br/>Tags: oil, Alaska</p></div>",
+                 "<div><p>Main text about oil production rising strongly this year in Alaska region.</p>"
+                 "Principal contributors: Jane Doe<br/><strong>Tags:</strong> <a href='/t'>oil</a>, <a href='/u'>Alaska</a></div>"):
+        out = mn._sanitize(BeautifulSoup(html, "lxml").div, "https://www.eia.gov/x")
+        assert "Principal contributors: Jane Doe" in out, out
+        assert "tags" not in out.lower() and "alaska</a>" not in out.lower(), out
 
 
 # _serialize exposes DE fields only when verified
@@ -252,3 +368,15 @@ def test_live_verified_only(items):
         assert requests.get(f"{API}/article/{i['id']}", timeout=30).json()["body_de"]
     for i in de:
         assert requests.get(f"{API}/article/{i['id']}", timeout=30).json()["body_de"] is None
+
+
+# _sanitize: real EIA structure <div class=do-not-print><p><strong>Tags: </strong><a>..</a>, <a>..</a></p></div>
+# must not leave a ", , ," paragraph behind (live regression seen on eia.gov id=68364)
+def test_sanitize_eia_tags_no_comma_residue():
+    html = ("<div><p>Main text about LNG imports growing strongly in Colombia this year and beyond.</p>"
+            "<p><strong>Principal contributors: </strong>Eulalia Munoz Cortijo, Justine Barden</p>"
+            "<div class='do-not-print'><p><strong>Tags: </strong>\n<a href='index.php?tg=Colombia'>Colombia</a>, "
+            "<a href='index.php?tg=LNG'>LNG</a>, <a href='index.php?tg=gas'>natural gas</a>, <a href='x'>imports</a></p></div></div>")
+    out = mn._sanitize(BeautifulSoup(html, "lxml").div, "https://www.eia.gov/x")
+    assert "Principal contributors" in out
+    assert not re.search(r"<p>[\s,]*</p>", out), repr(out[-120:])

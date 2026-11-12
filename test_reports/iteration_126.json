@@ -1,0 +1,45 @@
+{
+  "summary": "Retest of the iteration_125 fixes for Finanznachrichten. All 5 fixes verified. Backend: 65/66 market_news pytest pass. I updated the mocked unit tests to the new atomic-claim flow and added 9 new tests. The 1 failing test is new and reproduces a sanitizer regression in 'Tags:' removal (a ', , ,' paragraph is left behind). DB consistency is OK: 0 docs in 'translating', 0 'verified' docs without title_de/body_de, no leftover translating_at. Doc f09ee420 is now verified with title_de, teaser_de and 7 body_de paragraphs. I compared every number, date and name against the EIA source and all match. Full UI regression passed: overview, 7 category chips, load more (8->14), search ('Federal' -> 7, clear button, empty state), article pages for Fed, EIA x2, ECB speech and Bundesbank, original toggle, ECB copyright note, source box, back link, and mobile 390px with no overflow. No real LLM calls were made: llm_usage stayed at 100/100, the daily cap is reached for 2026-11-12.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "_sanitize (Tags removal)", "issue": "REGRESSION on live EIA pages. eia.gov wraps tags as <div class=do-not-print><p><strong>Tags: </strong><a>Colombia</a>, <a>LNG</a>, ...</p></div>. The new code calls parent.find_next_siblings(), which returns only Tag siblings. The <a> elements are removed but the ', ' text nodes stay, and the output ends with '<p>\\n, , , </p>'. Reproduced live with _fetch_article_html('https://www.eia.gov/todayinenergy/detail.php?id=68364') and in test_sanitize_eia_tags_no_comma_residue. Stored content_html is still clean because it was fetched before the change. After the 12h ARTICLE_TTL refetch, every EIA article will end with an empty-looking ', , ,' paragraph. Fix: use list(t.next_siblings) / list(parent.next_siblings), which include NavigableStrings, or drop <p>s whose text matches ^[\\s,;]*$."},
+      {"endpoint": "_translate_doc lease", "issue": "The claim has no owner token. If run A takes more than 15 min, run B can take over the claim. A's final writes, filtered only on translation_status=='translating', still succeed, and A's finally-release unsets B's claim. Unlikely in practice. Fix: store a claim id (uuid) and filter all writes on it."},
+      {"endpoint": "GET /api/market-news?q=", "issue": "Still open from iteration_125: search also matches title_de/teaser_de of 2 non-verified legacy docs, whose German text is never displayed."},
+      {"endpoint": "DB hidden docs", "issue": "2 hidden duplicate EIA docs (b292a1d4, 4ada70fa) still hold old content_html with a 'Tags:' paragraph. They are not served, so this is cosmetic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_market_news_factcheck.py",
+    "/app/backend/tests/market_news_fakes.py",
+    "/app/backend/tests/test_market_news_categories_v2.py",
+    "/app/backend/tests/test_market_news_translation.py",
+    "/app/backend/tests/test_market_news.py",
+    "/app/backend/tests/test_market_news_article.py",
+    "/app/test_reports/pytest/pytest_mn_126.xml"
+  ],
+  "action_items": [
+    "Fix the _sanitize Tags removal so it also removes the text nodes (', ') between tag links. Use .next_siblings instead of .find_next_siblings(), or drop punctuation-only <p>s. Then test_sanitize_eia_tags_no_comma_residue should pass.",
+    "Optional: add an owner token to the translation lease; restrict the DE-field search to verified docs."
+  ],
+  "critical_code_review_comments": [
+    "The claim flow is correct. find_one_and_update returns the doc before the update, the content_html merge works, the finally-release is conditional, and _reject and both verified $set writes are conditional on 'translating'. The legacy $set now includes the DE fields.",
+    "The _llm cap is atomic: a conditional $inc with calls<cap, and day rollover through a $ne filter. A concurrent first-ever upsert of llm_usage could raise DuplicateKeyError (negligible).",
+    "routes/market_news.py is 733 lines, over the 700-line guideline. Consider splitting the article and translation logic into its own module."
+  ],
+  "updated_files": [
+    "/app/backend/tests/market_news_fakes.py (new: stateful FakeCol/FakeMeta supporting find_one_and_update + conditional filters)",
+    "/app/backend/tests/test_market_news_factcheck.py (moved to the claim flow, plus 9 new tests: fresh-lease block, stale-lease takeover, reject-vs-late-verify race, concurrent single claim, exception releases claim, atomic cap increment/rollover, serialize without title_de, Tags in combined <p>, EIA comma residue)",
+    "/app/backend/tests/test_market_news_categories_v2.py (test_translation_failure_recorded uses the shared stateful fakes)"
+  ],
+  "success_rate": {"backend": "98.5% (65/66; the 1 failure is the new reproduction of the sanitizer regression)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Export REACT_APP_BACKEND_URL before running pytest, otherwise collection errors occur. Unit tests use tests/market_news_fakes.py and never touch the real DB or LLM. llm_usage is at 100/100 for 2026-11-12, so _llm raises the cap error immediately; viewing unverified EN articles only claims and releases. Verified ids: Fed 847a7abc..., EIA fc67ad70... and f09ee420..., ECB speech 380ce0e2..., Bundesbank ae4488fd.... The welcome modal has 2 selects inside role=dialog; select 'privatperson' in the 2nd one, then click Akzeptieren."
+}

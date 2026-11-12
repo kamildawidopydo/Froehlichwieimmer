@@ -88,22 +88,18 @@ def test_translation_failure_recorded(monkeypatch):
             calls["llm"] += 1
             raise RuntimeError("boom")
 
-    class FakeCol:
-        async def update_one(self, flt, upd):
-            calls["updates"].append(upd)
-
+    sys.path.insert(0, "/app/backend/tests")
+    from market_news_fakes import FakeCol, FakeMeta  # stateful fakes supporting find_one_and_update claim
+    col = FakeCol()
     monkeypatch.setattr(mn, "LlmChat", FakeChat)
-    monkeypatch.setattr(mn, "_col", FakeCol())
-
-    class FakeMeta:  # never touch real llm_usage counter
-        async def find_one(self, f): return {}
-        async def update_one(self, *a, **k): pass
-    monkeypatch.setattr(mn, "_meta", FakeMeta())
+    monkeypatch.setattr(mn, "_col", col)
+    monkeypatch.setattr(mn, "_meta", FakeMeta())  # never touch real llm_usage counter
     monkeypatch.setenv("EMERGENT_LLM_KEY", "x")
     doc = {"_id": "f" * 40, "lang": "en", "title": "TEST_x", "summary": "", "published_at": datetime.now(timezone.utc)}
 
     async def run():
         mn._translate_sem = asyncio.Semaphore(3)
+        col.put(dict(doc))
         r1 = await mn._translate_doc(dict(doc))
         r2 = await mn._translate_doc({**doc, "translation_failed_at": datetime.now(timezone.utc), "translation_attempts": 1})
         r3 = await mn._translate_doc({**doc, "translation_attempts": 3})
@@ -111,6 +107,9 @@ def test_translation_failure_recorded(monkeypatch):
     r1, r2, r3 = asyncio.run(run())
     assert (r1, r2, r3) == (False, False, False)
     assert calls["llm"] == 1  # only first doc hit LLM; exception aborts (no retry loop)
-    assert len(calls["updates"]) == 1
-    u = calls["updates"][0]
+    fails = [u for u in col.updates if "$inc" in u]
+    assert len(fails) == 1
+    u = fails[0]
     assert "translation_failed_at" in u["$set"] and u["$inc"] == {"translation_attempts": 1}
+    final = col.store[doc["_id"]]
+    assert final["translation_attempts"] == 1 and "translation_status" not in final  # claim released

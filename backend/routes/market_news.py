@@ -9,6 +9,7 @@ import asyncio
 import hashlib
 import html
 import json
+import uuid
 import logging
 import os
 import re
@@ -437,20 +438,20 @@ def _sanitize(node, base_url: str) -> str:
         _wrap_run(run)
     for t in node.find_all(string=re.compile(r"^\s*Tags:")):
         parent = t.parent
-        for sib in list(t.find_next_siblings()) if hasattr(t, "find_next_siblings") else []:
+        for sib in list(t.next_siblings):
             sib.extract()
         prev = t.previous_sibling
         t.extract()
         if getattr(prev, "name", None) == "br":
             prev.decompose()
         if parent is not None and parent.name in ("strong", "b") and not parent.get_text(strip=True):
-            for sib in list(parent.find_next_siblings()):
+            for sib in list(parent.next_siblings):
                 sib.extract()
             parent.decompose()
     # Entfernt werden nur Navigation, Kontakt und Werbung — Autoren-, Lizenz- und Datenquellenvermerke bleiben
     for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
         txt = el.get_text(" ", strip=True).lower()
-        if (not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:", "+++", "tags:"))
+        if (not txt or re.fullmatch(r"[\s,;.·|–-]*", txt) or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:", "+++", "tags:"))
                 or "kontaktformular" in txt or "whatsapp" in txt or "for media inquiries" in txt
                 or "media inquiries should" in txt):
             el.decompose()
@@ -593,10 +594,10 @@ async def _verify(doc: dict, source_text: str, title_de: str, teaser_de: str, pa
 
 
 async def _reject(doc: dict, issues: list) -> None:
-    await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {
+    await _col.update_one({"_id": doc["_id"], "translation_status": "translating", "claim": doc.get("claim")}, {
         "$set": {"translation_status": "rejected", "translation_issues": issues[:5],
                  "translation_failed_at": datetime.now(timezone.utc), "translation_attempts": 3},
-        "$unset": {"title_de": "", "teaser_de": "", "body_de": "", "translating_at": ""}})
+        "$unset": {"title_de": "", "teaser_de": "", "body_de": "", "translating_at": "", "claim": ""}})
     _response_cache.clear()
 
 
@@ -610,18 +611,19 @@ async def _translate_doc(doc: dict) -> bool:
     if doc.get("translation_attempts", 0) >= 3 or (failed_at and datetime.now(timezone.utc) - failed_at < timedelta(hours=24)):
         return False
     now = datetime.now(timezone.utc)
+    token = uuid.uuid4().hex
     claimed = await _col.find_one_and_update(
         {"_id": doc["_id"], "$or": [{"translation_status": {"$exists": False}},
                                     {"translation_status": "translating", "translating_at": {"$lt": now - timedelta(minutes=15)}}]},
-        {"$set": {"translation_status": "translating", "translating_at": now}})
+        {"$set": {"translation_status": "translating", "translating_at": now, "claim": token}})
     if not claimed:
         return False
-    doc = {**claimed, **{k: v for k, v in doc.items() if k == "content_html"}}
+    doc = {**claimed, "claim": token}
     try:
         return await _translate_claimed(doc)
     finally:
-        await _col.update_one({"_id": doc["_id"], "translation_status": "translating"},
-                              {"$unset": {"translation_status": "", "translating_at": ""}})
+        await _col.update_one({"_id": doc["_id"], "translation_status": "translating", "claim": token},
+                              {"$unset": {"translation_status": "", "translating_at": "", "claim": ""}})
 
 
 async def _translate_claimed(doc: dict) -> bool:
@@ -635,10 +637,10 @@ async def _translate_claimed(doc: dict) -> bool:
                 ok, issues = await _verify(doc, source_text, doc["title_de"], doc.get("teaser_de") or "",
                                            doc["body_de"], "legacy")
                 if ok:
-                    await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {"$set": {
+                    await _col.update_one({"_id": doc["_id"], "translation_status": "translating", "claim": doc.get("claim")}, {"$set": {
                         "translation_status": "verified", "verified_at": datetime.now(timezone.utc),
                         "title_de": doc["title_de"], "teaser_de": doc.get("teaser_de") or "", "body_de": doc["body_de"]},
-                        "$unset": {"translating_at": ""}})
+                        "$unset": {"translating_at": "", "claim": ""}})
                     _response_cache.clear()
                     return True
                 feedback = issues
@@ -663,10 +665,10 @@ async def _translate_claimed(doc: dict) -> bool:
                     feedback = issues
                     continue
                 now = datetime.now(timezone.utc)
-                await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {"$set": {
+                await _col.update_one({"_id": doc["_id"], "translation_status": "translating", "claim": doc.get("claim")}, {"$set": {
                     "title_de": title_de, "teaser_de": teaser_de, "body_de": paras, "translated_at": now,
                     "verified_at": now, "translation_status": "verified", "translation_model": LLM_MODEL[1]},
-                    "$unset": {"translation_issues": "", "translating_at": ""}})
+                    "$unset": {"translation_issues": "", "translating_at": "", "claim": ""}})
                 doc.update(title_de=title_de, teaser_de=teaser_de, body_de=paras, translation_status="verified")
                 _response_cache.clear()
                 return True
