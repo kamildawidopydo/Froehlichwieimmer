@@ -1,6 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { NewsImage } from './NewsImage';
 import { categoryLabel, formatNewsTime } from './newsMeta';
+
+export const articlePath = (item) => `/news/finanznachrichten/${item.id}`;
 
 export const NewsMetaLine = ({ item }) => (
   <p className="flex flex-wrap items-center gap-x-2 text-xs text-bank-text-muted">
@@ -11,10 +14,8 @@ export const NewsMetaLine = ({ item }) => (
 );
 
 export const NewsFeatureCard = ({ item, testId, eager = false }) => (
-  <a
-    href={item.url}
-    target="_blank"
-    rel="noopener noreferrer"
+  <Link
+    to={articlePath(item)}
     data-testid={testId}
     className="group flex flex-col overflow-hidden rounded-xl border border-bank-border bg-bank-surface transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-petrol"
   >
@@ -41,15 +42,13 @@ export const NewsFeatureCard = ({ item, testId, eager = false }) => (
         <NewsMetaLine item={item} />
       </div>
     </div>
-  </a>
+  </Link>
 );
 
 export const NewsHeadline = ({ item, testId }) => (
   <li>
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to={articlePath(item)}
       data-testid={testId}
       className="group flex gap-4 rounded-lg px-2 py-3 transition-colors duration-200 hover:bg-bank-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-petrol"
     >
@@ -63,6 +62,6 @@ export const NewsHeadline = ({ item, testId }) => (
         </p>
         <NewsMetaLine item={item} />
       </div>
-    </a>
+    </Link>
   </li>
 );

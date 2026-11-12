@@ -83,6 +83,7 @@ const MarketInstrumentSnapshotPage = lazy(() => import('@/pages/news/MarketInstr
 const WatchlistPage = lazy(() => import('@/pages/news/WatchlistPage'));
 const MeineAlarmePage = lazy(() => import('@/pages/MeineAlarmePage'));
 const NachrichtenPage = lazy(() => import('@/pages/news/NachrichtenPage'));
+const MarketNewsArticlePage = lazy(() => import('@/pages/news/MarketNewsArticlePage'));
 const EuronewsArticlePage = lazy(() => import('@/pages/news/EuronewsArticlePage'));
 const NachrichtenDetailPage = lazy(() => import('@/pages/news/NachrichtenDetailPage'));
 const LegacyNewsDetailRedirect = lazy(() => import('@/pages/news/LegacyNewsDetailRedirect'));
@@ -332,6 +333,7 @@ function App() {
                   <Route path="/news/watchlist" element={<WatchlistPage />} />
                   <Route path="/meine-alarme" element={<MeineAlarmePage />} />
                   <Route path="/news/nachrichten" element={<NachrichtenPage />} />
+                  <Route path="/news/finanznachrichten/:id" element={<MarketNewsArticlePage />} />
                   {/* Session 82.46 — Legacy-Detailrouten → Redirect auf kanonische /news/:slug */}
                   <Route path="/news/nachrichten/:slug" element={<LegacyNewsDetailRedirect />} />
                   <Route path="/nachrichten" element={<NachrichtenPage />} />

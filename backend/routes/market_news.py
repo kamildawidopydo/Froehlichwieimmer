@@ -330,3 +330,102 @@ async def list_market_news(
 
 def _ensure_fresh_bg() -> None:
     asyncio.create_task(_ensure_fresh())
+
+
+# ── Interne Artikelansicht (Volltext offizieller Quellen, lizenzkonform mit Quellenangabe) ──
+from urllib.parse import urljoin  # noqa: E402
+
+from bs4 import BeautifulSoup  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
+
+_ALLOWED_TAGS = {"p", "h2", "h3", "h4", "ul", "ol", "li", "strong", "b", "em", "i", "a", "blockquote", "br",
+                 "table", "thead", "tbody", "tr", "th", "td"}
+_DROP_TAGS = ["h1", "script", "style", "noscript", "img", "picture", "figure", "iframe", "svg", "form", "button", "nav",
+              "aside", "footer", "header", "video", "audio", "source"]
+_CONTENT_SELECTORS = {
+    "Deutsche Bundesbank": ["div.richtext"],
+    "Statistisches Bundesamt": ["div#content", "div.richtext"],
+    "EZB": ["main div.section", "div.section"],
+    "Federal Reserve": ["div#article div.col-xs-12.col-sm-8.col-md-8", "div#article"],
+}
+ARTICLE_TTL = timedelta(hours=12)
+_NOISE = {"seite teilen", "share this page", "drucken", "print", "zum seitenanfang", "nach oben", "back to top"}
+MIN_ARTICLE_CHARS = 200
+
+
+def _pick_container(soup: BeautifulSoup, source: str):
+    for sel in _CONTENT_SELECTORS.get(source, []):
+        nodes = soup.select(sel)
+        if nodes:
+            return max(nodes, key=lambda n: len(n.get_text(" ", strip=True)))
+    best, score = None, 0
+    for el in soup.find_all(["article", "main", "div", "section"]):
+        s = sum(len(p.get_text()) for p in el.find_all("p", recursive=False))
+        if s > score:
+            best, score = el, s
+    return best
+
+
+def _sanitize(node, base_url: str) -> str:
+    for t in node.find_all(_DROP_TAGS):
+        t.decompose()
+    for el in node.find_all(True):
+        if el.name not in _ALLOWED_TAGS:
+            el.unwrap()
+            continue
+        href = el.get("href") if el.name == "a" else None
+        el.attrs = {}
+        if el.name == "a":
+            if href and not href.startswith(("javascript:", "#", "mailto:")):
+                el.attrs = {"href": urljoin(base_url, href), "target": "_blank", "rel": "noopener noreferrer nofollow"}
+            else:
+                el.unwrap()
+    for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
+        txt = el.get_text(" ", strip=True).lower()
+        if not txt or txt in _NOISE:
+            el.decompose()
+    return "".join(str(c) for c in node.contents if getattr(c, "name", None)).strip()
+
+
+async def _fetch_article_html(url: str, source: str) -> Optional[str]:
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0), follow_redirects=True,
+                                     headers={"User-Agent": "Mozilla/5.0 (FroehlichNews/1.0)"}) as client:
+            r = await client.get(url)
+            r.raise_for_status()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("market_news article fetch failed %s: %s", url, exc)
+        return None
+    soup = BeautifulSoup(r.text, "lxml")
+    node = _pick_container(soup, source)
+    if node is None:
+        return None
+    html_out = _sanitize(node, str(r.url))
+    text_len = len(BeautifulSoup(html_out, "lxml").get_text(" ", strip=True))
+    return html_out if text_len >= MIN_ARTICLE_CHARS else None
+
+
+@router.get("/article/{item_id}")
+async def get_market_news_article(item_id: str):
+    if not re.fullmatch(r"[0-9a-f]{40}", item_id):
+        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
+    doc = await _col.find_one({"_id": item_id, "source": {"$in": ACTIVE_SOURCES}, "hidden": {"$ne": True}})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
+    now = datetime.now(timezone.utc)
+    fetched = doc.get("content_fetched_at")
+    if not fetched or now - fetched >= ARTICLE_TTL:
+        content = await _fetch_article_html(doc["url"], doc["source"])
+        if content or not doc.get("content_html"):
+            await _col.update_one({"_id": item_id}, {"$set": {"content_html": content, "content_fetched_at": now}})
+            doc["content_html"] = content
+    out = _serialize(doc)
+    out["content_html"] = doc.get("content_html")
+    out["content_status"] = "full" if doc.get("content_html") else "summary"
+    rel = await _col.find(
+        {"_id": {"$ne": item_id}, "category": doc["category"], "source": {"$in": ACTIVE_SOURCES},
+         "hidden": {"$ne": True}, "duplicate_of": {"$exists": False},
+         "published_at": {"$gte": now - RETENTION}},
+    ).sort("published_at", -1).limit(3).to_list(3)
+    out["related"] = [_serialize(r) for r in rel]
+    return out
