@@ -534,3 +534,7 @@ Siehe `/app/memory/test_credentials.md`
 - EIA: gemeinfrei, Quellenangabe "Source: U.S. Energy Information Administration (Datum)", kostenloser API-Key; Tages-Spot WTI, Brent, Henry Hub u.a., Jahrzehnte Historie, wenige Tage Verzug.
 - Weltbank Pink Sheet: CC BY 4.0, Monatsdurchschnitte seit 1960, 71 Reihen inkl. Palmöl, Rapsöl, Weizen, Mais, Kakao, Kaffee, Zucker, Rind, Erdgas Europa (TTF), Zinn, Aluminium, Kupfer, Gold, Silber, Platin; Update monatlich (nächstes 2.12.2026). Alle in USD.
 - Warten auf Entscheidung des Nutzers.
+
+## 2026-11-12 — Interne Artikelseiten Finanznachrichten
+- GET /api/market-news/article/{id}: Volltext von Quellseite (bs4-Whitelist-Sanitizer, keine Bilder/Skripte, Kontakt-/Zum-Thema-Blöcke entfernt), Cache 12h in market_news.content_html, Fallback Vorspann, related (3, gleiche Kategorie).
+- Frontend: /news/finanznachrichten/:id (pages/news/MarketNewsArticlePage.jsx); Karten/Schlagzeilen nutzen interne Links; Zurück → /#finanznachrichten (Section-id). Getestet iteration_122 (Backend 23/23, Frontend 95% → Fixes umgesetzt).

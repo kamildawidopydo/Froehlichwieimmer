@@ -349,6 +349,7 @@ _CONTENT_SELECTORS = {
     "Federal Reserve": ["div#article div.col-xs-12.col-sm-8.col-md-8", "div#article"],
 }
 ARTICLE_TTL = timedelta(hours=12)
+_TAIL_HEADINGS = {"kontakt", "zum thema", "ansprechpartner", "media contacts", "contact"}
 _NOISE = {"seite teilen", "share this page", "drucken", "print", "zum seitenanfang", "nach oben", "back to top"}
 MIN_ARTICLE_CHARS = 200
 
@@ -369,6 +370,16 @@ def _pick_container(soup: BeautifulSoup, source: str):
 def _sanitize(node, base_url: str) -> str:
     for t in node.find_all(_DROP_TAGS):
         t.decompose()
+    for a in node.find_all("a"):
+        if "email-protection" in (a.get("href") or "") or a.get("data-cfemail") or a.find(attrs={"data-cfemail": True}):
+            a.decompose()
+    for h in node.find_all(["h2", "h3"]):
+        if h.decomposed:
+            continue
+        if h.get_text(" ", strip=True).lower().startswith(tuple(_TAIL_HEADINGS)):
+            for sib in list(h.find_next_siblings()):
+                sib.decompose()
+            h.decompose()
     for el in node.find_all(True):
         if el.name not in _ALLOWED_TAGS:
             el.unwrap()
@@ -382,7 +393,7 @@ def _sanitize(node, base_url: str) -> str:
                 el.unwrap()
     for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
         txt = el.get_text(" ", strip=True).lower()
-        if not txt or txt in _NOISE:
+        if not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:")) or "kontaktformular" in txt:
             el.decompose()
     return "".join(str(c) for c in node.contents if getattr(c, "name", None)).strip()
 
@@ -416,9 +427,11 @@ async def get_market_news_article(item_id: str):
     fetched = doc.get("content_fetched_at")
     if not fetched or now - fetched >= ARTICLE_TTL:
         content = await _fetch_article_html(doc["url"], doc["source"])
+        update = {"content_fetched_at": now}
         if content or not doc.get("content_html"):
-            await _col.update_one({"_id": item_id}, {"$set": {"content_html": content, "content_fetched_at": now}})
+            update["content_html"] = content
             doc["content_html"] = content
+        await _col.update_one({"_id": item_id}, {"$set": update})
     out = _serialize(doc)
     out["content_html"] = doc.get("content_html")
     out["content_status"] = "full" if doc.get("content_html") else "summary"

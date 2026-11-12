@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { useMarketNews } from './useMarketNews';
 import { NewsFeatureCard, NewsHeadline } from './NewsCards';
@@ -107,9 +108,14 @@ const MarketNewsSection = () => {
   const [query, setQuery] = useState('');
   const q = useDebounced(query.trim());
   const news = useMarketNews({ category, q });
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash === '#finanznachrichten') document.getElementById('finanznachrichten')?.scrollIntoView();
+  }, [hash]);
 
   return (
-    <section aria-labelledby="market-news-title" data-testid="market-news-section"
+    <section id="finanznachrichten" aria-labelledby="market-news-title" data-testid="market-news-section"
       className="border-b border-bank-border bg-gradient-to-b from-white to-bank-bg">
       <div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-14 xl:px-16">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

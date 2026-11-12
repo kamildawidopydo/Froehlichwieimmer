@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the internal Finanznachrichten article view from both ends. Backend: 23/23 pytest passed (new test_market_news_article.py plus the earlier test_market_news.py). The article endpoint returns 200 with content_html, content_status and related for one item of each source. All 26 listed items fetched content_status=full; the sanitizer leaves no script/img/iframe/on* attributes or javascript: links. Unknown or malformed ids (abc, 40 zeros, uppercase, 41 chars, $ne) return 404. The second call is cached. Frontend: feature cards, headlines and items loaded with 'Weitere Nachrichten laden' (market-news-more-*) are relative links /news/finanznachrichten/{id} without a target attribute. Clicking opens the article in the same tab, with no new tab and no external redirect. The article page shows the back link, category, an h1 title matching the card, meta (time and source), sanitized full text with h2s, the source box with an external original link (target _blank) and 3 related links that navigate internally. /news/finanznachrichten/abc shows 'Diese Meldung ist nicht mehr verfügbar.' At 390px mobile there is no horizontal overflow (scrollWidth 390) on the Fed and Destatis articles. The overview looks unchanged: 2 large cards, 6 headlines, category pills, search, load more and the attribution line. The only console errors were the existing 401s from the auth check and the expected 404 for the invalid id.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/market-news/article/{id}", "issue": "Federal Reserve full text contains the Cloudflare email-obfuscation artifact '[email protected]' linking to federalreserve.gov/cdn-cgi/l/email-protection#... Decode the cfemail/hash or drop those anchors."},
+      {"endpoint": "GET /api/market-news/article/{id}", "issue": "Destatis full text ends with contact/footer noise ('Telefon: +49 611 ... Zum Kontaktformular Zum Thema ...'). Drop the contact box from the selection (e.g. div#content > .contact / 'Zum Thema' blocks)."},
+      {"endpoint": "GET /api/market-news/article/{id}", "issue": "If the refetch after the 12h TTL fails while older content_html exists, content_fetched_at is not updated. Every later request then retries the source again, up to ~8s each, until the source recovers. Set content_fetched_at, or a short backoff, on failure as well."},
+      {"endpoint": "GET /api/market-news/article/{id}", "issue": "Concurrent first loads of the same id each fetch the source page because there is no in-flight lock or dedupe. Low impact."},
+      {"endpoint": "GET /api/market-news (categorization, existing issue)", "issue": "Category distribution: zinsen=24, wirtschaft=2, boerse/unternehmen/immobilien/rohstoffe=0. ECB speeches and Destatis inflation/property-tax items all go to Zinsen or Wirtschaft, so 4 of 6 category pills show nothing. This is outside the scope of this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MarketNewsArticlePage SourceBox", "issue": "The source line is duplicated: 'Quelle: Deutsche Bundesbank. Quelle: Deutsche Bundesbank.' The template renders '{a.source}. {a.license}.' but license already contains 'Quelle: …'. Other sources show the same pattern ('Statistisches Bundesamt. Quelle: Statistisches Bundesamt (Destatis), Datenlizenz by-2-0.'). Render only the license string, or the source name when the license is empty.", "selector": "[data-testid='article-source-box']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Article -> back to overview", "issue": "Both article-back-link (to='/') and browser Back land on the homepage at scrollY=0. The user loses their place in the news section, and any category, search or loaded-more state is reset. Link to '/#finanznachrichten' (or the section anchor) and scroll to market-news-section, or keep the list state.", "affected_selectors": ["[data-testid='article-back-link']"]}
+    ],
+    "design_issues": [
+      {"screen": "Article page", "issues": ["The source note says 'Bilder und Grafiken der Quelle werden nicht übernommen', which is consistent because the sources have no image_url and only the placeholder shows. If image_url is ever set, the page renders a feed image, which contradicts the note.", "Destatis bullet lists render entirely bold (strong inside li from the source), which looks heavy on mobile. Acceptable as a faithful copy of the original."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news_article.py", "/app/backend/tests/test_market_news.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix the duplicated 'Quelle:' text in article-source-box (MarketNewsArticlePage.jsx SourceBox)",
+    "Make article-back-link return to the news section (anchor or scroll) instead of the top of the homepage",
+    "Sanitizer: decode or remove Cloudflare '[email protected]' anchors (Federal Reserve)",
+    "Sanitizer: strip the Destatis contact/'Zum Thema' footer from the article body",
+    "Update content_fetched_at, or add a backoff, when a refetch fails, to avoid repeated ~8s source fetches"
+  ],
+  "critical_code_review_comments": [
+    "_sanitize: the href check is case-sensitive and does not trim whitespace (' JavaScript:' or 'data:' would pass). Normalize with href.strip().lower() and allow only http/https after urljoin. The sources are trusted, so the risk is low.",
+    "The imports in the middle of market_news.py (urljoin, BeautifulSoup, HTTPException with noqa E402) should move to the top of the file.",
+    "MarketNewsArticlePage: there is no retry button in the error state other than the back link."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news_article.py"],
+  "success_rate": {"backend": "100% (23/23)", "frontend": "95% (all flows work; 1 text bug, 1 UX issue)"},
+  "seed_data_creation": "None. Read-only tests; articles were fetched, which filled the content_html cache on existing docs, as the app does for normal use.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Welcome modal: page.locator('[role=dialog]').first.locator('select').nth(1).select_option(label='Privatperson / Privatanleger'), then click [data-testid=visitor-accept-btn]. Page-level select nth(1) is a different select (dividenden-sort-select). Overview testids: market-news-cat-{slug}, market-news-search-input, market-news-load-more-btn, market-news-feature-N, market-news-headline-N-N, market-news-more-N, market-news-attribution. pytest.ini uses xdist, so do not pass -p no:xdist."
+}

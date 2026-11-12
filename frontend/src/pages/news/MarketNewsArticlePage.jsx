@@ -8,7 +8,7 @@ import { NewsHeadline, NewsMetaLine } from '@/components/market-news/NewsCards';
 import { categoryLabel } from '@/components/market-news/newsMeta';
 
 const BackLink = () => (
-  <Link to="/" data-testid="article-back-link"
+  <Link to="/#finanznachrichten" data-testid="article-back-link"
     className="inline-flex items-center gap-2 text-sm font-medium text-bank-text-muted transition-colors hover:text-bank-text">
     <ArrowLeft className="h-4 w-4" /> Zurück zu den Finanznachrichten
   </Link>
@@ -33,8 +33,8 @@ const ArticleBody = ({ a }) => (
 
 const SourceBox = ({ a }) => (
   <aside data-testid="article-source-box" className="mt-10 rounded-xl border border-bank-border bg-bank-surface p-5 text-sm text-bank-text-muted">
-    <p><span className="font-semibold text-bank-text">Quelle:</span> {a.source}. {a.license}.</p>
-    <p className="mt-1">Die Meldung wird unverändert in Originalsprache wiedergegeben; Bilder und Grafiken der Quelle werden nicht übernommen.</p>
+    <p>{a.license || `Quelle: ${a.source}`}.</p>
+    <p className="mt-1">Die Meldung wird unverändert in Originalsprache wiedergegeben{a.image_url ? '.' : '; Bilder und Grafiken der Quelle werden nicht übernommen.'}</p>
     <a href={a.url} target="_blank" rel="noopener noreferrer" data-testid="article-original-link"
       className="mt-3 inline-flex items-center gap-1.5 font-medium text-bank-petrol hover:underline">
       Originalmeldung ansehen <ExternalLink className="h-3.5 w-3.5" />
