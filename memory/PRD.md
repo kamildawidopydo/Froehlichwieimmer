@@ -527,3 +527,10 @@ Siehe `/app/memory/test_credentials.md`
 ## 2026-11-12 — Rohstoff-Tool: ON HOLD
 - TradingView-Widgets: gewerbliche Nutzung nicht ausdrücklich erlaubt (ToS §3), CFD-Preise teils abgeleitet (§11). Nutzer hat Anfrage an TradingView gewählt → Entwurf /app/memory/tradingview_anfrage.md. KEINE Widgets einbauen bis zur Zusage.
 - Kostenlose Alternativen mit kommerzieller Erlaubnis: EIA (Energie, täglich, gemeinfrei), Weltbank Pink Sheet (monatlich, CC BY 4.0), Metals.dev Free (100 Abrufe/Monat, Metalle), goldprice.dev Free (Gold/Silber/Kupfer, 15 Min verzögert, Credit-Link). Bestehende Yahoo-Anbindung unverändert.
+
+## 2026-11-12 — Rohstoff-Datenquellen geprüft (nichts implementiert)
+- Metals.dev: Free 100 Req/Monat, ≤60s Verzug; gewerbliche Anzeige erlaubt "as long as you maintain an active subscription" (Free = Plan, Wortlaut nicht eindeutig → bei Support bestätigen); keine Quellenangabe nötig. Spot: gold, silver, platinum, palladium, aluminum, copper, nickel, lead, zinc (+change vs Vortag). Timeseries nur 4 Edelmetalle, max 30 Tage/Request.
+- goldprice.dev Free: 5.000 Req/Monat, 15 Min Verzug, nur Gold/Silber/Kupfer, 30 Tage Historie, gewerblich erlaubt mit sichtbarem Link zu goldprice.dev.
+- EIA: gemeinfrei, Quellenangabe "Source: U.S. Energy Information Administration (Datum)", kostenloser API-Key; Tages-Spot WTI, Brent, Henry Hub u.a., Jahrzehnte Historie, wenige Tage Verzug.
+- Weltbank Pink Sheet: CC BY 4.0, Monatsdurchschnitte seit 1960, 71 Reihen inkl. Palmöl, Rapsöl, Weizen, Mais, Kakao, Kaffee, Zucker, Rind, Erdgas Europa (TTF), Zinn, Aluminium, Kupfer, Gold, Silber, Platin; Update monatlich (nächstes 2.12.2026). Alle in USD.
+- Warten auf Entscheidung des Nutzers.
