@@ -20,7 +20,7 @@ import httpx
 from fastapi import APIRouter, Query
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from news_synthesizer import _extract_rss_image, _title_similarity
+from news_synthesizer import _extract_rss_image, _norm_tokens, _title_similarity
 
 logger = logging.getLogger(__name__)
 
@@ -80,14 +80,42 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+_CAT_PATTERNS = {
+    cat: [re.compile(r"(?<![\wäöüß])" + re.escape(k.strip()), re.IGNORECASE) for k in keys]
+    for cat, keys in CATEGORY_KEYWORDS.items()
+}
+_CAT_WEIGHT = {"boerse": 1.5, "zinsen": 1.3, "rohstoffe": 1.3, "immobilien": 1.3}
+_PREFIX_RE = re.compile(r"^[^:]{2,40}:\s+")
+_NUM_RE = re.compile(r"\d[\d.,]{2,}")
+_YEARS = {str(y) for y in range(1990, 2100)}
+
+
 def _categorize(text: str, default: str) -> str:
-    t = f" {text.lower()} "
-    best, hits = default, 0
-    for cat, keys in CATEGORY_KEYWORDS.items():
-        n = sum(1 for k in keys if k in t)
-        if n > hits:
-            best, hits = cat, n
+    best, score = default, 0.0
+    for cat, pats in _CAT_PATTERNS.items():
+        n = sum(1 for p in pats if p.search(text)) * _CAT_WEIGHT.get(cat, 1.0)
+        if n > score:
+            best, score = cat, n
     return best
+
+
+def _story_key(title: str) -> str:
+    return _PREFIX_RE.sub("", title or "")
+
+
+def _same_story(a: dict, b: dict) -> bool:
+    ta, tb = _story_key(a["title"]), _story_key(b["title"])
+    if max(_title_similarity(ta, tb), _title_similarity(a["title"], b["title"])) >= 0.45:
+        return True
+    ka = _norm_tokens(f"{a['title']} {(a.get('summary') or '')[:160]}")
+    kb = _norm_tokens(f"{b['title']} {(b.get('summary') or '')[:160]}")
+    if not ka or not kb:
+        return False
+    nums_a = {n.rstrip(".,") for n in _NUM_RE.findall(ta)} - _YEARS
+    nums_b = {n.rstrip(".,") for n in _NUM_RE.findall(tb)} - _YEARS
+    if nums_a & nums_b and len(ka & kb) >= 1:
+        return True
+    return len(ka & kb) / len(ka | kb) >= 0.3
 
 
 def _published(entry) -> Optional[datetime]:
@@ -141,6 +169,25 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
     return items
 
 
+async def _mark_duplicates(now: datetime) -> None:
+    """Gleiche Meldung mehrerer Quellen: älteste/erste behalten, übrige als Dublette markieren."""
+    docs = await _col.find(
+        {"published_at": {"$gte": now - timedelta(days=3)}},
+        {"title": 1, "summary": 1, "published_at": 1, "image_url": 1, "duplicate_of": 1},
+    ).sort("published_at", -1).to_list(2000)
+    kept: List[dict] = []
+    for d in docs:
+        window = [k for k in kept if abs((k["published_at"] - d["published_at"]).total_seconds()) <= 12 * 3600]
+        match = next((k for k in window if _same_story(k, d)), None)
+        if match:
+            if d.get("duplicate_of") != match["_id"]:
+                await _col.update_one({"_id": d["_id"]}, {"$set": {"duplicate_of": match["_id"]}})
+        else:
+            if d.get("duplicate_of"):
+                await _col.update_one({"_id": d["_id"]}, {"$unset": {"duplicate_of": ""}})
+            kept.append(d)
+
+
 async def refresh_market_news() -> dict:
     async with _refresh_lock:
         await _col.create_index([("published_at", -1)])
@@ -149,8 +196,6 @@ async def refresh_market_news() -> dict:
             results = await asyncio.gather(*[_fetch_feed(client, f) for f in FEEDS])
         now = datetime.now(timezone.utc)
         cutoff = now - RETENTION
-        recent = await _col.find({"published_at": {"$gte": now - timedelta(days=2)}}, {"title": 1}).to_list(1000)
-        known_titles = [d["title"] for d in recent]
         inserted = 0
         for item in sorted((i for r in results for i in r), key=lambda x: x["published_at"], reverse=True):
             if item["published_at"] < cutoff or item["published_at"] > now + timedelta(hours=1):
@@ -158,11 +203,9 @@ async def refresh_market_news() -> dict:
             uid = hashlib.sha1(_norm_url(item["url"]).encode()).hexdigest()
             if await _col.find_one({"_id": uid}, {"_id": 1}):
                 continue
-            if any(_title_similarity(item["title"], t) >= 0.6 for t in known_titles):
-                continue
             await _col.insert_one({"_id": uid, **item, "fetched_at": now})
-            known_titles.append(item["title"])
             inserted += 1
+        await _mark_duplicates(now)
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         logger.info("market_news refresh inserted=%s", inserted)
         return {"inserted": inserted, "at": now.isoformat()}
@@ -206,7 +249,7 @@ async def list_market_news(
     limit: int = Query(8, ge=1, le=40),
 ):
     last = await _ensure_fresh()
-    query: dict = {"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION}}
+    query: dict = {"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION}, "duplicate_of": {"$exists": False}}
     if category in _CAT_SLUGS and category != "alle":
         query["category"] = category
     if q.strip():

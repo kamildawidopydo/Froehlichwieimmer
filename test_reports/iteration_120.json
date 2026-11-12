@@ -1,0 +1,37 @@
+{
+  "summary": "Tested the new 'Finanznachrichten' RSS market-news section (backend + frontend). Backend: 13/13 pytest pass. GET /api/market-news returns 179 real items from all 11 feeds/10 sources, sorted by published_at desc, with total, updated_at and refresh_minutes=15. Category filter, regex-safe q search, paging (no duplicate IDs/URLs) and 422 validation all work. Frontend: the section is the first section after the header (top 134px = header bottom), comes before banking-hero, and every old section (home-news-market-shell 'Aktuelle Nachrichten' etc.) still renders below. Both feature cards and the 3+3 headlines link to the original articles with target=_blank and show source and time. All 7 category buttons filter correctly and set aria-pressed. Search is debounced, the empty state and the clear button work, and load more appends 6 items per click with 0 duplicates. Blocked images fall back to the placeholder. Mobile 390px stacks with no horizontal overflow, tablet 768px shows 2 columns, and the nav links (News & Märkte, Karriere) work. The only console errors are the existing 401s from /api/auth/me for anonymous users. Two issues found: near-duplicate stories are not filtered, and the search box shows two clear (X) icons.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/market-news", "issue": "Near-duplicate coverage of the same event is not removed. 8 items in the top ~25 are the same story from different sources ('Dax knackt erstmals 27.000 Punkte' from Handelsblatt, ZEIT, WiWo, n-tv, FAZ, tagesschau, SPIEGEL, manager magazin). The _title_similarity >= 0.6 check misses rephrased headlines that start with a prefix ('Börse: ...', 'Marktbericht: ...'). Three of these fill the feature-column headlines on the homepage, which goes against the 'keine Dubletten' requirement."},
+      {"endpoint": "/api/market-news (categorization)", "issue": "Keyword categorizer gets some items wrong. '\"Jahresendrally läuft\": Dax knackt 27.000' is tagged 'unternehmen' instead of 'boerse', and 'Bundesbank warnt vor Risiken für Banken' is tagged 'wirtschaft'. Cause: plain substring matching, e.g. 'ag ' and 'se ' match inside normal words."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "NewsSearch", "issue": "With text in the box, two X icons appear side by side: the browser's own clear button for input type=search plus the custom market-news-search-clear button. Fix: use type=text, or hide it with CSS [type=search]::-webkit-search-cancel-button{appearance:none}.", "selector": "[data-testid=market-news-search-input]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Homepage news (desktop, after load more)", "issues": ["The two columns have different heights (column B's feature title is longer), so a visible vertical gap opens above market-news-more-list on the shorter side. Minor."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news.py", "/app/test_reports/pytest/market_news.xml"],
+  "action_items": [
+    "Improve dedup in refresh_market_news: strip 'Rubrik: ' prefixes before comparing, and/or compare significant tokens such as numbers and named entities (e.g. '27.000' + 'Dax') within a 6h window, so one event does not show up 8 times.",
+    "Remove the duplicate clear icon in the search box (native type=search cancel button).",
+    "Optional: tighten the categorizer, e.g. use word-boundary regex instead of substrings like 'ag '/'se ', and give market words like 'dax'/'börse' priority over 'unternehmen'."
+  ],
+  "critical_code_review_comments": [
+    "useMarketNews.loadMore uses offset=items.length. If a background refresh inserts newer items between page loads, the offsets shift: the client dedup hides the repeats, but some items get skipped. Cursor paging (published_at < last) would be more robust.",
+    "_ensure_fresh blocks on the very first request until all 11 feeds are fetched (up to ~12s timeout each, run in parallel). Fine, but the first cold request is slow.",
+    "loadMore has no AbortController. If the user switches category while a load-more request is in flight, stale items can be appended to the new category's list."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news.py"],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Welcome modal: select the role via select:has(option:text('Bitte wählen Sie Ihre Besucherrolle')) and choose index 1; it is not the 2nd <select> on the page. Then click 'Akzeptieren'. pytest.ini uses xdist (-n), which is not installed; run with -c /dev/null --rootdir=/app/backend. The /api/auth/me 401 console errors existed before this change.",
+  "rca of the issue": "Near-duplicates: different outlets put a rubric prefix in front of the headline ('Börse: ', 'Marktbericht: ', 'Deutscher Aktienindex: ') and reword it, so token similarity stays below 0.6."
+}

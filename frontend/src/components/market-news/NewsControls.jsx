@@ -33,7 +33,7 @@ export const NewsSearch = ({ value, onChange }) => (
   <div className="relative w-full sm:w-72">
     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-bank-text-soft" />
     <input
-      type="search"
+      type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder="Nachrichten durchsuchen"

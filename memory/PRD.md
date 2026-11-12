@@ -510,3 +510,9 @@ Siehe `/app/memory/test_credentials.md`
 - Palette: Dunkelblau #0F2D56 (Text), Petrol #0E8B8D (Akzente/Icons), Hellblau #E6F3F7 (Seiten-BG), Cremeweiß #FFF8F5 (Karten), Koralle #FF7A59 (Buttons/aktiv), Pfirsich #FFC7A8 (Flächen), Grün #22C55E (Gewinne), Hellgrau #E5E7EB (Rahmen)
 - Umgesetzt über zentrale Tokens in frontend/src/index.css (:root, .dark, .dashboard-theme) + Ersatz alter Hex-Werte (Karriere, Recruiting, Kredit-SVG, DokumentHochladen, WelcomeGate). Partnerbank-Dokumentseiten (Postbank/ING/bunq/BBVA/Knab) behalten Bankfarben.
 - Getestet: iteration_119 (32 öffentliche + 19 Dashboard-Routen)
+
+## 2026-11-12 — Finanznachrichten-Bereich (Startseite, oberhalb Hero)
+- Backend: routes/market_news.py → GET /api/market-news (category, q, offset, limit), /api/market-news/categories. Collection market_news (+market_news_meta). Echte RSS-Originalmeldungen (tagesschau, FAZ, Handelsblatt, WiWo, manager magazin, SPIEGEL, ZEIT, n-tv, DW, EZB). Refresh: stale-while-revalidate 15 Min (keine neue Cron, da 5-Cron-Limit erreicht) + Frontend-Polling 15 Min. Dubletten: URL-Hash + Story-Matching (duplicate_of, soft).
+- Frontend: components/market-news/* (MarketNewsSection, NewsCards, NewsControls, NewsImage, useMarketNews, newsMeta, MarketTools-Registry für künftige Kurs-Widgets). Home.js: <MarketNewsSection/> vor <BankingHero/>.
+- Getestet: iteration_120 (Backend 100%, Frontend 95% → Fixes: Dubletten, Kategorien, doppeltes X in Suche).
+- Offen: Referenzbild vom Nutzer noch nicht hochgeladen; Finanztools (DAX, Gold, EUR/USD) noch nicht ergänzt.
