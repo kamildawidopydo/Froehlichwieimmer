@@ -144,7 +144,7 @@ const MarketNewsSection = () => {
             Quellen: {news.sources.map((s) => s.license).join(' · ')}.{' '}
             <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer"
               className="underline hover:text-bank-text">Datenlizenz Deutschland – Namensnennung 2.0</a>.
-            Meldungen werden unverändert übernommen; längere Vorspanntexte sind gekürzt […].
+            Deutsche Meldungen werden unverändert übernommen (längere Vorspanntexte gekürzt […]); englische Meldungen erscheinen als gekennzeichnete, KI-gestützte deutsche Zusammenfassung mit Link zum Original.
           </p>
         )}
       </div>

@@ -1,0 +1,34 @@
+{
+  "summary": "Retested the iteration_123 fixes plus a full Finanznachrichten regression. Backend: 43/44 pytest passed (test_market_news.py, test_market_news_article.py, test_market_news_translation.py updated for the new EIA/SEC split, and the new test_market_news_categories_v2.py). The one failure is fix (5): EIA full texts still start with 'Data source: …'. Verified OK: (1) the ECB speech page (380ce0e2…) shows article-summary-de and article-copyright-note together, with no toggle and no article-content. (2) The badge reads 'DE-Zusammenfassung', white-space nowrap, 10px, 20px high, with no wrapping on desktop cards, mobile 390px headlines or the article meta. (3) EIA: oil/crude/refinery/LNG titles are in rohstoffe; solar/wind/hybrid-EV/peak-load titles are in wirtschaft. (4) SEC 'Examination Priorities' is in boerse, 'Two Entities Charged … Fraud' is in unternehmen, Fed approval/enforcement items are in unternehmen, Bundesbank 'Zahlungsbilanz' is in wirtschaft. (6) A unit test with a mocked LLM and collection confirms that a failure sets translation_failed_at and $inc translation_attempts, and that a doc inside the 24h backoff or with 3 or more attempts makes no LLM call. The DB currently has 0 failed docs; 52af5a23 is now translated. UI counts: boerse 8, wirtschaft 7, unternehmen 5, zinsen 8 shown (more via load more), immobilien 1, rohstoffe 5. Search for Rohöl returns 2 German EIA titles, clear resets to 8 items, load more adds 6. EIA article: German h1, Original title line, toggle shows/hides the English text (aria-expanded true), original link has target _blank, back link goes to /#finanznachrichten with section top 0. Mobile 390px: scrollWidth 390 on home, the ECB article and the EIA article with the original open. Article API 0.08-0.18s, list 0.10s.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/market-news/article/{id} (EIA)", "issue": "Fix (5) not effective. EIA markup puts '<strong>Data source: </strong><em>Petroleum Supply Monthly</em>' (and 'Note:' / '<br/>') as top-level inline nodes, not inside <p>, so the p/li filter in _sanitize never matches. Reproduced on a fresh _fetch_article_html for detail.php?id=68425. All 5 rohstoffe EIA items start with 'Data source:'. The end still has 'Principal contributors: …' and 'Tags: …' paragraphs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home market-news attribution", "issues": ["The footer says 'Meldungen werden unverändert übernommen', but English items are now shown as KI-generated German summaries. Wording is inconsistent; mention the German summaries."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news.py", "/app/backend/tests/test_market_news_article.py", "/app/backend/tests/test_market_news_translation.py", "/app/backend/tests/test_market_news_categories_v2.py", "/app/test_reports/pytest/pytest_results_124.xml"],
+  "action_items": [
+    "In _sanitize (EIA), drop top-level inline/text nodes before the first <p> (strong/em/a/br/'Data source:'/'Note:'), or remove any element whose text starts with 'data source'/'note:' plus its following inline siblings up to the first block element. Also drop paragraphs starting with 'principal contributor' and 'tags:'. Then force a re-fetch of existing EIA content_html (unset content_fetched_at for EIA docs only).",
+    "Update the market-news attribution text so it no longer says items are adopted 'unverändert' while English items are KI summaries."
+  ],
+  "critical_code_review_comments": [
+    "_sanitize's 'source:' startswith filter could drop legitimate paragraphs that begin with 'Source:'. Scope it to the EIA source.",
+    "Categories are only computed at insert time. Rule changes need a one-off recategorization of existing docs; make that an explicit idempotent step.",
+    "list_market_news still sorts only by published_at. EIA items share the 14:00 timestamp, so add _id as a secondary sort key for stable offset paging.",
+    "On successful translation, translation_failed_at/translation_attempts are not unset (harmless, but untidy).",
+    "ECB speeches: the German body_de is a fairly detailed paraphrase of an authored speech whose full text is copyright-restricted. Consider limiting it to teaser length if the legal position is unclear."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news_translation.py", "/app/backend/tests/test_market_news_categories_v2.py"],
+  "success_rate": {"backend": "98% (43/44)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "none; no DB writes (failure-tracking unit test uses a fake collection)",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with REACT_APP_BACKEND_URL exported. The welcome modal and article testids are the same as in iteration_123. Search clear: the force-click lands under the sticky header, so scrollIntoView center then click normally. Use absolute URLs in page.goto. test_eia_fulltext_clean fails until the EIA 'Data source' fix lands and the cached content_html is refreshed (ARTICLE_TTL is 12h)."
+}

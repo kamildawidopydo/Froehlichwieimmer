@@ -427,12 +427,13 @@ def _sanitize(node, base_url: str) -> str:
         txt = el.get_text(" ", strip=True).lower()
         if (not txt or txt in _NOISE or txt.startswith(("telefon:", "e-mail:", "tel.:", "+++"))
                 or "kontaktformular" in txt or "whatsapp" in txt or "for media inquiries" in txt
-                or txt.startswith(("data source:", "data sources:", "source:"))):
+                or txt.startswith(("data source:", "data sources:", "source:", "principal contributor", "tags:", "note:"))):
             el.decompose()
-    children = [c for c in node.contents if getattr(c, "name", None)]
+    blocks = {"p", "h2", "h3", "h4", "ul", "ol", "blockquote", "table"}
+    children = [c for c in node.contents if getattr(c, "name", None) in blocks]
     while children and children[-1].name in ("h2", "h3", "h4"):
-        children.pop().decompose()
-    return "".join(str(c) for c in node.contents if getattr(c, "name", None)).strip()
+        children.pop()
+    return "".join(str(c) for c in children).strip()
 
 
 async def _fetch_article_html(url: str, source: str) -> Optional[str]:

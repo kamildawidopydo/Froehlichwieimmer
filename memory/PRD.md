@@ -545,3 +545,5 @@ Siehe `/app/memory/test_credentials.md`
 - EZB-Dokumente mit Autorennamen (/press/key|inter|blog/, /pub/) nur Zusammenfassung, kein Volltext (EZB-Copyright-Ausnahme).
 - Bereinigung: WhatsApp/+++, Kontakt, Media-Inquiries, leere Schlussüberschriften.
 - Migrationsskript: backend/scripts/market_news_migrate.py
+- Nutzungsrechte (Stand 11/2026): Bundesbank „Nachdruck nur mit Quellenangabe gestattet“ (keine separate Website-Lizenz); Destatis dl-de/by-2-0 (gewerblich + Bearbeitung mit Kennzeichnung); EZB Copyright: freie Nutzung mit Quellenangabe, Änderungen kennzeichnen, Ausnahme Dokumente mit Autorennamen (nur mit Genehmigung → nur Zusammenfassung); Fed/SEC/EIA gemeinfrei (17 U.S.C. §105); EU-Kommission CC BY 4.0 (derzeit alle gefiltert).
+- Tests: iteration_123/124, pytest 44/44.

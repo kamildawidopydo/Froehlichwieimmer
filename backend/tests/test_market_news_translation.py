@@ -24,8 +24,8 @@ def items(s):
 
 
 # Category fill: every category has items
-@pytest.mark.parametrize("cat,minimum", [("boerse", 5), ("unternehmen", 1), ("rohstoffe", 5), ("zinsen", 15),
-                                         ("wirtschaft", 1), ("immobilien", 1)])
+@pytest.mark.parametrize("cat,minimum", [("boerse", 5), ("unternehmen", 3), ("rohstoffe", 3), ("zinsen", 15),
+                                         ("wirtschaft", 3), ("immobilien", 1)])
 def test_category_counts(s, cat, minimum):
     d = s.get(API, params={"category": cat, "limit": 40}, timeout=30).json()
     assert d["total"] >= minimum, (cat, d["total"])
@@ -35,7 +35,7 @@ def test_category_counts(s, cat, minimum):
 def test_source_category_constraints(items):
     for i in items:
         if i["source"] == "U.S. Energy Information Administration":
-            assert i["category"] == "rohstoffe"
+            assert i["category"] in ("rohstoffe", "wirtschaft")
         if i["source"] == "U.S. SEC":
             assert i["category"] in ("boerse", "unternehmen")
 
