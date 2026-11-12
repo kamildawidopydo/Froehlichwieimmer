@@ -307,7 +307,7 @@ def _serialize(d: dict) -> dict:
         "lang": d.get("lang", "de"),
         "title_de": d.get("title_de") if d.get("translation_status") == "verified" else None,
         "summary_de": d.get("teaser_de") if d.get("translation_status") == "verified" else None,
-        "translated": d.get("translation_status") == "verified",
+        "translated": d.get("translation_status") == "verified" and bool(d.get("title_de")),
     }
 
 
@@ -435,6 +435,18 @@ def _sanitize(node, base_url: str) -> str:
             run.append(c)
     if run:
         _wrap_run(run)
+    for t in node.find_all(string=re.compile(r"^\s*Tags:")):
+        parent = t.parent
+        for sib in list(t.find_next_siblings()) if hasattr(t, "find_next_siblings") else []:
+            sib.extract()
+        prev = t.previous_sibling
+        t.extract()
+        if getattr(prev, "name", None) == "br":
+            prev.decompose()
+        if parent is not None and parent.name in ("strong", "b") and not parent.get_text(strip=True):
+            for sib in list(parent.find_next_siblings()):
+                sib.extract()
+            parent.decompose()
     # Entfernt werden nur Navigation, Kontakt und Werbung — Autoren-, Lizenz- und Datenquellenvermerke bleiben
     for el in node.find_all(["p", "li", "h2", "h3", "h4"]):
         txt = el.get_text(" ", strip=True).lower()
@@ -551,12 +563,13 @@ def _parse_json(raw) -> Optional[dict]:
 async def _llm(system: str, text: str, session: str) -> Optional[dict]:
     """Ein LLM-Aufruf mit Tageslimit und Verbrauchszähler (market_news_meta: llm_usage)."""
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    usage = await _meta.find_one({"_id": "llm_usage"}) or {}
-    if usage.get("day") == day and usage.get("calls", 0) >= LLM_DAILY_CAP:
+    await _meta.update_one({"_id": "llm_usage"}, {"$setOnInsert": {"day": day, "calls": 0}}, upsert=True)
+    await _meta.update_one({"_id": "llm_usage", "day": {"$ne": day}}, {"$set": {"day": day, "calls": 0}})
+    claimed = await _meta.update_one({"_id": "llm_usage", "day": day, "calls": {"$lt": LLM_DAILY_CAP}},
+                                     {"$inc": {"calls": 1, "total_calls": 1}})
+    if claimed.matched_count == 0:
         raise _LlmCapReached()
-    inc = {"calls": 1, "total_calls": 1, "input_chars": len(system) + len(text)}
-    if usage.get("day") != day:
-        await _meta.update_one({"_id": "llm_usage"}, {"$set": {"day": day, "calls": 0}}, upsert=True)
+    inc = {"input_chars": len(system) + len(text)}
     chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=session,
                    system_message=system).with_model(*LLM_MODEL)
     raw = await chat.send_message(UserMessage(text=text))
@@ -580,10 +593,10 @@ async def _verify(doc: dict, source_text: str, title_de: str, teaser_de: str, pa
 
 
 async def _reject(doc: dict, issues: list) -> None:
-    await _col.update_one({"_id": doc["_id"]}, {
+    await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {
         "$set": {"translation_status": "rejected", "translation_issues": issues[:5],
                  "translation_failed_at": datetime.now(timezone.utc), "translation_attempts": 3},
-        "$unset": {"title_de": "", "teaser_de": "", "body_de": ""}})
+        "$unset": {"title_de": "", "teaser_de": "", "body_de": "", "translating_at": ""}})
     _response_cache.clear()
 
 
@@ -596,6 +609,22 @@ async def _translate_doc(doc: dict) -> bool:
     failed_at = doc.get("translation_failed_at")
     if doc.get("translation_attempts", 0) >= 3 or (failed_at and datetime.now(timezone.utc) - failed_at < timedelta(hours=24)):
         return False
+    now = datetime.now(timezone.utc)
+    claimed = await _col.find_one_and_update(
+        {"_id": doc["_id"], "$or": [{"translation_status": {"$exists": False}},
+                                    {"translation_status": "translating", "translating_at": {"$lt": now - timedelta(minutes=15)}}]},
+        {"$set": {"translation_status": "translating", "translating_at": now}})
+    if not claimed:
+        return False
+    doc = {**claimed, **{k: v for k, v in doc.items() if k == "content_html"}}
+    try:
+        return await _translate_claimed(doc)
+    finally:
+        await _col.update_one({"_id": doc["_id"], "translation_status": "translating"},
+                              {"$unset": {"translation_status": "", "translating_at": ""}})
+
+
+async def _translate_claimed(doc: dict) -> bool:
     source_text = _source_text(doc)
     allowed = _digit_set(source_text) | _digit_set(doc["published_at"].strftime("%d %m %Y"))
     allowed |= {str(int(x) + 12) for x in allowed if x.isdigit() and 1 <= int(x) <= 11} | {"00"}
@@ -606,8 +635,10 @@ async def _translate_doc(doc: dict) -> bool:
                 ok, issues = await _verify(doc, source_text, doc["title_de"], doc.get("teaser_de") or "",
                                            doc["body_de"], "legacy")
                 if ok:
-                    await _col.update_one({"_id": doc["_id"]}, {"$set": {
-                        "translation_status": "verified", "verified_at": datetime.now(timezone.utc)}})
+                    await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {"$set": {
+                        "translation_status": "verified", "verified_at": datetime.now(timezone.utc),
+                        "title_de": doc["title_de"], "teaser_de": doc.get("teaser_de") or "", "body_de": doc["body_de"]},
+                        "$unset": {"translating_at": ""}})
                     _response_cache.clear()
                     return True
                 feedback = issues
@@ -632,10 +663,10 @@ async def _translate_doc(doc: dict) -> bool:
                     feedback = issues
                     continue
                 now = datetime.now(timezone.utc)
-                await _col.update_one({"_id": doc["_id"]}, {"$set": {
+                await _col.update_one({"_id": doc["_id"], "translation_status": "translating"}, {"$set": {
                     "title_de": title_de, "teaser_de": teaser_de, "body_de": paras, "translated_at": now,
                     "verified_at": now, "translation_status": "verified", "translation_model": LLM_MODEL[1]},
-                    "$unset": {"translation_issues": ""}})
+                    "$unset": {"translation_issues": "", "translating_at": ""}})
                 doc.update(title_de=title_de, teaser_de=teaser_de, body_de=paras, translation_status="verified")
                 _response_cache.clear()
                 return True
@@ -662,7 +693,7 @@ async def _warm_articles(limit: int = 60) -> None:
             "source": {"$in": ACTIVE_SOURCES}, "hidden": {"$ne": True}, "duplicate_of": {"$exists": False},
             "published_at": {"$gte": now - RETENTION},
             "$or": [{"content_fetched_at": {"$exists": False}},
-                    {"lang": "en", "translation_status": {"$nin": ["verified", "rejected"]}}],
+                    {"lang": "en", "translation_status": {"$nin": ["verified", "rejected", "translating"]}}],
         }).sort("published_at", -1).limit(limit).to_list(limit)
 
         async def one(d):
@@ -685,7 +716,7 @@ async def get_market_news_article(item_id: str):
         await _ensure_content(doc)
     elif now - doc["content_fetched_at"] >= ARTICLE_TTL:
         asyncio.create_task(_ensure_content(dict(doc)))
-    if doc.get("lang") == "en" and doc.get("translation_status") not in ("verified", "rejected"):
+    if doc.get("lang") == "en" and doc.get("translation_status") not in ("verified", "rejected", "translating"):
         asyncio.create_task(_translate_doc(dict(doc)))
     out = _serialize(doc)
     full_ok = _full_text_allowed(doc)

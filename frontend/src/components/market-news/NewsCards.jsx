@@ -13,7 +13,7 @@ export const NewsMetaLine = ({ item }) => (
     <time dateTime={item.published_at}>{formatNewsTime(item.published_at)}</time>
     <span aria-hidden="true">·</span>
     <span className="font-medium text-bank-petrol" title={item.license || undefined}>{item.source}</span>
-    {item.translated && (
+    {item.translated && item.title_de && (
       <span className="whitespace-nowrap rounded bg-bank-bg px-1.5 py-0.5 text-[10px] font-medium text-bank-text-muted" data-testid="news-translated-badge">
         DE-Zusammenfassung
       </span>

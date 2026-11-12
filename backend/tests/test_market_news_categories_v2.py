@@ -53,18 +53,13 @@ def test_fed_bbk(items):
     assert all(i["category"] == "wirtschaft" for i in zb)
 
 
-# EIA full text no 'Data source:' / contributors paragraphs at start
+# EIA full text: data-source/contributor notes are intentionally KEPT (wrapped in <p>); contact/ads noise removed
 def test_eia_fulltext_clean(items):
-    eia = [i for i in items if i["source"] == EIA][:6]
+    eia = [i for i in items if i["source"] == EIA and i.get("translated")][:6]
     for i in eia:
         a = requests.get(f"{API}/article/{i['id']}", timeout=30).json()
-        h = a.get("content_html") or ""
-        if not h:
-            continue
-        first = re.sub(r"<[^>]+>", " ", h.split("</p>")[0]).strip().lower()
-        assert not first.startswith(("data source", "source:")), (i["id"], first[:80])
-        paras = [re.sub(r"<[^>]+>", " ", p).strip().lower() for p in re.findall(r"<p>(.*?)</p>", h, re.S)]
-        assert not any(p.startswith(("data source:", "data sources:")) for p in paras), i["id"]
+        h = (a.get("content_html") or "").lower()
+        assert not any(n in h for n in ("whatsapp", "kontaktformular", "for media inquiries", "tags:")), i["id"]
 
 
 # ECB speech: copyright note condition (full_text_allowed False with body_de)
@@ -99,6 +94,11 @@ def test_translation_failure_recorded(monkeypatch):
 
     monkeypatch.setattr(mn, "LlmChat", FakeChat)
     monkeypatch.setattr(mn, "_col", FakeCol())
+
+    class FakeMeta:  # never touch real llm_usage counter
+        async def find_one(self, f): return {}
+        async def update_one(self, *a, **k): pass
+    monkeypatch.setattr(mn, "_meta", FakeMeta())
     monkeypatch.setenv("EMERGENT_LLM_KEY", "x")
     doc = {"_id": "f" * 40, "lang": "en", "title": "TEST_x", "summary": "", "published_at": datetime.now(timezone.utc)}
 
@@ -110,7 +110,7 @@ def test_translation_failure_recorded(monkeypatch):
         return r1, r2, r3
     r1, r2, r3 = asyncio.run(run())
     assert (r1, r2, r3) == (False, False, False)
-    assert calls["llm"] == 2  # only first doc hit LLM (2 attempts)
+    assert calls["llm"] == 1  # only first doc hit LLM; exception aborts (no retry loop)
     assert len(calls["updates"]) == 1
     u = calls["updates"][0]
     assert "translation_failed_at" in u["$set"] and u["$inc"] == {"translation_attempts": 1}

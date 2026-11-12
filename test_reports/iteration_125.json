@@ -1,0 +1,54 @@
+{
+  "summary": "Retest of Finanznachrichten after fact-check/source-note changes. Backend: 55/57 pytest pass (5 market_news files incl. new test_market_news_factcheck.py with mocked LLM). All mocked LLM logic tests PASS: failing verification -> 'rejected' + $unset title_de/teaser_de/body_de + no further LLM calls; ok=true with issues still rejected; invented numbers rejected before verify; _LlmCapReached defers with zero DB writes; _llm raises cap before constructing LlmChat; verified/rejected docs return early with 0 LLM calls; legacy summary is only verified (1 call). _sanitize keeps 'Data source:'/'Note:'/'Principal contributors'/license lines wrapped in <p>, removes WhatsApp/Kontaktformular/Telefon:/media inquiries/Tags:/nav. Spot-check of 3 verified summaries (Fed FOMC 28.10.2026 hold 3 3/4-4 %, 10:2, Cook/Hammack dissent; EIA Alaska +23,000 b/d 6 % / +60,000 b/d 13 %, 505,000 b/d, ConocoPhillips/Santos/Repsol; SEC $130M BG Wealth/DSJ Exchange) - numbers, currencies, dates, names, direction all correct. ONE DATA-INTEGRITY BUG: doc f09ee420... (EIA 'LNG imports ... Colombia') has translation_status='verified' but NO title_de/teaser_de/body_de -> API returns translated=true with null DE fields; UI shows 'DE-Zusammenfassung' badge on an English-only article. Root cause = race between two concurrent _translate_doc runs. Frontend: overview, 6 categories + Alle, search, load more (0->7), article pages (Fed/EIA/ECB speech/Bundesbank), original toggle (EIA original shows Data source + Principal contributor), ECB copyright note, source box, back link, mobile 390px (no horizontal overflow), loads <1s - all OK. No real LLM calls triggered during testing (llm_usage stayed 98).",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "_translate_doc / GET /api/market-news + /article/{id}", "issue": "Race condition: doc f09ee42063b67a54616c3a11cb1e2f492930cd6d has translation_status='verified', verified_at 14:07:13.409 but translation_failed_at 14:07:13.074, translation_attempts=3, issues ['Antwort war kein gültiges JSON'] and no title_de/teaser_de/body_de. One run _reject()ed (unset DE fields), a concurrent run (scripts/market_news_reverify.py _warm_articles in a separate process and/or server warm/article-view task) then ran the legacy verify path on its stale copy and $set status='verified' without fields. API now returns translated=true, title_de=null, summary_de=null; UI shows 'DE-Zusammenfassung' badge but English content. Also means duplicate LLM calls (credit waste).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "_translate_doc", "issue": "No per-doc in-flight guard: GET /article/{id} spawns _translate_doc for every view of an unverified EN doc, concurrently with _warm_articles -> same doc can be translated/verified twice (credit). Fix: in-process set of in-flight ids + atomic claim (update_one with filter translation_status $nin [verified,rejected] setting 'translating' or a lease), and make all final $set calls conditional (filter on expected status) and include the DE fields in the legacy-verify $set."},
+      {"endpoint": "_llm cap", "issue": "Cap check is read-then-increment (non-atomic); with Semaphore(3) and multiple processes the daily cap of 100 can be slightly exceeded. Use find_one_and_update with $inc and a condition calls<cap."},
+      {"endpoint": "_sanitize", "issue": "When EIA puts 'Principal contributors: ...<br/>Tags: ...' in the same block (or loose run wrapped into one <p>), the Tags line is not removed because the filter only checks startswith('tags:') on whole <p>. Reproduced in unit call; seen in 2 hidden EIA docs (b292a1d4, 4ada70fa). Fix: split p on <br> and drop segments starting with 'Tags:'."},
+      {"endpoint": "GET /api/market-news?q=", "issue": "Search $or matches title_de/teaser_de also for non-verified docs (2 legacy docs have unverified title_de) -> results can match on German text that is not displayed. Restrict DE fields in search to translation_status='verified' or unset legacy fields."},
+      {"endpoint": "EIA content_html", "issue": "First paragraph 'In-brief analysis <date>' is page chrome kept in original text (cosmetic)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "NewsCards badge / MarketNewsArticlePage", "issue": "Badge 'DE-Zusammenfassung' rendered whenever item.translated is true even if title_de/body_de are null (doc f09ee420...). Frontend could additionally require title_de && summary_de; backend _serialize could set translated = verified AND title_de present.", "selector": "[data-testid='news-translated-badge']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_market_news_factcheck.py",
+    "/app/backend/tests/test_market_news_categories_v2.py",
+    "/app/backend/tests/test_market_news_translation.py",
+    "/app/backend/tests/test_market_news.py",
+    "/app/backend/tests/test_market_news_article.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix doc f09ee42063b67a54616c3a11cb1e2f492930cd6d (set status rejected/unset, or re-run translation) and add atomic per-doc claim + conditional final updates in _translate_doc to prevent verified-without-content and duplicate LLM calls",
+    "Do not run scripts/market_news_reverify.py concurrently with the server's warm task (or guard it)",
+    "_serialize: translated only if verified AND title_de present (defensive)",
+    "Make _llm daily cap check atomic",
+    "_sanitize: drop 'Tags:' segments inside <br>-separated paragraphs",
+    "Search: only match title_de/teaser_de of verified docs"
+  ],
+  "critical_code_review_comments": [
+    "routes/market_news.py is 702 lines (>700) - consider splitting article/translation logic into its own module",
+    "Legacy-verify branch $set only touches status; if the doc's DE fields were unset by a parallel reject, it publishes an empty 'verified' doc",
+    "SEC summary uses 'angeklagt' for a civil SEC complaint ('verklagt' would be more precise) - wording nuance, not caught by verifier",
+    "Existing test test_translation_failure_recorded used the real _meta collection; now mocked"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_market_news_factcheck.py (new)",
+    "/app/backend/tests/test_market_news_categories_v2.py (test_eia_fulltext_clean updated: data-source notes now intentionally kept; test_translation_failure_recorded: expects 1 LLM call, mocks _meta)"
+  ],
+  "success_rate": {"backend": "96% (55/57; both failures = same f09ee420 verified-without-content bug)", "frontend": "95% (all flows OK; badge shown on 1 English-only article)"},
+  "seed_data_creation": "None. No DB writes; mocked collections used for LLM logic tests.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with REACT_APP_BACKEND_URL exported. Do NOT open article pages of unverified EN docs (17 docs with lang=en and no translation_status) - it triggers real LLM calls; llm_usage was 98/100 for 2026-11-12. Verified ids used: Fed 847a7abc..., EIA fc67ad70..., ECB speech 380ce0e2..., Bundesbank ae4488fd.... test_live_verified_only and test_english_items_translated will pass once f09ee420 is fixed.",
+  "rca of the issue": "f09ee420: two _translate_doc runs on the same doc in parallel (separate process scripts/market_news_reverify.py + server background). Run A: legacy summary existed -> verify failed -> retranslation returned invalid JSON twice -> _reject at 14:07:13.074 ($unset DE fields, status rejected). Run B (stale in-memory copy with title_de/body_de) legacy verify ok -> update_one $set {translation_status: verified} at 14:07:13.409, overwriting rejected without restoring fields. Mitigation: atomic claim/lease per doc and conditional updates ({_id, translation_status: {$nin:[verified,rejected]}}), include DE fields in every verified $set."
+}
