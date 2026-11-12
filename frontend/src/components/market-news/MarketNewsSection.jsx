@@ -32,7 +32,7 @@ const Skeleton = () => (
 
 const Column = ({ lead, rest, idx }) => (
   <div className="flex flex-col gap-3">
-    <NewsFeatureCard item={lead} testId={`market-news-feature-${idx}`} />
+    <NewsFeatureCard item={lead} testId={`market-news-feature-${idx}`} eager />
     {rest.length > 0 && (
       <ul className="divide-y divide-bank-border">
         {rest.map((it, i) => (
@@ -120,7 +120,7 @@ const MarketNewsSection = () => {
             </h2>
             {news.updatedAt && (
               <p className="mt-1 text-xs text-bank-text-muted" data-testid="market-news-updated-at">
-                Aktualisiert {formatNewsTime(news.updatedAt)} · Originalmeldungen der genannten Quellen
+                Aktualisiert {formatNewsTime(news.updatedAt)} · Offizielle Originalmeldungen
               </p>
             )}
           </div>
@@ -133,6 +133,14 @@ const MarketNewsSection = () => {
           <MarketToolsSlot />
           <NewsBody news={news} />
         </div>
+        {news.sources.length > 0 && (
+          <p className="mt-8 text-[11px] leading-relaxed text-bank-text-soft" data-testid="market-news-attribution">
+            Quellen: {news.sources.map((s) => s.license).join(' · ')}.{' '}
+            <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer"
+              className="underline hover:text-bank-text">Datenlizenz Deutschland – Namensnennung 2.0</a>.
+            Meldungen werden unverändert übernommen; längere Vorspanntexte sind gekürzt […].
+          </p>
+        )}
       </div>
     </section>
   );

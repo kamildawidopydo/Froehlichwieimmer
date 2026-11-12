@@ -17,7 +17,7 @@ from typing import List, Optional
 
 import feedparser
 import httpx
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from news_synthesizer import _extract_rss_image, _norm_tokens, _title_similarity
@@ -32,22 +32,29 @@ _meta = _db.market_news_meta
 router = APIRouter(prefix="/api/market-news", tags=["market-news"])
 
 REFRESH_INTERVAL = timedelta(minutes=15)
-RETENTION = timedelta(days=7)
+RETENTION = timedelta(days=30)
+RESPONSE_TTL = 60
+_response_cache: dict = {}
+_refresh_task: Optional[asyncio.Task] = None
 _refresh_lock = asyncio.Lock()
 
+# Nur Quellen mit geklärter gewerblicher Weiterverwendung (Stand 11/2026).
+# Presse-Feeds (tagesschau, SPIEGEL, FAZ, Handelsblatt, ZEIT, n-tv, WiWo, manager magazin, DW)
+# sind laut Anbieter nur privat/nicht-kommerziell nutzbar und deshalb deaktiviert.
 FEEDS = [
-    {"source": "tagesschau.de", "url": "https://www.tagesschau.de/wirtschaft/finanzen/index~rss2.xml", "default": "boerse"},
-    {"source": "tagesschau.de", "url": "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "default": "wirtschaft"},
-    {"source": "FAZ", "url": "https://www.faz.net/rss/aktuell/finanzen/", "default": "boerse"},
-    {"source": "Handelsblatt", "url": "https://www.handelsblatt.com/contentexport/feed/finanzen", "default": "boerse"},
-    {"source": "WirtschaftsWoche", "url": "https://www.wiwo.de/contentexport/feed/rss/finanzen", "default": "boerse"},
-    {"source": "manager magazin", "url": "https://www.manager-magazin.de/finanzen/index.rss", "default": "boerse"},
-    {"source": "SPIEGEL", "url": "https://www.spiegel.de/wirtschaft/index.rss", "default": "wirtschaft"},
-    {"source": "ZEIT ONLINE", "url": "https://newsfeed.zeit.de/wirtschaft/index", "default": "wirtschaft"},
-    {"source": "n-tv", "url": "https://www.n-tv.de/wirtschaft/rss", "default": "wirtschaft"},
-    {"source": "Deutsche Welle", "url": "https://rss.dw.com/xml/rss-de-eco", "default": "wirtschaft"},
-    {"source": "EZB", "url": "https://www.ecb.europa.eu/rss/press.html", "default": "zinsen"},
+    {"source": "Deutsche Bundesbank", "url": "https://www.bundesbank.de/service/rss/de/633290/feed.rss", "default": "zinsen",
+     "license": "Quelle: Deutsche Bundesbank", "german_only": True},
+    {"source": "Statistisches Bundesamt", "url": "https://www.destatis.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/Aktuell.xml", "default": "wirtschaft",
+     "license": "Quelle: Statistisches Bundesamt (Destatis), Datenlizenz by-2-0", "strict": True},
+    {"source": "Europäische Kommission", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=de", "default": "wirtschaft",
+     "license": "Quelle: Europäische Union", "strict": True},
+    {"source": "EZB", "url": "https://www.ecb.europa.eu/rss/press.html", "default": "zinsen",
+     "license": "Quelle: Europäische Zentralbank"},
+    {"source": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "default": "zinsen",
+     "license": "Source: Federal Reserve Board (public domain)"},
 ]
+ACTIVE_SOURCES = sorted({f["source"] for f in FEEDS})
+_LICENSE = {f["source"]: f["license"] for f in FEEDS}
 
 CATEGORIES = [
     {"slug": "alle", "label": "Alle Nachrichten"},
@@ -64,13 +71,13 @@ _CAT_SLUGS = {c["slug"] for c in CATEGORIES}
 CATEGORY_KEYWORDS = {
     "rohstoffe": ["gold", "silber", "ölpreis", "öl ", "brent", "wti", "opec", "rohstoff", "kupfer", "erdgas", "gaspreis", "lithium"],
     "immobilien": ["immobilie", "wohnung", "miete", "bauzins", "baufinanzierung", "hauspreis", "wohnungsbau", "vonovia", "gewerbeimmobilie"],
-    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "monetary"],
-    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "dollar", "euro ", "devisen", "wechselkurs", "bitcoin"],
-    "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion"],
-    "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer"],
+    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
+    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "dollar", "euro ", "devisen", "wechselkurs", "bitcoin"],
+    "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition"],
+    "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang"],
 }
 
-EXCLUDE = ["fußball", "bundesliga", "promi", "horoskop", "rezept", "tatort", "gewinnspiel"]
+EXCLUDE = ["tenderergebnis", "daily news", "tenderverfahren", "announcement of auction", "ankündigung auktion", "auktionsergebnis", "results of auction", "fußball", "bundesliga", "promi", "horoskop", "rezept", "tatort", "gewinnspiel"]
 
 _TAG_RE = re.compile(r"<[^>]+>")
 
@@ -81,7 +88,13 @@ def _clean(text: str) -> str:
 
 
 _CAT_PATTERNS = {
-    cat: [re.compile(r"(?<![\wäöüß])" + re.escape(k.strip()), re.IGNORECASE) for k in keys]
+    cat: [
+        re.compile(
+            r"(?<![\wäöüß])" + re.escape(k.strip()) + (r"(?![\wäöüß])" if len(k.strip()) <= 5 or k.endswith(" ") else ""),
+            re.IGNORECASE,
+        )
+        for k in keys
+    ]
     for cat, keys in CATEGORY_KEYWORDS.items()
 }
 _CAT_WEIGHT = {"boerse": 1.5, "zinsen": 1.3, "rohstoffe": 1.3, "immobilien": 1.3}
@@ -151,9 +164,15 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
         link = e.get("link") or ""
         if not title or not link.startswith("http"):
             continue
-        summary = _clean(e.get("summary", ""))[:400]
+        if feed.get("german_only") and "/en/" in link:
+            continue
+        summary = _clean(e.get("summary", ""))
+        if len(summary) > 400:
+            summary = summary[:400].rsplit(" ", 1)[0] + " […]"
         text = f"{title} {summary}"
         if any(x in text.lower() for x in EXCLUDE):
+            continue
+        if feed.get("strict") and not any(p.search(text) for pats in _CAT_PATTERNS.values() for p in pats):
             continue
         pub = _published(e) or datetime.now(timezone.utc)
         img = _extract_rss_image(e)
@@ -192,7 +211,7 @@ async def refresh_market_news() -> dict:
     async with _refresh_lock:
         await _col.create_index([("published_at", -1)])
         headers = {"User-Agent": "Mozilla/5.0 (FroehlichNews/1.0)"}
-        async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=headers) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(6.0, connect=4.0), follow_redirects=True, headers=headers) as client:
             results = await asyncio.gather(*[_fetch_feed(client, f) for f in FEEDS])
         now = datetime.now(timezone.utc)
         cutoff = now - RETENTION
@@ -207,20 +226,37 @@ async def refresh_market_news() -> dict:
             inserted += 1
         await _mark_duplicates(now)
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
+        _response_cache.clear()
         logger.info("market_news refresh inserted=%s", inserted)
         return {"inserted": inserted, "at": now.isoformat()}
 
 
+def _start_refresh() -> asyncio.Task:
+    global _refresh_task
+    if _refresh_task is None or _refresh_task.done():
+        _refresh_task = asyncio.create_task(refresh_market_news())
+    return _refresh_task
+
+
 async def _ensure_fresh() -> Optional[datetime]:
+    """Nie blockierend: veraltete Daten sofort liefern, Aktualisierung im Hintergrund."""
     meta = await _meta.find_one({"_id": "refresh"})
     last = meta.get("at") if meta else None
     if last is None:
-        await refresh_market_news()
+        try:
+            await asyncio.wait_for(asyncio.shield(_start_refresh()), timeout=8)
+        except Exception:  # noqa: BLE001
+            pass
         meta = await _meta.find_one({"_id": "refresh"})
         return meta.get("at") if meta else None
-    if datetime.now(timezone.utc) - last >= REFRESH_INTERVAL and not _refresh_lock.locked():
-        asyncio.create_task(refresh_market_news())
+    if datetime.now(timezone.utc) - last >= REFRESH_INTERVAL:
+        _start_refresh()
     return last
+
+
+@router.on_event("startup")
+async def _warm_market_news():
+    _start_refresh()
 
 
 def _serialize(d: dict) -> dict:
@@ -231,6 +267,7 @@ def _serialize(d: dict) -> dict:
         "url": d["url"],
         "image_url": d.get("image_url"),
         "source": d["source"],
+        "license": _LICENSE.get(d["source"], ""),
         "category": d["category"],
         "published_at": d["published_at"].isoformat(),
     }
@@ -247,9 +284,22 @@ async def list_market_news(
     q: str = Query("", max_length=100),
     offset: int = Query(0, ge=0, le=500),
     limit: int = Query(8, ge=1, le=40),
+    response: Response = None,
 ):
+    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+    key = (category, q.strip().lower(), offset, limit)
+    hit = _response_cache.get(key)
+    now_ts = datetime.now(timezone.utc).timestamp()
+    if hit and now_ts - hit[0] < RESPONSE_TTL:
+        _ensure_fresh_bg()
+        return hit[1]
     last = await _ensure_fresh()
-    query: dict = {"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION}, "duplicate_of": {"$exists": False}}
+    query: dict = {
+        "published_at": {"$gte": datetime.now(timezone.utc) - RETENTION},
+        "duplicate_of": {"$exists": False},
+        "hidden": {"$ne": True},
+        "source": {"$in": ACTIVE_SOURCES},
+    }
     if category in _CAT_SLUGS and category != "alle":
         query["category"] = category
     if q.strip():
@@ -257,11 +307,20 @@ async def list_market_news(
         query["$or"] = [{"title": {"$regex": rx, "$options": "i"}}, {"summary": {"$regex": rx, "$options": "i"}}]
     total = await _col.count_documents(query)
     docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
-    return {
+    payload = {
         "items": [_serialize(d) for d in docs],
         "total": total,
         "offset": offset,
         "limit": limit,
         "updated_at": last.isoformat() if last else None,
         "refresh_minutes": int(REFRESH_INTERVAL.total_seconds() // 60),
+        "sources": [{"name": f["source"], "license": f["license"]} for f in FEEDS],
     }
+    if len(_response_cache) > 200:
+        _response_cache.clear()
+    _response_cache[key] = (now_ts, payload)
+    return payload
+
+
+def _ensure_fresh_bg() -> None:
+    asyncio.create_task(_ensure_fresh())

@@ -6,11 +6,11 @@ export const NewsMetaLine = ({ item }) => (
   <p className="flex flex-wrap items-center gap-x-2 text-xs text-bank-text-muted">
     <time dateTime={item.published_at}>{formatNewsTime(item.published_at)}</time>
     <span aria-hidden="true">·</span>
-    <span className="font-medium text-bank-petrol">{item.source}</span>
+    <span className="font-medium text-bank-petrol" title={item.license || undefined}>{item.source}</span>
   </p>
 );
 
-export const NewsFeatureCard = ({ item, testId }) => (
+export const NewsFeatureCard = ({ item, testId, eager = false }) => (
   <a
     href={item.url}
     target="_blank"
@@ -22,6 +22,8 @@ export const NewsFeatureCard = ({ item, testId }) => (
       <NewsImage
         src={item.image_url}
         alt={item.title}
+        eager={eager}
+        source={item.source}
         className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
       />
     </div>

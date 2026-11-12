@@ -16,6 +16,7 @@ export const useMarketNews = ({ category, q }) => {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [updatedAt, setUpdatedAt] = useState(null);
+  const [sources, setSources] = useState([]);
   const [status, setStatus] = useState('loading');
   const [loadingMore, setLoadingMore] = useState(false);
   const ctrl = useRef(null);
@@ -29,6 +30,7 @@ export const useMarketNews = ({ category, q }) => {
       setItems(d.items);
       setTotal(d.total);
       setUpdatedAt(d.updated_at);
+      setSources(d.sources || []);
       setStatus('ready');
     } catch (e) {
       if (e.name !== 'AbortError' && !silent) setStatus('error');
@@ -57,5 +59,5 @@ export const useMarketNews = ({ category, q }) => {
     }
   }, [category, q, items.length]);
 
-  return { items, total, updatedAt, status, loadingMore, loadMore, reload: load };
+  return { items, total, updatedAt, sources, status, loadingMore, loadMore, reload: load };
 };
