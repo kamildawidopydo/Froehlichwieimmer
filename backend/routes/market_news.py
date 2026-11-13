@@ -259,6 +259,7 @@ async def refresh_market_news() -> dict:
             inserted += 1
         await _mark_duplicates(now)
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
+        await _assign_images()
         _response_cache.clear()
         asyncio.create_task(_warm_articles())
         logger.info("market_news refresh inserted=%s", inserted)
@@ -294,13 +295,69 @@ async def _warm_market_news():
     asyncio.create_task(_warm_articles())
 
 
+# ── Symbolbilder: eigene, KI-generierte Bildsammlung (frontend/public/news-images, WebP) ──
+_IMAGE_RULES = [
+    (r"\b(gold|silber|silver|edelmetall\w*|precious metals?)\b", "rohstoffe_gold"),
+    (r"\b(kupfer|copper|alumini?um|nickel|zink|zinc|metall?e?)\b", "rohstoffe_metalle"),
+    (r"\b(lng|erdgas\w*|natural gas|gasreserve|gasspeicher|pipelines?)\b", "rohstoffe_gas"),
+    (r"\b(oil|öl\w*|rohöl|erdöl|crude|petroleum|refiner\w*|gasoline|diesel|kraftstoff\w*|barrels?)\b", "rohstoffe_oel"),
+    (r"\b(wind|solar\w*|renewables?|electricity|strom\w*|power|grid|batter\w*|elektro\w*)\b", "wirtschaft_energie"),
+    (r"\b(wohn\w*|housing|mortgages?|miete\w*|residential|grundsteuer\w*|grundvermögen|immobilie\w*)\b", "immobilien_wohnen"),
+    (r"\b(bau\w*|construction|building permits?)\b", "immobilien_neubau"),
+    (r"\b(inflation\w*|verbraucherpreis\w*|consumer prices?|teuerung)\b", "zinsen_inflation"),
+    (r"\b(anleihe\w*|bundesanleihe\w*|schatzanweisung\w*|bundeswertpapier\w*|tender\w*|bonds?|rentenmarkt|schuldverschreibung\w*|yields?|treasur\w*)\b", "zinsen_anleihen"),
+    (r"\b(charges?|charged|fraud|enforcement|klagt|betrug\w*|court|judgment|sanktion\w*|penalt\w*)\b", "boerse_aufsicht"),
+    (r"\b(exporte?|importe?|außenhandel|trade|zölle?|zoll|tariffs?|zahlungsbilanz|leistungsbilanz)\b", "wirtschaft_hafen"),
+    (r"\b(industrie\w*|produktion|manufactur\w*|auftragseingang|factory|factories)\b", "wirtschaft_industrie"),
+    (r"\b(banknoten?|bargeld|cash|währung\w*|currenc\w*|euro)\b", "zinsen_euro"),
+]
+_IMAGE_DEFAULTS = {
+    "zinsen": ["zinsen_zentralbank", "zinsen_euro", "zinsen_anleihen"],
+    "boerse": ["boerse_screens", "boerse_chart", "boerse_handelssaal"],
+    "unternehmen": ["unternehmen_buerotuerme", "unternehmen_konferenz"],
+    "wirtschaft": ["wirtschaft_statistik", "wirtschaft_industrie", "wirtschaft_hafen"],
+    "immobilien": ["immobilien_wohnen", "immobilien_neubau"],
+    "rohstoffe": ["rohstoffe_oel", "rohstoffe_gas", "rohstoffe_metalle"],
+}
+_IMAGE_CREDIT = "Symbolbild: KI-generierte Illustration, Fröhlich Vermögensberatung GmbH"
+
+
+def _image_candidates(doc: dict) -> List[str]:
+    text = f"{doc['title']} {doc.get('summary', '')}"
+    defaults = _IMAGE_DEFAULTS.get(doc.get("category"), _IMAGE_DEFAULTS["wirtschaft"])
+    primary = next((key for rx, key in _IMAGE_RULES if re.search(rx, text, re.IGNORECASE)), None)
+    return ([primary] if primary else []) + [k for k in defaults if k != primary]
+
+
+async def _assign_images() -> None:
+    """Jeder Meldung einmalig ein Symbolbild zuordnen; zeitlich benachbarte Meldungen erhalten verschiedene Motive."""
+    recent: List[str] = []
+    async for d in _col.find({"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION},
+                              "hidden": {"$ne": True}, "duplicate_of": {"$exists": False}},
+                             {"title": 1, "summary": 1, "category": 1, "image_key": 1}).sort("published_at", 1):
+        key = d.get("image_key")
+        if not key:
+            cands = _image_candidates(d)
+            key = next((k for k in cands if k not in recent[-2:]), cands[0])
+            await _col.update_one({"_id": d["_id"]}, {"$set": {"image_key": key}})
+        recent.append(key)
+
+
+def _image_fields(d: dict) -> dict:
+    if d.get("image_url"):
+        return {"image_url": d["image_url"], "image_thumb": d["image_url"], "image_is_symbol": False, "image_credit": None}
+    key = d.get("image_key") or _image_candidates(d)[0]
+    return {"image_url": f"/news-images/{key}.webp", "image_thumb": f"/news-images/{key}-sm.webp",
+            "image_is_symbol": True, "image_credit": _IMAGE_CREDIT}
+
+
 def _serialize(d: dict) -> dict:
     return {
         "id": d["_id"],
         "title": d["title"],
         "summary": d.get("summary") or "",
         "url": d["url"],
-        "image_url": d.get("image_url"),
+        **_image_fields(d),
         "source": d["source"],
         "license": _LICENSE.get(d["source"], ""),
         "category": d["category"],

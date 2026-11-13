@@ -553,3 +553,8 @@ Siehe `/app/memory/test_credentials.md`
 - Übersetzung: Ziffernabgleich + 2. LLM-Faktenprüfung (Zinsen, Beträge, Währungen, Daten, Namen, Richtung, ZB-Entscheidungen). Nur translation_status=verified wird angezeigt; bei Fehler 1 Neuversuch mit Fehlerliste, danach rejected (keine Wiederholung). Tageslimit 100 LLM-Aufrufe (market_news_meta.llm_usage, mit Zählern); Limit → zurückgestellt, nicht verworfen.
 - Stand: 41/41 englische Meldungen geprüft. Verbrauch einmalig 163 Aufrufe (~350k Input-/75k Output-Tokens ≈ 2 USD); laufend ~40 Meldungen/Monat × ~3 Aufrufe ≈ 2 USD/Monat.
 - Fixes iteration_125/126: atomarer Übersetzungs-Claim (Status translating + Lease 15 Min + claim-Token), bedingte Schreibvorgänge, atomares Tageslimit, Badge nur mit title_de, EIA-Tags restlos entfernt (Autoren bleiben). pytest 66/66.
+
+## 2026-11-13 — Symbolbilder Finanznachrichten
+- 20 eigene KI-generierte Motive (Gemini Image, ohne Personen/Logos/Text) als WebP 1200×675 + 480×270 in frontend/public/news-images/ (2,2 MB gesamt).
+- Backend: _IMAGE_RULES (Thema→Motiv), _IMAGE_DEFAULTS je Kategorie, _assign_images() persistiert image_key (keine gleichen Motive bei zeitlich benachbarten Meldungen), läuft nach jedem Refresh. API: image_url/image_thumb/image_is_symbol/image_credit. Originalbilder würden Vorrang haben (derzeit liefern die Quellen keine).
+- Frontend: Badge „Symbolbild“, srcSet, Thumbs in Schlagzeilen, Bildnachweis auf Artikelseite.

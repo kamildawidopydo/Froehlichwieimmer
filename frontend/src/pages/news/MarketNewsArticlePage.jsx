@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
 import PageMeta from '@/components/PageMeta';
 import { apiUrl } from '@/lib/apiBase';
 import { NewsImage } from '@/components/market-news/NewsImage';
-import { NewsHeadline, NewsMetaLine, displayTitle } from '@/components/market-news/NewsCards';
+import { NewsHeadline, NewsMetaLine, SymbolBadge, displayTitle } from '@/components/market-news/NewsCards';
 import { categoryLabel } from '@/components/market-news/newsMeta';
 
 const BackLink = () => (
@@ -84,7 +84,7 @@ const SourceBox = ({ a }) => (
     <p className="mt-1">
       {a.body_de?.length ? 'Deutsche Zusammenfassung: eigene Bearbeitung auf Grundlage der Originalmeldung. ' : ''}
       {a.content_status === 'full' ? 'Originaltext unverändert, ohne Kontakt- und Fußzeilen der Quellseite' : 'Volltext nur bei der Quelle'}
-      {a.image_url ? '.' : '; Bilder und Grafiken der Quelle werden nicht übernommen.'}
+      {a.image_is_symbol ? '; Bilder und Grafiken der Quelle werden nicht übernommen, das Titelbild ist ein Symbolbild.' : '.'}
     </p>
     <a href={a.url} target="_blank" rel="noopener noreferrer" data-testid="article-original-link"
       className="mt-3 inline-flex items-center gap-1.5 font-medium text-bank-petrol hover:underline">
@@ -132,7 +132,15 @@ export default function MarketNewsArticlePage() {
         <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-bank-text sm:text-4xl" data-testid="article-title">{displayTitle(a)}</h1>
         {a.title_de && <p className="mt-2 text-sm italic text-bank-text-muted" data-testid="article-original-title">Original: {a.title}</p>}
         <div className="mt-3" data-testid="article-meta"><NewsMetaLine item={a} /></div>
-        {a.image_url && <NewsImage src={a.image_url} alt={a.title} eager className="mt-8 aspect-[16/9] w-full rounded-xl" />}
+        {a.image_url && (
+          <figure className="mt-8" data-testid="article-image">
+            <div className="relative overflow-hidden rounded-xl">
+              <NewsImage src={a.image_url} alt={a.image_is_symbol ? '' : a.title} eager className="aspect-[16/9] w-full" />
+              {a.image_is_symbol && <SymbolBadge />}
+            </div>
+            {a.image_credit && <figcaption className="mt-2 text-xs text-bank-text-soft" data-testid="article-image-credit">{a.image_credit}</figcaption>}
+          </figure>
+        )}
         <div className="mt-8"><ArticleBody a={a} /></div>
         <SourceBox a={a} />
         {a.related?.length > 0 && (

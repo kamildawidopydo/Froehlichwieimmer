@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Landmark } from 'lucide-react';
 
-export const NewsImage = ({ src, alt, className = '', eager = false, source }) => {
+export const NewsImage = ({ src, alt, className = '', eager = false, source, srcSet, sizes }) => {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -21,6 +21,8 @@ export const NewsImage = ({ src, alt, className = '', eager = false, source }) =
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : 'auto'}
