@@ -562,3 +562,9 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-13 — Startseite: Marktbereiche umpositioniert (Variante A)
 - Neue Reihenfolge: MarketNewsSection → MarktMonitor („Märkte im Überblick“) → BankingHero → HomeNewsMarketShell (inkl. MarketSidebar) → StockResearchSection („Aktien mit Potenzial“) → DeutschlandFokus (Aktienübersicht) → TrustLine … SpecialAif → DividendenBlick → ProductWizard → HomeFinanceNews → Newsletter. Nur Reihenfolge in pages/Home.js geändert.
+
+## ⚠️ VERBINDLICHE ARBEITSREGEL DES NUTZERS (ab 2026-11-13)
+- Wenn der Nutzer eine Freigabe verlangt: NIEMALS eigenständig umsetzen – auch nicht, wenn eine Rückfrage übersprungen/automatisch beantwortet wird.
+- Ablauf für jede Änderung: 1) Anweisung analysieren, 2) geplante Änderungen genau beschreiben, 3) ausdrückliche Zustimmung abwarten, 4) erst dann umsetzen.
+- Alle bestehenden Designs, Inhalte, Datenquellen und Funktionen bleiben unverändert.
+- Aktuelle Positionierung der vier Marktbereiche (Variante A) bleibt vorerst bestehen; Nutzer prüft und meldet sich.
