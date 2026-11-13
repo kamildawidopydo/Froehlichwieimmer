@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /admin
 Disallow: /register
+Disallow: /vorschau/
 
 Sitemap: https://essenceinvest.com/sitemap.xml

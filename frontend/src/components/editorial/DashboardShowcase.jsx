@@ -6,6 +6,7 @@ import PortfolioTabs from '@/components/dashboard/PortfolioTabs';
 import QuickActionBar from '@/components/dashboard/portfolio/QuickActionBar';
 import GesamtuebersichtSection from '@/components/dashboard/GesamtuebersichtSection';
 import { cn } from '@/lib/utils';
+import DashboardMobileNav from '@/components/dashboard/DashboardMobileNav';
 import { DashboardShowcaseProviders } from '@/components/editorial/showcase/DashboardShowcaseProviders';
 import {
   createUserDashboardNavItems,
@@ -98,18 +99,20 @@ const ShowcaseTicker = () => (
   </div>
 );
 
-function ShowcaseDashboardFrame() {
+export function ShowcaseDashboardFrame({ mobile = false }) {
   const navItems = useMemo(() => showcaseNavItems, []);
 
   return (
-    <div className="dashboard-theme flex h-full w-full flex-col overflow-hidden bg-bank-bg text-left">
+    <div className={cn('dashboard-theme flex h-full w-full flex-col overflow-hidden bg-bank-bg text-left', mobile && 'pb-16')}>
       <div className="flex h-full min-h-0 flex-1 overflow-hidden">
-        <DashboardSidebar
-          items={navItems}
-          brand={ShowcaseBrand}
-          previewActivePath="/dashboard/vermoegen"
-          showcase
-        />
+        {!mobile && (
+          <DashboardSidebar
+            items={navItems}
+            brand={ShowcaseBrand}
+            previewActivePath="/dashboard/vermoegen"
+            showcase
+          />
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardTopbar profilePath="/dashboard/profil" showMenuButton={false} showcase />
@@ -117,7 +120,7 @@ function ShowcaseDashboardFrame() {
           <ShowcaseTicker />
 
           <main className="min-h-0 flex-1 overflow-hidden bg-bank-bg">
-            <div className="h-full px-5 py-3">
+            <div className={cn('h-full py-3', mobile ? 'px-3' : 'px-5')}>
               <div className="min-w-0 overflow-hidden">
                 <PortfolioTabs active="dashboard" onChange={() => {}} compact />
                 <div className="[&>div]:mb-3">
@@ -129,6 +132,7 @@ function ShowcaseDashboardFrame() {
           </main>
         </div>
       </div>
+      {mobile && <DashboardMobileNav onOpenMenu={() => {}} />}
     </div>
   );
 }
@@ -136,8 +140,8 @@ function ShowcaseDashboardFrame() {
 /**
  * Login tablet preview — real dashboard components, scaled to the tablet frame.
  */
-const DashboardShowcase = () => {
-  const { ref, scale, width: clipW, height: clipH } = useFitScale(CANVAS_W, CANVAS_H);
+const DashboardShowcase = ({ canvasWidth = CANVAS_W, canvasHeight = CANVAS_H }) => {
+  const { ref, scale, width: clipW, height: clipH } = useFitScale(canvasWidth, canvasHeight);
 
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden bg-bank-bg">
@@ -149,8 +153,8 @@ const DashboardShowcase = () => {
         <div
           className="pointer-events-none select-none"
           style={{
-            width: CANVAS_W,
-            height: CANVAS_H,
+            width: canvasWidth,
+            height: canvasHeight,
             transform: `scale(${scale})`,
             transformOrigin: 'top left',
           }}

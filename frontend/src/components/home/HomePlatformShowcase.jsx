@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import TabletMockup from '@/components/editorial/TabletMockup';
+import LaptopMockup from '@/components/editorial/LaptopMockup';
+import PhoneMockup from '@/components/editorial/PhoneMockup';
 import DashboardShowcase from '@/components/editorial/DashboardShowcase';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -12,18 +13,18 @@ const EASE = [0.22, 1, 0.36, 1];
 const CHAPTERS = [
   {
     eyebrow: '01 — Überblick',
-    heading: 'Heute investieren. Morgen flexibel bleiben.',
+    heading: 'Heute gut entscheiden. Morgen flexibel bleiben.',
     paragraphs: [
-      'Gute Vermögensberatung denkt weiter als bis zur nächsten Anlageentscheidung. Wir möchten Sie langfristig begleiten — in jeder finanziellen Lebenslage.',
-      'Vielleicht möchten Sie morgen eine Immobilie im Ausland erwerben, benötigen kurzfristig Liquidität oder suchen für eine besondere Transaktion die passende Bank. Dann möchten wir der Ansprechpartner sein, der Ihre Situation bereits kennt, die Möglichkeiten prüft und Sie bei der passenden Lösung unterstützt.',
+      'Finanzielle Ziele und persönliche Lebensumstände können sich verändern. Deshalb sollte eine Anlagestrategie nicht nur zu Ihrer aktuellen Situation passen, sondern auch zukünftige Möglichkeiten berücksichtigen.',
+      'Ob Vermögensaufbau, Kapitalanlage oder langfristige finanzielle Planung: Gemeinsam betrachten wir Ihre Möglichkeiten und entwickeln eine Strategie, die sich an Ihren individuellen Zielen orientiert.',
     ],
   },
   {
     eyebrow: '02 — Erreichbarkeit',
-    heading: 'Persönlich erreichbar. Auch wenn es darauf ankommt.',
+    heading: 'Persönliche Beratung. Wann immer Sie uns brauchen.',
     paragraphs: [
-      'Finanzielle Entscheidungen richten sich nicht immer nach klassischen Geschäftszeiten. Deshalb sind unsere Berater darauf ausgerichtet, für unsere Anleger sieben Tage die Woche erreichbar zu sein.',
-      'Ob eine wichtige Frage zu Ihrem Investment, eine kurzfristige Entscheidung oder eine besondere Situation: Sie sollen wissen, dass Sie einen persönlichen Ansprechpartner haben, der Ihre Vermögenssituation kennt und für Sie da ist.',
+      'Digitale Lösungen schaffen Transparenz und erleichtern den Überblick über Ihre Geldanlagen. Bei wichtigen finanziellen Entscheidungen bleibt ein persönlicher Ansprechpartner jedoch besonders wertvoll.',
+      'Wir begleiten Sie bei Fragen zu Ihren Anlagen, bei Veränderungen Ihrer Lebenssituation und bei wichtigen finanziellen Entscheidungen – verständlich, individuell und mit dem Blick für das Wesentliche.',
     ],
   },
 ];
@@ -59,42 +60,52 @@ export default function PlatformShowcase() {
               className="mt-6 font-display text-[clamp(1.85rem,4vw+0.6rem,3rem)] font-light leading-[1.05] tracking-[-0.02em] text-bank-text"
               style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100" }}
             >
-              Ein Login. Alle Investments.
+              Ihr Vermögen. Ein Überblick. Alle Möglichkeiten.
               <br />
-              <span className="text-bank-primary">Ein Partner an Ihrer Seite.</span>
+              <span className="text-bank-primary">Persönlich beraten. Digital bestens aufgestellt.</span>
             </h2>
             <p className="mt-8 font-display text-[1.15rem] font-light leading-[1.5] tracking-[-0.005em] text-bank-text sm:text-[1.35rem]">
-              Ihr Vermögen verdient mehr als nur eine gute Rendite.
+              Gute Vermögensberatung verbindet persönliche Nähe mit digitalen Möglichkeiten. Mit EssenceInvest behalten Sie
+              Ihre Geldanlagen im Blick – übersichtlich, transparent und auf Ihre individuellen Ziele ausgerichtet.
             </p>
             <div className="mt-8 space-y-5 text-[15.5px] leading-[1.85] text-bank-text-muted sm:text-[16px]">
               <p>
-                Ob Tagesgeld, Festgeld, Flexgeld, Aktien, Anleihen oder Fonds — mit Fröhlich Vermögensberatung behalten Sie
-                Ihre Kapitalanlagen und Bankverbindungen zentral über eine einzige Oberfläche im Blick.
+                Ob Tagesgeld, Festgeld, Aktien, Anleihen oder Investmentfonds: Wir unterstützen Sie dabei, unterschiedliche
+                Anlagemöglichkeiten zu vergleichen und fundierte Entscheidungen zu treffen.
               </p>
               <p>
-                Doch für uns beginnt Vermögensberatung nicht bei der höchsten Rendite. Entscheidend ist das Zusammenspiel
-                aus Renditechancen, Sicherheit, Verfügbarkeit und Risiko — abgestimmt auf Ihre persönlichen Ziele.
+                Dabei stehen nicht einzelne Produkte im Mittelpunkt, sondern Ihre persönliche Lebenssituation, Ihre
+                finanziellen Ziele und eine langfristig durchdachte Vermögensstrategie.
               </p>
               <p>
-                Eine Empfehlung sprechen wir nur aus, wenn wir selbst davon überzeugt sind. Dafür prüfen, vergleichen und
-                hinterfragen wir. Denn hinter jedem Investment steht nicht nur Kapital, sondern Ihr Vertrauen und Ihre
-                Zukunft.
+                Wir nehmen uns Zeit, hören zu und begleiten Sie mit Erfahrung, Sorgfalt und einem klaren Blick für Chancen
+                und Risiken.
               </p>
             </div>
           </motion.div>
 
-          {/* Tablet-Mockup rechts (Desktop) / darunter (Mobile) */}
+          {/* Laptop + Smartphone rechts (Desktop) / darunter (Mobile) */}
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 24 }}
             whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: reduce ? 0 : 0.65, delay: reduce ? 0 : 0.15, ease: EASE }}
             className="relative"
-            data-testid="platform-tablet-mockup"
+            data-testid="platform-devices-mockup"
           >
-            <TabletMockup className="lg:ml-auto">
-              <DashboardShowcase />
-            </TabletMockup>
+            <div className="relative mx-auto w-full max-w-[640px] pb-[10%] pr-[12%] lg:ml-auto">
+              <LaptopMockup>
+                <DashboardShowcase canvasWidth={1280} canvasHeight={800} />
+              </LaptopMockup>
+              <PhoneMockup
+                src="/vorschau/depot-mobil"
+                title="Mobile Depotansicht (Demo)"
+                className="absolute bottom-0 right-0 z-10 w-[24%] min-w-[92px]"
+              />
+            </div>
+            <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-bank-text-muted lg:text-right" data-testid="platform-demo-label">
+              Demoansicht mit Beispielwerten
+            </p>
           </motion.div>
         </div>
 
@@ -128,10 +139,11 @@ export default function PlatformShowcase() {
             className="max-w-4xl font-display text-[clamp(1.35rem,2.8vw+0.6rem,2rem)] font-light leading-[1.2] tracking-[-0.015em] text-bank-text"
             style={{ fontVariationSettings: "'opsz' 144, 'SOFT' 100" }}
           >
-            Ihr Vermögen. Ihre Ziele. Eine Strategie, die beides verbindet.
+            Ihre Ziele im Mittelpunkt. Ihr Vermögen im Blick.
           </blockquote>
           <figcaption className="mt-6 max-w-2xl text-[14.5px] leading-relaxed text-bank-text-muted">
-            Persönliche Beratung und ausgewählte Anlagelösungen schaffen die Grundlage für langfristig durchdachte Entscheidungen.
+            Individuelle Beratung, transparente Anlagemöglichkeiten und eine langfristige Perspektive – für finanzielle
+            Entscheidungen, die zu Ihrem Leben passen.
           </figcaption>
         </motion.figure>
 

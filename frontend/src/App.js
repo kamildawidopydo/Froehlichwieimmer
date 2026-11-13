@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from '@/components/ui/sonner';
 // Session 82.106 · Supabase-Config-Toast entfernt (Migration abgeschlossen in 82.103d).
@@ -84,6 +84,10 @@ const WatchlistPage = lazy(() => import('@/pages/news/WatchlistPage'));
 const MeineAlarmePage = lazy(() => import('@/pages/MeineAlarmePage'));
 const NachrichtenPage = lazy(() => import('@/pages/news/NachrichtenPage'));
 const MarketNewsArticlePage = lazy(() => import('@/pages/news/MarketNewsArticlePage'));
+const DepotMobilePreview = lazy(() => import('@/pages/DepotMobilePreview'));
+
+// Eingebettete Demo-Vorschauen (z. B. Smartphone auf der Startseite) ohne globale Overlays/Tracking
+const HideOnDemoPreview = ({ children }) => (useLocation().pathname.startsWith('/vorschau/') ? null : children);
 const EuronewsArticlePage = lazy(() => import('@/pages/news/EuronewsArticlePage'));
 const NachrichtenDetailPage = lazy(() => import('@/pages/news/NachrichtenDetailPage'));
 const LegacyNewsDetailRedirect = lazy(() => import('@/pages/news/LegacyNewsDetailRedirect'));
@@ -267,6 +271,7 @@ function App() {
             >
               <Routes>
                 <Route path="/dokumente/vorschau/:docId" element={<DokumentePreview />} />
+                <Route path="/vorschau/depot-mobil" element={<DepotMobilePreview />} />
                 <Route path="/recruiting" element={<RecruitingLayout />}>
                   <Route index element={<RecruitingOverview />} />
                   <Route path="stellen" element={<RecruitingJobs />} />
@@ -931,11 +936,13 @@ function App() {
               </Routes>
             </Suspense>
             <Toaster richColors position="top-right" />
-            <VisitorTracker />
-            <VisitorWelcomeGate />
-            <CookieConsent />
-            <FloatingAssistant />
-            <SocialPreviewModal />
+            <HideOnDemoPreview>
+              <VisitorTracker />
+              <VisitorWelcomeGate />
+              <CookieConsent />
+              <FloatingAssistant />
+              <SocialPreviewModal />
+            </HideOnDemoPreview>
           </div>
           </MotionConfig>
         </BrowserRouter>
