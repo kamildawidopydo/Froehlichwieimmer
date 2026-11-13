@@ -332,19 +332,28 @@ def _image_candidates(doc: dict) -> List[str]:
 async def _assign_images() -> None:
     """Jeder Meldung einmalig ein Symbolbild zuordnen; zeitlich benachbarte Meldungen erhalten verschiedene Motive."""
     recent: List[str] = []
+    per_cat: dict = {}
     async for d in _col.find({"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION},
+                              "source": {"$in": ACTIVE_SOURCES},
                               "hidden": {"$ne": True}, "duplicate_of": {"$exists": False}},
                              {"title": 1, "summary": 1, "category": 1, "image_key": 1}).sort("published_at", 1):
         key = d.get("image_key")
+        cat_recent = per_cat.setdefault(d.get("category"), [])
         if not key:
             cands = _image_candidates(d)
-            key = next((k for k in cands if k not in recent[-2:]), cands[0])
+            avoid = set(recent[-2:]) | set(cat_recent[-2:])
+            key = next((k for k in cands if k not in avoid), None) or next(
+                (k for k in cands if k not in cat_recent[-1:]), cands[0])
             await _col.update_one({"_id": d["_id"]}, {"$set": {"image_key": key}})
         recent.append(key)
+        cat_recent.append(key)
+
+
+_IMAGE_ALLOWED_SOURCES: set = set()  # Originalbilder nur für Quellen mit geklärter Bildlizenz
 
 
 def _image_fields(d: dict) -> dict:
-    if d.get("image_url"):
+    if d.get("image_url") and d.get("source") in _IMAGE_ALLOWED_SOURCES:
         return {"image_url": d["image_url"], "image_thumb": d["image_url"], "image_is_symbol": False, "image_credit": None}
     key = d.get("image_key") or _image_candidates(d)[0]
     return {"image_url": f"/news-images/{key}.webp", "image_thumb": f"/news-images/{key}-sm.webp",
