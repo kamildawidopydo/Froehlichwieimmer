@@ -1,0 +1,19 @@
+{
+  "summary": "Retested the iteration_127 symbol-image fixes plus a short regression. Backend: test_market_news_images.py now has 23 tests, all passing; 66 other market_news regression tests pass. All 7 categories: market-news-feature-0/1 differ in the API and the UI (alle: zinsen_euro/zinsen_zentralbank, boerse: aufsicht/handelssaal, wirtschaft: statistik/industrie, unternehmen: konferenz/buerotuerme, zinsen: euro/zentralbank, rohstoffe: metalle/gas, immobilien: 1 item). _IMAGE_ALLOWED_SOURCES is empty, so _image_fields returns symbol images even for docs with a press image_url (unit-tested with SPIEGEL, Handelsblatt and an active source). The API returns 0 non-symbol items in any category. _assign_images filters to ACTIVE_SOURCES. All 20 large WebP files are 20-98KB at 1200x675 or 1024x576; all 20 thumbs are 5-28KB at 480x270, all 16:9. In the UI they look sharp with object-fit cover and a 1.778 ratio. Article page: hero src is the same as the overview, with the Symbolbild badge, the article-image-credit caption and the symbol-image note in the source box. At 390px the scrollWidth is 390 (no overflow). There are no page errors; the only console errors are expected 401s from /api/auth/me for anonymous users.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "_assign_images diversity fallback", "issue": "Topic relevance suffers: 22 of 40 visible items get a different key than their topical primary. Some are clearly off-topic: 'EIA forecasts Alaskan crude oil production' -> rohstoffe_metalle (copper/aluminium image) as Rohstoffe feature-0, 'U.S. crude oil imports from Venezuela' -> rohstoffe_gas (LNG tanker), 'Global refinery inputs fell' -> rohstoffe_metalle, 'solar generation with battery storage' -> wirtschaft_statistik. Cause: only one motif exists per topic (oil), so the avoid-last-2 rule falls back to other commodities. Suggest 2+ motifs per frequent topic (e.g. a second oil/refinery image), or allowing a repeat of a same-topic image before switching to another commodity."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_market_news_images.py", "/app/test_reports/pytest/pytest_results_iter128.xml"],
+  "action_items": ["Optional: improve topical fit of the diversity fallback for oil/energy news (add a second oil/refinery motif or prefer a same-topic alternate)"],
+  "critical_code_review_comments": ["_image_fields sets image_thumb = image_url for allowed RSS images. Fine while the allow-list is empty, but it would serve full-size press images in the thumbnail slots if the list is ever filled.", "market_news.py is 802 lines (>700): consider splitting the image logic into its own module."],
+  "updated_files": ["/app/backend/tests/test_market_news_images.py (asserts image_is_symbol always true; size limits large<=100KB, thumb<=30KB; new per-category feature-diff, _image_fields allow-list and file size/dimension tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The welcome modal appears late: wait for the 'Akzeptieren' button, then select a role in the dialog's 2nd <select>. Category buttons are market-news-cat-<slug>. No LLM calls were triggered (the article test uses a lang=de item). To import routes.market_news outside the server, source backend/.env first."
+}

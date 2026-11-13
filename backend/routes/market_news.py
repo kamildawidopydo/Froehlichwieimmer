@@ -322,15 +322,28 @@ _IMAGE_DEFAULTS = {
 _IMAGE_CREDIT = "Symbolbild: KI-generierte Illustration, Fröhlich Vermögensberatung GmbH"
 
 
+_IMAGE_VARIANTS = {
+    "rohstoffe_oel": ["rohstoffe_oel", "rohstoffe_oel_2", "rohstoffe_oel_3"],
+    "rohstoffe_gas": ["rohstoffe_gas", "rohstoffe_gas_2"],
+    "wirtschaft_energie": ["wirtschaft_energie", "wirtschaft_energie_2", "wirtschaft_energie_3"],
+    "zinsen_zentralbank": ["zinsen_zentralbank", "zinsen_zentralbank_2"],
+    "zinsen_anleihen": ["zinsen_anleihen", "zinsen_anleihen_2"],
+    "boerse_aufsicht": ["boerse_aufsicht", "boerse_aufsicht_2"],
+}
+
+
 def _image_candidates(doc: dict) -> List[str]:
+    """Themenmotiv zuerst (inkl. Varianten). Nur ohne Themenbezug werden Kategorie-Standardmotive genutzt."""
     text = f"{doc['title']} {doc.get('summary', '')}"
-    defaults = _IMAGE_DEFAULTS.get(doc.get("category"), _IMAGE_DEFAULTS["wirtschaft"])
     primary = next((key for rx, key in _IMAGE_RULES if re.search(rx, text, re.IGNORECASE)), None)
-    return ([primary] if primary else []) + [k for k in defaults if k != primary]
+    if primary:
+        return _IMAGE_VARIANTS.get(primary, [primary])
+    defaults = _IMAGE_DEFAULTS.get(doc.get("category"), _IMAGE_DEFAULTS["wirtschaft"])
+    return [v for k in defaults for v in _IMAGE_VARIANTS.get(k, [k])]
 
 
 async def _assign_images() -> None:
-    """Jeder Meldung einmalig ein Symbolbild zuordnen; zeitlich benachbarte Meldungen erhalten verschiedene Motive."""
+    """Jeder Meldung einmalig ein Motiv zuordnen. Abwechslung nur innerhalb passender Motive — nie themenfremd."""
     recent: List[str] = []
     per_cat: dict = {}
     async for d in _col.find({"published_at": {"$gte": datetime.now(timezone.utc) - RETENTION},

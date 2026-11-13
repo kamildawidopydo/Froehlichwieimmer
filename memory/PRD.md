@@ -558,3 +558,4 @@ Siehe `/app/memory/test_credentials.md`
 - 20 eigene KI-generierte Motive (Gemini Image, ohne Personen/Logos/Text) als WebP 1200×675 + 480×270 in frontend/public/news-images/ (2,2 MB gesamt).
 - Backend: _IMAGE_RULES (Thema→Motiv), _IMAGE_DEFAULTS je Kategorie, _assign_images() persistiert image_key (keine gleichen Motive bei zeitlich benachbarten Meldungen), läuft nach jedem Refresh. API: image_url/image_thumb/image_is_symbol/image_credit. Originalbilder würden Vorrang haben (derzeit liefern die Quellen keine).
 - Frontend: Badge „Symbolbild“, srcSet, Thumbs in Schlagzeilen, Bildnachweis auf Artikelseite.
+- 2026-11-13: +8 Motiv-Varianten (Öl ×3, Gas ×2, Energie ×3, Zentralbank ×2, Anleihen ×2, Aufsicht ×2) → 28 Motive. Zuordnung nie themenfremd (Abwechslung nur innerhalb passender Varianten), Originalbilder nur für _IMAGE_ALLOWED_SOURCES (leer). Tests iteration_127/128, pytest 89/89.
