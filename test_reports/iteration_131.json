@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only test of the new HomePlatformShowcase (laptop + phone with lazy iframe), /vorschau/depot-mobil preview page, responsive behaviour and regressions. Everything requested passed.",
+  "verified": [
+    "h2#platform-showcase-title has the approved text; the span 'Persönlich beraten. Digital bestens aufgestellt.' is coral rgb(255,122,89)",
+    "Intro, 3 paragraphs, both chapter headings and texts, pullquote and caption all present with the approved copy",
+    "platform-showcase-cta-contact navigates to /contact",
+    "Lazy loading works: the iframe count is 0 and no /vorschau request is made before scrolling. After scrolling there is 1 iframe and the /vorschau/depot-mobil request fires",
+    "Laptop shows the desktop depot with sidebar; the screen aspect is about 1.59 (16:10 with a slight rotateY), not distorted. The phone overlaps the laptop at the bottom right",
+    "The iframe shows the mobile layout: no aside/sidebar, bottom nav, Gesamtvermögen 132.578,00 €. Values match the laptop (Guthaben 405,00 €, Wertpapiere 31.987,50 €, Verträge 100.223,00 €)",
+    "platform-demo-label 'Demoansicht mit Beispielwerten' is visible",
+    "/vorschau/depot-mobil: meta robots noindex,nofollow; no welcome gate, cookie banner or floating assistant; pointer-events none; no overflow at 390x844. robots.txt has 'Disallow: /vorschau/'. sitemap.xml has no vorschau entry. Homepage has no a[href*=vorschau] links",
+    "Responsive 1920/768/390: devices fully visible, scrollWidth equals clientWidth (no horizontal overflow)",
+    "Regression: the welcome gate still appears on / and /login. The Login tablet showcase is unchanged. Login as tester@mester.de leads to /dashboard/uebersicht with real data (300,00 €), sidebar at 1920 and bottom mobile nav at 390. No page errors"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The iframe loads the full SPA bundle and calls /api/auth/me twice (401 for guests, shows as a console 'Failed to load resource' error). It is harmless because the mock ShowcaseAuthProvider overrides auth. Optional: skip the AuthProvider /me fetch on /vorschau/* to save requests.",
+    "The only console errors are the expected 401s from /api/auth/me for guests (also from the parent page). No JS page errors."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Welcome gate: select option in [data-testid=visitor-role], click [data-testid=visitor-accept-btn]. Phone iframe [data-testid=platform-phone-iframe] mounts only after scrolling to [data-testid=platform-devices-mockup]. Mobile nav labels are English in headless Chrome (expected)."
+}

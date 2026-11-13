@@ -568,3 +568,9 @@ Siehe `/app/memory/test_credentials.md`
 - Ablauf für jede Änderung: 1) Anweisung analysieren, 2) geplante Änderungen genau beschreiben, 3) ausdrückliche Zustimmung abwarten, 4) erst dann umsetzen.
 - Alle bestehenden Designs, Inhalte, Datenquellen und Funktionen bleiben unverändert.
 - Aktuelle Positionierung der vier Marktbereiche (Variante A) bleibt vorerst bestehen; Nutzer prüft und meldet sich.
+
+## 2026-11-13 — HomePlatformShowcase modernisiert (Freigabe erteilt, Variante A)
+- Neue Texte (H2 „Ihr Vermögen. Ein Überblick. Alle Möglichkeiten.“ + Koralle „Persönlich beraten. Digital bestens aufgestellt.“, Einleitung, 3 Absätze, Kapitel 01/02, Abschluss). CTA /contact unverändert.
+- Tablet → LaptopMockup (16:10, DashboardShowcase canvas 1280×800) + PhoneMockup (iframe /vorschau/depot-mobil, lazy via IntersectionObserver, 390×844 skaliert). Label „Demoansicht mit Beispielwerten“.
+- Neue Seite pages/DepotMobilePreview.jsx (noindex, robots.txt Disallow /vorschau/, keine Overlays/Tracking via HideOnDemoPreview in App.js, nur Showcase-Mockdaten). ShowcaseDashboardFrame exportiert, mobile-Prop (ohne Sidebar, mit DashboardMobileNav).
+- TabletMockup bleibt (Login nutzt DashboardShowcase weiterhin mit Default-Canvas).
