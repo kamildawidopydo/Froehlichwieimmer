@@ -180,10 +180,20 @@ const Home = () => {
       />
       <ProductInquiryStickyCta onOpenWizard={openProductInquiry} />
       <MarketNewsSection />
+
+      {/* ── Märkte im Überblick — Investment-Marktmonitor (Session 80.97) ─── */}
+      <MarktMonitor />
+
       <BankingHero />
 
       {/* ── News-Vorschau (kompakt, direkt unter dem Hero) ─────────────── */}
       <HomeNewsMarketShell />
+
+      {/* ── Aktien mit Potenzial — Editorial Research-Bereich (Session 78.2) ── */}
+      <StockResearchSection />
+
+      {/* ── Deutschland im Fokus — Investment Cockpit Phase 3 (Session 80.99) ─ */}
+      <DeutschlandFokus />
 
       <HomeTrustLine />
 
@@ -208,17 +218,8 @@ const Home = () => {
 
       <SpecialAifOverview />
 
-      {/* ── Aktien mit Potenzial — Editorial Research-Bereich (Session 78.2) ── */}
-      <StockResearchSection />
-
-      {/* ── Deutschland im Fokus — Investment Cockpit Phase 3 (Session 80.99) ─ */}
-      <DeutschlandFokus />
-
       {/* ── Dividenden im Blick — Investment Cockpit Phase 3 (Session 80.99) ── */}
       <DividendenBlick />
-
-      {/* ── Märkte im Überblick — Investment-Marktmonitor (Session 80.97) ─── */}
-      <MarktMonitor />
 
       {/* ── Große Inline-Produkt-Section (Session 72) ─────────────────── */}
       <HomeProductWizardSection onOpenWizard={openProductInquiry} />
