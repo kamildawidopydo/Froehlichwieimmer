@@ -574,3 +574,12 @@ Siehe `/app/memory/test_credentials.md`
 - Tablet → LaptopMockup (16:10, DashboardShowcase canvas 1280×800) + PhoneMockup (iframe /vorschau/depot-mobil, lazy via IntersectionObserver, 390×844 skaliert). Label „Demoansicht mit Beispielwerten“.
 - Neue Seite pages/DepotMobilePreview.jsx (noindex, robots.txt Disallow /vorschau/, keine Overlays/Tracking via HideOnDemoPreview in App.js, nur Showcase-Mockdaten). ShowcaseDashboardFrame exportiert, mobile-Prop (ohne Sidebar, mit DashboardMobileNav).
 - TabletMockup bleibt (Login nutzt DashboardShowcase weiterhin mit Default-Canvas).
+
+## 2026-11-13 — Produktüberblick & Spezial-AIF modernisiert
+- Rückfragen vom Nutzer übersprungen → Standardoptionen: Texte wie vorgeschlagen, Paar-Bild bleibt, nur neutrale/gesetzlich gebotene AIF-Aussagen.
+- HomePostHero.jsx: 3 gleich breite Karten (Desktop 3 / Tablet 2+1 / Mobil gestapelt), Koralle-Akzent, Lucide-Symbole, Pill-Button „Mehr erfahren“ (Links unverändert).
+- siteCopy.js: neue Texte für Produktüberblick (keine Echtzeit-/Bewilligungs-/Renditeaussagen).
+- SpecialAifOverview.jsx: 2×2-Merkmale (Struktur, Anlegerkreis prof./semiprof., Strategie → Dossier, Zugang), Risikohinweis, Button „Zum Fonds-Dossier“ (/spezial-aif).
+- Offen: Bestätigung belegter Fondsdaten (Rechtsform, KVG, Verwahrstelle, Renditeziel 3–6 %, Ausschüttungen, Mindestbeteiligung) in spezialAifContent.js; Bildtausch nur nach Zustimmung.
+- Test: iteration_132 – 100 % Frontend.
+

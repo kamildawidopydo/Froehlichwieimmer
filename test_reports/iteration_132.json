@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test of the two modernized homepage sections (Produktüberblick + Spezial-AIF overview) at 1920 / 768 / 390px. All requested checks pass: 3 equal-width cards side by side at 1920 (each 429px wide, same y and height 450), cards stack on mobile (350px, each card fully below the previous one), all 3 bullets per card visible on mobile, CTAs route correctly (/handeln, /handeln, /kredit), the Spezial-AIF heading, 2x2 fact grid (1 column on mobile), risk note and couple image (spezial-aif-hero.jpg, loaded, left of text on desktop) are all present, and the dossier CTA goes to /spezial-aif. Neither section causes horizontal overflow at 768 or 390 (scrollWidth == viewport, no child element extends outside the viewport). All other homepage sections still render.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Homepage Produktüberblick @768px", "issues": ["sm:grid-cols-2 + idx===2 sm:col-span-2 makes the 3rd card (Kreditvergleich) full width (704px) while the other two are 340px. This is an intended asymmetric layout, but the cards are not equal width on tablet. Optional: use md:grid-cols-3 or keep as-is."]},
+      {"screen": "Homepage mobile/tablet (pre-existing)", "issues": ["The floating 'Fragen beantworten' / Kurzfragebogen widget and the chat bubble cover the last bullet and the 'Mehr erfahren' button of the bottom card while scrolling. They do not block once scrolled further; this is not caused by the changed sections."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: SpecialAifOverview.jsx wraps <Button> inside <Link> (<a><button>), which is invalid nested interactive HTML. Use <Button asChild><Link to='/spezial-aif' data-testid='home-special-aif-dossier-cta'>…</Link></Button> instead (button.jsx supports asChild).",
+    "Optional: investigate the repeated 401 'Failed to load resource' console errors on the homepage (likely an unauthenticated auth/me-style probe). These are pre-existing and not caused by the changed sections."
+  ],
+  "critical_code_review_comments": [
+    "SpecialAifOverview: Link > Button nests a button inside an anchor (accessibility/HTML validity). Navigation works.",
+    "overviewFacts copy is hardcoded in the component, while product tiles live in siteCopy.js. For consistency, consider moving it to siteCopy/spezialAifContent.",
+    "Links are unchanged: /handeln, /handeln, /kredit, /spezial-aif."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Welcome gate data-testid='visitor-welcome-gate' has 2 <select> elements (Wohnort, Rolle). Select an option in the LAST select, then click button 'Akzeptieren'. Consent persists across navigations in the same context. Homepage section order: ... home-testimonials, home-post-hero-products, home-special-aif-overview, home-dividenden-blick, home-product-wizard ..."
+}
