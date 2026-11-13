@@ -1,0 +1,20 @@
+{
+  "summary": "Retested the iteration_128 fix for topical image variants. Backend: I checked the DB with a script. All 57 visible items have an image_key inside _image_candidates(doc), so none are off-topic. Every oil/refinery/crude item has rohstoffe_oel, _oel_2 or _oel_3; LNG goes to rohstoffe_gas; solar/wind/battery/peak-load items go to wirtschaft_energie, _2 or _3. The 8 new files and their -sm versions return 200 image/webp. Large files are 40-85KB and thumbs 11-28KB, all 16:9 (1200x675 or 1024x576; thumbs 480x270). test_market_news_images.py now has 35 tests (12 new), all passing; the full market_news set is 89/89. UI at 1920px: feature-0/1 differ in all 6 categories with 2+ items (rohstoffe: oel_2 offshore rig / oel_3 pumpjacks; wirtschaft: statistik/hafen; boerse: aufsicht/screens; zinsen and alle: anleihen/zentralbank; unternehmen: buerotuerme/konferenz). The Symbolbild badge shows on both feature cards. The article page uses the same hero image as the overview, with the article-image-credit caption. At 390px the scrollWidth is 390. There are no page errors; the only console errors are the expected 401s from /api/auth/me for anonymous users. No new LLM calls were triggered.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/news-images/wirtschaft_energie.webp", "issue": "The file is 100,570 bytes: 98.2 KiB, but just over 100 KB if a KB is 1000 bytes. This is an older file, not a new one."}
+  ]},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_market_news_images.py", "/app/test_reports/pytest/pytest_results_iter129.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Edge cases in the topic mapping that look acceptable: 'SEC ... Treasury Clearing Requirements' maps to zinsen_anleihen, and 'Federal Reserve Board enforcement action' maps to boerse_aufsicht.",
+    "_assign_images avoid-fallback: with one-variant topics (e.g. rohstoffe_metalle, immobilien_wohnen) consecutive items will repeat the same image. This is the intended behaviour now.",
+    "market_news.py is 815 lines (>700): consider moving the symbol-image logic into its own module."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news_images.py (added test_api_keys_within_topical_candidates for 7 categories and test_topical_variants_only for 5 cases)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To run the tests, source backend/.env and frontend/.env first. Welcome modal: wait for 'Akzeptieren', select index 1 in the dialog's 2nd <select>, then click it. Category buttons are market-news-cat-<slug>; feature cards are market-news-feature-0/1."
+}

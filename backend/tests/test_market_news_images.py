@@ -137,3 +137,27 @@ def test_library_sizes_and_dimensions():
         else:
             assert size <= 102_400, (fn, size)
             assert w >= 1024, (fn, w)
+
+
+# iteration_129: topical-only variants — no image_key outside _image_candidates(doc)
+@pytest.mark.parametrize("cat", ["alle", "boerse", "wirtschaft", "unternehmen", "zinsen", "rohstoffe", "immobilien"])
+def test_api_keys_within_topical_candidates(cat):
+    import routes.market_news as mn
+    r = requests.get(f"{BASE_URL}/api/market-news", params={"category": cat, "limit": 40}, timeout=30)
+    assert r.status_code == 200
+    for it in r.json()["items"]:
+        key = KEY_RX.match(it["image_url"]).group(1)
+        assert key in mn._image_candidates(it), (it["title"], key)
+
+
+@pytest.mark.parametrize("title,family", [
+    ("Global refinery inputs fell sharply", "rohstoffe_oel"),
+    ("U.S. crude oil imports from Venezuela", "rohstoffe_oel"),
+    ("LNG imports make up increasing share of natural gas supply", "rohstoffe_gas"),
+    ("Share of solar generation with battery storage is increasing", "wirtschaft_energie"),
+    ("Monthly wind generation is higher", "wirtschaft_energie"),
+])
+def test_topical_variants_only(title, family):
+    import routes.market_news as mn
+    cands = mn._image_candidates({"title": title, "summary": "", "category": "rohstoffe"})
+    assert cands and all(c == family or c.startswith(family + "_") for c in cands)
