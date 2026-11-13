@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, Check, LineChart, ScrollText, Scale } from 'lucide-react';
 import { LUCIDE_STROKE } from '@/lib/lucideStroke';
 import { cn } from '@/lib/utils';
 import siteCopy from '@/data/siteCopy';
@@ -10,6 +9,7 @@ import { resolveAccent } from '@/design-system/accents';
 const EASE = [0.22, 1, 0.36, 1];
 const { home } = siteCopy;
 const productTiles = home.productTiles;
+const TILE_ICONS = { anleihen: ScrollText, aktien: LineChart, weitere: Scale };
 
 /**
  * Homepage blocks directly under hero — editorial product tile grid.
@@ -27,20 +27,6 @@ const HomePostHero = () => {
     viewport: { once: true, margin: '-72px' },
     transition: { duration: prefersReduced ? 0 : 0.65, ease: EASE, delay: prefersReduced ? 0 : 0.045 * i },
   });
-
-  const mosaic = (slug) => {
-    // Kreditvergleich dominant; Anleihen & Aktien schmaler (12-Spalten-Raster ab lg).
-    switch (slug) {
-      case 'anleihen':
-        return 'sm:col-span-1 lg:col-span-3 xl:col-span-3';
-      case 'aktien':
-        return 'sm:col-span-1 lg:col-span-3 xl:col-span-3';
-      case 'weitere':
-        return 'sm:col-span-2 lg:col-span-6 xl:col-span-6';
-      default:
-        return 'lg:col-span-4';
-    }
-  };
 
   return (
     <>
@@ -67,52 +53,38 @@ const HomePostHero = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:auto-rows-[minmax(16.5rem,auto)]">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             {productTiles.map((p, idx) => {
-              const isKreditTile = p.slug === 'weitere';
-              const isHeroTile = isKreditTile;
-              const isCompactTile = p.slug === 'anleihen' || p.slug === 'aktien';
+              const Icon = TILE_ICONS[p.slug] ?? Check;
 
               return (
                 <motion.article
                   key={p.slug}
                   {...reveal(idx)}
                   className={cn(
-                    'group/card flex min-h-full cursor-pointer flex-col',
-                    mosaic(p.slug),
+                    'group/card relative flex min-h-full flex-col overflow-hidden rounded-2xl border border-bank-border/80 bg-white shadow-[0_1px_2px_rgb(var(--bank-ink)/0.04)] transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(var(--bank-ink)/0.28)]',
+                    idx === 2 && 'sm:col-span-2 lg:col-span-1',
                   )}
                   data-testid={p.testId}
                 >
-                  <div
-                    className={cn(
-                      'flex flex-1 flex-col',
-                      isHeroTile ? 'pb-6 pt-1 sm:pb-7 sm:pt-2' : 'pb-6 pt-1 sm:pb-7 sm:pt-2',
-                    )}
-                  >
-                    <h3
-                      className={cn(
-                        'break-words font-semibold text-bank-ink [hyphens:auto]',
-                        isHeroTile ? 'text-2xl sm:text-[1.7rem]' : 'text-xl sm:text-2xl',
-                      )}
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-bank-coral" />
+                  <div className="flex flex-1 flex-col p-6 sm:p-7 lg:p-8">
+                    <span
+                      aria-hidden
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-bank-coral-border/70 bg-bank-coral-tint text-bank-coral-strong"
                     >
+                      <Icon className="h-5 w-5" strokeWidth={LUCIDE_STROKE} />
+                    </span>
+
+                    <h3 className="mt-5 break-words text-xl font-semibold text-bank-ink [hyphens:auto] sm:text-[1.35rem]">
                       {p.title}
                     </h3>
 
-                    <p
-                      className={cn(
-                        'mt-3 text-[14px] leading-relaxed text-bank-text-muted break-words [hyphens:auto]',
-                        isHeroTile && 'max-w-[58ch]',
-                      )}
-                    >
+                    <p className="mt-3 break-words text-[14px] leading-relaxed text-bank-text-muted [hyphens:auto]">
                       {p.lede}
                     </p>
 
-                    <ul
-                      className={cn(
-                        'mt-6 flex-1 space-y-3',
-                        isCompactTile ? 'hidden sm:block' : '',
-                      )}
-                    >
+                    <ul className="mt-6 flex-1 space-y-3 border-t border-bank-border/70 pt-5">
                       {p.points.map((pt) => (
                         <li key={pt} className="flex gap-2.5 text-[13px] leading-snug text-bank-text-muted">
                           <Check
@@ -125,10 +97,10 @@ const HomePostHero = () => {
                       ))}
                     </ul>
 
-                    <div className="mt-6">
+                    <div className="mt-7">
                       <Link
                         to={p.href}
-                        className="group/link inline-flex items-center gap-1.5 text-[14px] font-medium text-bank-primary underline-offset-4 transition-colors hover:text-bank-primary-hover hover:underline"
+                        className="group/link inline-flex items-center gap-2 rounded-full border border-bank-ink/15 px-5 py-2.5 text-[14px] font-medium text-bank-ink transition-colors hover:border-bank-coral hover:bg-bank-coral-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-coral/40"
                         data-testid={`${p.testId}-cta`}
                       >
                         {p.cta}

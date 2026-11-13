@@ -167,18 +167,22 @@ export const siteCopy = {
   },
 
   home: {
-    productsEyebrow: 'Angebote · Kuratiert · Transparent · Europäisch',
+    productsEyebrow: 'Angebote · Transparent · Europäisch',
     productsTitle: 'Produktüberblick',
     productsLede:
-      'Ein klar strukturiertes Raster für fundierte Entscheidungen — mit derselben Sorgfalt, die Sie von einer etablierten Vermittlung erwarten.',
+      'Drei Bereiche, klar erklärt — wählen Sie die Anlage- oder Finanzierungsform, die zu Ihren Zielen passt.',
     productTiles: [
       {
         slug: 'anleihen',
         title: 'Anleihen',
         href: '/handeln',
         lede:
-          'Staats- und Unternehmensanleihen im Depot — Laufzeit, Kupon und Liquidität auf einen Blick.',
-        points: ['Kupon und Laufzeit nachvollziehbar', 'Risiko als Kennzahl sichtbar', 'Handel unter Bankenstandard'],
+          'Staats- und Unternehmensanleihen mit festgelegter Laufzeit und Verzinsung — wesentliche Kennzahlen wie Kupon, Laufzeit und Emittent auf einen Blick.',
+        points: [
+          'Kupon, Laufzeit und Emittent übersichtlich dargestellt',
+          'Risikoeinstufung als Orientierungshilfe',
+          'Kursschwankungen und Emittentenrisiko transparent benannt',
+        ],
         cta: 'Mehr erfahren',
         testId: 'home-product-anleihen',
       },
@@ -187,8 +191,12 @@ export const siteCopy = {
         title: 'Aktien',
         href: '/handeln',
         lede:
-          'Direktinvestments in Einzelwerte — mit transparentem Order- und Positionsüberblick.',
-        points: ['Echtzeitkurse und Charts', 'Watchlisten und Alerts', 'Handel ohne Ablenkung'],
+          'Direktinvestitionen in einzelne Unternehmen — mit übersichtlicher Darstellung Ihrer Positionen und Aufträge.',
+        points: [
+          'Kurse und Charts zu ausgewählten Werten',
+          'Merklisten für Ihre Favoriten',
+          'Hinweis: Aktienkurse können deutlich schwanken',
+        ],
         cta: 'Mehr erfahren',
         testId: 'home-product-aktien',
       },
@@ -197,8 +205,12 @@ export const siteCopy = {
         title: 'Kreditvergleich mit Partnerkonditionen',
         href: '/kredit',
         lede:
-          'Kreditvergleich und ergänzende Spar- und Anlageformen — durchgängig bei regulierten Instituten.',
-        points: ['Konditionen im direkten Vergleich', 'Verwendungszwecke sauber dokumentiert', 'Weitere Banken im Partnernetzwerk'],
+          'Kreditangebote unserer Partnerbanken im Vergleich — die Konditionen hängen von Ihrer Bonität und der Prüfung durch die jeweilige Bank ab.',
+        points: [
+          'Konditionen im direkten Vergleich',
+          'Verwendungszweck klar dokumentiert',
+          'Angebote regulierter Partnerinstitute — ohne Zusage einer Bewilligung',
+        ],
         cta: 'Mehr erfahren',
         testId: 'home-product-weitere',
       },

@@ -1,18 +1,27 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Building2, Compass, KeyRound, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { spezialAifFundPhoto } from '@/data/spezialAifContent';
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const overviewBullets = [
-  'Geschlossener Spezial-AIF nach KAGB',
-  'Langfristige Investmentstrategie',
-  'Breite Diversifikation über verschiedene Anlageklassen',
-  'Professionelles Management & Reporting',
-  'Ausschüttungen geplant',
+const overviewFacts = [
+  { key: 'struktur', icon: Building2, label: 'Fondsstruktur', value: 'Spezial-AIF im Sinne des KAGB' },
+  {
+    key: 'anleger',
+    icon: Users,
+    label: 'Anlegerkreis',
+    value: 'Ausschließlich professionelle und semiprofessionelle Anleger',
+  },
+  {
+    key: 'strategie',
+    icon: Compass,
+    label: 'Anlagestrategie',
+    value: 'Einzelheiten zu Strategie und Anlageklassen im Fonds-Dossier',
+  },
+  { key: 'zugang', icon: KeyRound, label: 'Zugang', value: 'Nach individueller Prüfung — kein öffentliches Angebot' },
 ];
 
 /**
@@ -48,7 +57,7 @@ export default function SpecialAifOverview() {
           <motion.div {...reveal(0)} className="lg:col-span-5">
             <div
               className={cn(
-                'relative w-full overflow-hidden border border-bank-border/80 bg-bank-surface shadow-editorial-sm',
+                'relative w-full overflow-hidden rounded-2xl border border-bank-border/80 bg-bank-surface shadow-[0_24px_60px_-36px_rgb(var(--bank-ink)/0.35)]',
                 'aspect-[4/3] sm:aspect-[5/4] lg:aspect-[5/6]'
               )}
             >
@@ -72,7 +81,8 @@ export default function SpecialAifOverview() {
 
           <motion.div {...reveal(0.08)} className="lg:col-span-7 lg:justify-self-end">
             <div className="max-w-xl lg:max-w-2xl lg:pl-4 xl:pl-8">
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.28em] text-bank-text-muted">
+              <p className="flex items-center gap-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.28em] text-bank-coral-strong">
+                <span aria-hidden className="h-px w-8 bg-bank-coral" />
                 Spezial-AIF
               </p>
               <h2
@@ -83,27 +93,42 @@ export default function SpecialAifOverview() {
                 Unser Spezial-AIF im Überblick
               </h2>
               <p className="mt-6 text-[15px] leading-[1.75] text-bank-text-muted">
-                Der Fröhlich Vermögensberatung Spezial-AIF ist ein geschlossener Fonds für qualifizierte Anleger mit Fokus auf
-                langfristige Werthaltigkeit, stabile Cashflows und ausgewogene Renditen.
+                Der Fröhlich Vermögensberatung Spezial-AIF richtet sich ausschließlich an professionelle und
+                semiprofessionelle Anleger. Alle verbindlichen Angaben zu Struktur, Strategie, Kosten und Risiken finden
+                Sie im Fonds-Dossier und in den Vertragsunterlagen.
               </p>
-              <ul className="mt-8 space-y-4">
-                {overviewBullets.map((line) => (
-                  <li key={line} className="flex gap-3.5 text-[14px] leading-snug text-bank-text">
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+                {overviewFacts.map(({ key, icon: Icon, label, value }) => (
+                  <li
+                    key={key}
+                    className="flex gap-3.5 rounded-xl border border-bank-border/80 bg-white/80 p-4"
+                    data-testid={`home-special-aif-fact-${key}`}
+                  >
                     <span
-                      className={cn(
-                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-bank-accent/35',
-                        'bg-bank-accent/10 text-bank-gold shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]'
-                      )}
                       aria-hidden
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-bank-coral-tint text-bank-coral-strong"
                     >
-                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      <Icon className="h-4 w-4" strokeWidth={1.75} />
                     </span>
-                    <span className="min-w-0 pt-0.5">{line}</span>
+                    <span className="min-w-0">
+                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-bank-text-muted">
+                        {label}
+                      </span>
+                      <span className="mt-1 block text-[14px] leading-snug text-bank-text">{value}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-10">
+              <p
+                className="mt-6 border-l-2 border-bank-coral pl-4 text-[12.5px] leading-relaxed text-bank-text-muted"
+                data-testid="home-special-aif-risk-note"
+              >
+                Kein öffentliches Angebot. Eine Beteiligung ist mit Risiken verbunden — bis hin zum Totalverlust des
+                eingesetzten Kapitals. Ausschüttungen und Renditen sind nicht garantiert.
+              </p>
+
+              <div className="mt-9">
                 <Link to="/spezial-aif" data-testid="home-special-aif-dossier-cta">
                   <Button variant="outline-ink" size="lg" className="gap-2">
                     Zum Fonds-Dossier
