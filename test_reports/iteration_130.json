@@ -1,0 +1,14 @@
+{
+  "summary": "Frontend-only check of the homepage reorder (Variant A) in Home.js. The DOM order at 1920, 768 and 390 is market-news-section -> home-market-monitor -> banking-hero -> home-news-market-shell (contains home-market-sidebar) -> home-stock-research -> home-deutschland-fokus -> trust line -> platform showcase -> groessere-vermoegen band -> savings FAQ -> testimonials -> post hero -> special AIF -> dividenden blick -> product wizard -> finance news -> newsletter. Each of the 4 sections appears exactly once. All of them load live data. MarktMonitor shows the ticker, tabs and sparklines. The sidebar has Aktuelle Kurse, Meistgehandelte, Stärkste Kursgewinne and Stärkste Kursverluste. StockResearch links go to /aktien/{SYMBOL}; clicking RHM opened /aktien/RHM. DeutschlandFokus shows the table with 'Analyse öffnen' links and its SVG charts. No page errors and no horizontal overflow at any of the 3 widths. The only console errors were the expected 401s from /api/auth/me for an anonymous visitor.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["Home.js JSX order matches the requested order. No duplicates. Only order changed."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Welcome modal: [role=dialog] select nth(1) select_option(index=1), then click 'Akzeptieren'. Sections load lazily, so scroll the page step by step before reading positions. HomeSavingsOffersSection and HomeCreditOffersSection did not show up under a matching data-testid; they were not part of this change and were not checked."
+}
