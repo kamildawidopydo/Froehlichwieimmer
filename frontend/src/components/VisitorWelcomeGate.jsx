@@ -1,71 +1,203 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AlertTriangle, Check, ChevronDown, Lock } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import {
-  ACCEPT_ALL_COOKIE_PREFS,
-  COOKIE_CONSENT_KEY,
-  RESIDENCE_COUNTRIES,
-  VISITOR_ROLES,
-  hasVisitorProfile,
-  openCookieSettings,
-  saveCookieConsent,
-  saveVisitorProfile,
-} from '@/lib/visitorGate';
+import { ACCEPT_ALL_COOKIE_PREFS, hasVisitorProfile, saveCookieConsent, saveVisitorProfile } from '@/lib/visitorGate';
+import { W, EASE, NECESSARY_ONLY } from '@/components/welcome/welcomeTheme';
+import { WelcomeBrandPanel, WelcomeBrandMobile } from '@/components/welcome/WelcomeBrandPanel';
+import { CountryPicker } from '@/components/welcome/CountryPicker';
+import { RolePicker } from '@/components/welcome/RolePicker';
+import { CookieCategory } from '@/components/welcome/CookieCategory';
 
-const NAVY = '#102B4E';
-const CORAL = '#FF765E';
+const STEPS = [
+  { label: 'Persönliche Angaben', short: 'Ihr Profil' },
+  { label: 'Ihre Privatsphäre', short: 'Privatsphäre' },
+];
 
-const NECESSARY_ONLY_COOKIE_PREFS = {
-  necessary: true,
-  preferences: false,
-  statistics: false,
-  marketing: false,
-};
+const legalLink = 'underline decoration-[#C6A76A]/70 underline-offset-4 transition-colors hover:text-[#8a6f3a]';
 
-const fieldClass =
-  'h-[52px] w-full appearance-none rounded-xl border border-[#E5E9EF] bg-white pl-4 pr-11 text-[15px] text-[#102B4E] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#cfd6e0] focus:border-[#FF765E] focus:ring-4 focus:ring-[#FF765E]/15';
-
-const labelClass = 'mb-2 block text-[13px] font-semibold tracking-wide text-[#102B4E]';
-
-const linkClass =
-  'font-medium text-[#102B4E] underline decoration-[#FF765E]/60 underline-offset-4 transition-colors hover:text-[#FF765E]';
-
-function SelectField({ id, label, value, onChange, testId, invalid, children }) {
+function Progress({ step, onSelect }) {
   return (
-    <div>
-      <label htmlFor={id} className={labelClass}>
-        {label}
-      </label>
-      <div className="relative">
-        <select
-          id={id}
-          className={cn(fieldClass, invalid && 'border-[rgb(var(--bank-error))]')}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          data-testid={testId}
+    <nav aria-label="Fortschritt" className="flex items-center gap-5" data-testid="welcome-progress">
+      {STEPS.map(({ label, short }, i) => (
+        <button
+          key={label}
+          type="button"
+          onClick={() => onSelect(i)}
+          aria-current={step === i ? 'step' : undefined}
+          className="group min-w-0 flex-1 text-left"
+          data-testid={`welcome-step-tab-${i + 1}`}
         >
-          {children}
-        </select>
-        <ChevronDown
-          aria-hidden
-          className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#102B4E]/60"
-          strokeWidth={1.75}
+          <span
+            className={cn(
+              'block truncate text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors',
+              step === i ? 'text-[#172B4D]' : 'text-[#172B4D]/40 group-hover:text-[#172B4D]/70',
+            )}
+          >
+            0{i + 1} — <span className="sm:hidden">{short}</span>
+            <span className="hidden sm:inline">{label}</span>
+          </span>
+          <span className="mt-2.5 block h-[2px] overflow-hidden rounded-full" style={{ backgroundColor: W.line }}>
+            <motion.span
+              className="block h-full"
+              style={{ backgroundColor: W.gold }}
+              initial={false}
+              animate={{ width: step >= i ? '100%' : '0%' }}
+              transition={{ duration: 0.5, ease: EASE }}
+            />
+          </span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function UsCheck({ checked, onChange }) {
+  return (
+    <div className="rounded-xl border bg-white p-4 sm:p-5" style={{ borderColor: checked ? '#e7b4ad' : W.line }}>
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#8a6f3a' }}>
+        US-Personen-Abfrage
+      </p>
+      <label className="mt-3 flex cursor-pointer items-start gap-3.5">
+        <input
+          type="checkbox"
+          className="peer sr-only"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          data-testid="visitor-us-person"
         />
-      </div>
+        <span
+          aria-hidden
+          className={cn(
+            'relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-4 peer-focus-visible:ring-[#C6A76A]/25',
+          )}
+          style={{ backgroundColor: checked ? W.navy : '#D5D9E0' }}
+        >
+          <span
+            className={cn(
+              'absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform duration-300 motion-reduce:transition-none',
+              checked && 'translate-x-5',
+            )}
+          />
+        </span>
+        <span className="text-[14px] leading-snug" style={{ color: W.text }}>
+          Ich bin US-Bürger oder habe meinen Wohnsitz in den USA.
+        </span>
+      </label>
+      {checked && (
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-[rgb(var(--bank-error))]/8 px-3 py-2.5" role="alert" data-testid="visitor-us-warning">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--bank-error))]" strokeWidth={1.75} />
+          <p className="text-[13px] leading-snug text-[rgb(var(--bank-error))]">
+            Diese Website richtet sich nicht an US-Personen. Der Zugang ist für US-Bürger und Einwohner der USA nicht
+            freigeschaltet.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
 
+const FieldLabel = ({ children }) => (
+  <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em]" style={{ color: W.text }}>
+    {children}
+  </p>
+);
+
+function ProfileStep({ residence, onResidence, role, onRole, roleError, isUsPerson, onUs }) {
+  return (
+    <div className="space-y-6">
+      <header>
+        <h3 id="visitor-welcome-title" className="font-display text-[1.75rem] font-light leading-tight sm:text-[2rem]" style={{ color: W.text }}>
+          Schön, dass Sie da sind.
+        </h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#172B4D]/65">
+          Mit wenigen Angaben können wir Ihren Besuch optimal auf Sie abstimmen.
+        </p>
+      </header>
+      <div>
+        <FieldLabel>Ihr Wohnsitz</FieldLabel>
+        <CountryPicker value={residence} onChange={onResidence} />
+      </div>
+      <div>
+        <FieldLabel>Ihre Besucherrolle</FieldLabel>
+        <RolePicker value={role} onChange={onRole} invalid={roleError && !role} />
+        {roleError && !role && (
+          <p className="mt-2 text-[12.5px] text-[rgb(var(--bank-error))]" data-testid="visitor-role-error">
+            Bitte wählen Sie Ihre Besucherrolle.
+          </p>
+        )}
+      </div>
+      <UsCheck checked={isUsPerson} onChange={onUs} />
+    </div>
+  );
+}
+
+function PrivacyStep({ prefs, setPrefs, notice }) {
+  return (
+    <div className="space-y-5">
+      <header>
+        <h3 id="visitor-welcome-title" className="font-display text-[1.75rem] font-light leading-tight sm:text-[2rem]" style={{ color: W.text }}>
+          Ihre Daten. Ihre Entscheidung.
+        </h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#172B4D]/65">
+          Der Schutz Ihrer persönlichen Daten hat für uns höchste Priorität. Entscheiden Sie selbst, welche Cookies Sie
+          zulassen möchten.
+        </p>
+      </header>
+      <div className="space-y-3">
+        <CookieCategory
+          id="necessary"
+          title="Notwendige Cookies"
+          badge="Immer aktiv"
+          description="Erforderlich für den sicheren Betrieb der Webseite, z. B. zum Speichern Ihrer Angaben und Einwilligung."
+          checked
+          locked
+        />
+        <CookieCategory
+          id="statistics"
+          title="Analyse-Cookies"
+          badge="Optional"
+          description="Eigene Auswertung von Seitenaufrufen, Klicks und Geräteinformationen, um die Webseite zu verbessern."
+          checked={prefs.statistics}
+          onChange={(v) => setPrefs((p) => ({ ...p, statistics: v }))}
+        />
+        <CookieCategory
+          id="marketing"
+          title="Marketing-Cookies"
+          badge="Optional"
+          description="Für personalisierte Inhalte und Werbung. Derzeit setzen wir keine Marketing-Technologien ein."
+          checked={prefs.marketing}
+          onChange={(v) => setPrefs((p) => ({ ...p, marketing: v }))}
+        />
+      </div>
+      <p className="text-[12.5px] leading-relaxed text-[#172B4D]/60">
+        Ihre Einwilligung können Sie jederzeit über die Cookie-Einstellungen im Seitenfuß widerrufen oder ändern.
+      </p>
+      {notice && (
+        <p className="rounded-lg px-3 py-2.5 text-[13px]" style={{ backgroundColor: `${W.gold}1a`, color: W.text }} role="status" data-testid="visitor-consent-notice">
+          {notice}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const btnBase =
+  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[13.5px] font-medium transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A76A]/30';
+
 export default function VisitorWelcomeGate() {
   const _p = useLocation().pathname;
   const isAdminPath = ['/admin', '/karriere', '/recruiting'].some((p) => _p.startsWith(p));
+  const reduce = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
+  const [step, setStep] = useState(0);
   const [residence, setResidence] = useState('DE');
   const [role, setRole] = useState('');
   const [isUsPerson, setIsUsPerson] = useState(false);
   const [roleError, setRoleError] = useState(false);
-  const [customSaved, setCustomSaved] = useState(false);
+  const [prefs, setPrefs] = useState({ statistics: false, marketing: false });
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (!hasVisitorProfile()) {
@@ -83,253 +215,148 @@ export default function VisitorWelcomeGate() {
     }
   }, [isVisible]);
 
-  useEffect(() => {
-    if (!isVisible) return undefined;
-    const onSaved = () => setCustomSaved(true);
-    window.addEventListener('cookie-consent-updated', onSaved);
-    return () => window.removeEventListener('cookie-consent-updated', onSaved);
-  }, [isVisible]);
-
-  const canAccept = Boolean(role) && !isUsPerson;
-
-  const handleResidenceChange = (value) => {
+  const handleResidence = (value) => {
     setResidence(value);
-    if (value === 'US') {
-      setIsUsPerson(true);
-    }
+    if (value === 'US') setIsUsPerson(true);
   };
 
-  const finish = (cookiePrefs) => {
+  const goNext = () => {
     if (!role) {
       setRoleError(true);
       return;
     }
-    if (isUsPerson) return;
+    setStep(1);
+  };
 
-    saveVisitorProfile({ residence, role, isUsPerson: false });
-    if (cookiePrefs) {
-      saveCookieConsent(cookiePrefs);
-    } else if (!localStorage.getItem(COOKIE_CONSENT_KEY)) {
-      saveCookieConsent(NECESSARY_ONLY_COOKIE_PREFS);
+  const decide = (cookiePrefs) => {
+    saveCookieConsent(cookiePrefs);
+    if (isUsPerson) {
+      setNotice('Ihre Cookie-Auswahl wurde gespeichert. Für US-Personen ist der Zugang zu dieser Webseite nicht freigeschaltet.');
+      return;
     }
+    if (!role) {
+      setNotice('');
+      setRoleError(true);
+      setStep(0);
+      return;
+    }
+    saveVisitorProfile({ residence, role, isUsPerson: false });
     setIsVisible(false);
   };
 
   if (!isVisible || isAdminPath) return null;
 
+  const d = reduce ? 0 : 1;
+
   return (
-    <div
-      className="fixed inset-0 z-[10000] flex items-end justify-center bg-[#102B4E]/45 p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 * d }}
+      className="fixed inset-0 z-[10000] flex items-stretch justify-center bg-[#0B1F3A]/55 backdrop-blur-[6px] md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="visitor-welcome-title"
       data-testid="visitor-welcome-gate"
     >
-      <div className="flex max-h-[100dvh] w-full max-w-[850px] flex-col overflow-hidden rounded-t-[20px] border border-[#E5E9EF] bg-white shadow-[0_40px_100px_-30px_rgba(16,43,78,0.45),0_8px_24px_-12px_rgba(16,43,78,0.18)] sm:max-h-[min(92vh,880px)] sm:rounded-[20px]">
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-7 sm:px-10 sm:pb-8 sm:pt-10">
-          <header>
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#FF765E]">
-              <span aria-hidden className="h-px w-8 bg-[#FF765E]" />
-              Fröhlich Vermögensberatung
-            </p>
-            <h1
-              id="visitor-welcome-title"
-              className="mt-4 font-display text-[26px] font-normal leading-[1.2] tracking-[-0.01em] sm:text-[34px]"
-              style={{ color: NAVY }}
-            >
-              Herzlich willkommen bei Fröhlich Vermögensberatung
-            </h1>
-            <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[#102B4E]/70">
-              Damit wir Ihnen passende Informationen und Angebote bereitstellen können, benötigen wir zunächst einige
-              Angaben.
-            </p>
-          </header>
+      <motion.div
+        initial={{ opacity: 0, y: 24 * d, scale: reduce ? 1 : 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.6 * d, ease: EASE }}
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAF9F7] md:grid md:h-[min(720px,92vh)] md:max-w-[1000px] md:grid-cols-[2fr_3fr] md:rounded-[24px] md:shadow-[0_60px_120px_-40px_rgba(11,31,58,0.6),0_20px_40px_-20px_rgba(11,31,58,0.3)]"
+      >
+        <WelcomeBrandPanel />
+        <WelcomeBrandMobile />
 
-          <section aria-label="Persönliche Angaben" className="mt-8 rounded-2xl bg-[#FAF8F6] p-5 sm:p-6">
-            <div className="grid gap-5 md:grid-cols-2">
-              <SelectField
-                id="visitor-residence"
-                label="Ihr Wohnsitz"
-                value={residence}
-                onChange={handleResidenceChange}
-                testId="visitor-residence"
+        <section className="flex min-h-0 flex-1 flex-col md:h-full">
+          <div className="shrink-0 px-5 pt-5 sm:px-8 md:px-10 md:pt-9">
+            <Progress step={step} onSelect={(i) => (i === 1 ? setStep(1) : setStep(0))} />
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 md:px-10 md:py-7">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, x: 24 * d }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 * d }}
+                transition={{ duration: 0.35 * d, ease: EASE }}
+                data-testid={`welcome-step-${step + 1}`}
               >
-                {RESIDENCE_COUNTRIES.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </SelectField>
+                {step === 0 ? (
+                  <ProfileStep
+                    residence={residence}
+                    onResidence={handleResidence}
+                    role={role}
+                    onRole={(v) => {
+                      setRole(v);
+                      setRoleError(false);
+                    }}
+                    roleError={roleError}
+                    isUsPerson={isUsPerson}
+                    onUs={setIsUsPerson}
+                  />
+                ) : (
+                  <PrivacyStep prefs={prefs} setPrefs={setPrefs} notice={notice} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-              <div>
-                <SelectField
-                  id="visitor-role"
-                  label="Ihre Besucherrolle"
-                  value={role}
-                  onChange={(v) => {
-                    setRole(v);
-                    setRoleError(false);
-                  }}
-                  testId="visitor-role"
-                  invalid={roleError && !role}
+          <footer className="shrink-0 border-t bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:px-10" style={{ borderColor: W.line }}>
+            {step === 0 ? (
+              <div className="flex items-center justify-between gap-4">
+                <button type="button" onClick={() => setStep(1)} className="text-[13px] font-medium text-[#172B4D]/60 underline-offset-4 hover:text-[#172B4D] hover:underline" data-testid="welcome-skip-to-privacy">
+                  Direkt zur Cookie-Auswahl
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className={cn(btnBase, 'min-w-[150px] px-6 text-[14.5px] text-white hover:opacity-90')}
+                  style={{ backgroundColor: W.navy }}
+                  data-testid="welcome-next-btn"
                 >
-                  <option value="" disabled>
-                    Bitte wählen Sie Ihre Besucherrolle
-                  </option>
-                  {VISITOR_ROLES.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </SelectField>
-                {roleError && !role && (
-                  <p className="mt-1.5 text-[12px] text-[rgb(var(--bank-error))]" data-testid="visitor-role-error">
-                    Bitte wählen Sie Ihre Besucherrolle.
-                  </p>
-                )}
+                  Weiter <ArrowRight className="h-4 w-4" style={{ color: W.gold }} strokeWidth={2} />
+                </button>
               </div>
-            </div>
-
-            <label
-              className={cn(
-                'mt-5 flex min-h-[52px] cursor-pointer items-center gap-3.5 rounded-xl border bg-white px-4 py-3 transition-colors duration-200',
-                isUsPerson ? 'border-[#FF765E]' : 'border-[#E5E9EF] hover:border-[#cfd6e0]',
-              )}
-            >
-              <input
-                type="checkbox"
-                className="peer sr-only"
-                checked={isUsPerson}
-                onChange={(e) => setIsUsPerson(e.target.checked)}
-                data-testid="visitor-us-person"
-              />
-              <span
-                aria-hidden
-                className={cn(
-                  'flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border-2 transition-colors duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-[#FF765E]/20',
-                  isUsPerson ? 'border-[#FF765E] bg-[#FF765E] text-white' : 'border-[#102B4E]/35 bg-white',
-                )}
-              >
-                {isUsPerson && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-              </span>
-              <span className="text-[14px] leading-snug text-[#102B4E]">
-                Ich bin US-Bürger oder habe meinen Wohnsitz in den USA.
-              </span>
-            </label>
-
-            {isUsPerson && (
-              <div
-                className="mt-3 flex items-start gap-2 rounded-xl border border-[rgb(var(--bank-error))]/30 bg-[rgb(var(--bank-error))]/8 px-4 py-3"
-                role="alert"
-                data-testid="visitor-us-warning"
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--bank-error))]" strokeWidth={1.75} />
-                <p className="text-[13px] leading-snug text-[rgb(var(--bank-error))]">
-                  Diese Website richtet sich nicht an US-Personen. Der Zugang ist für US-Bürger und Einwohner der USA
-                  nicht freigeschaltet.
-                </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <button type="button" onClick={() => decide(ACCEPT_ALL_COOKIE_PREFS)} className={cn(btnBase, 'col-span-2 font-semibold text-[#0B1F3A] hover:brightness-95 sm:col-span-1')} style={{ backgroundColor: W.gold }} data-testid="visitor-accept-btn">
+                  Alle akzeptieren
+                </button>
+                <button type="button" onClick={() => decide(NECESSARY_ONLY)} className={cn(btnBase, 'border bg-white hover:bg-[#FAF9F7]')} style={{ borderColor: W.navy, color: W.navy }} data-testid="visitor-necessary-only-btn">
+                  Nur notwendige Cookies
+                </button>
+                <button
+                  type="button"
+                  onClick={() => decide({ necessary: true, preferences: false, statistics: prefs.statistics, marketing: prefs.marketing })}
+                  className={cn(btnBase, 'border bg-white hover:bg-[#FAF9F7]')}
+                  style={{ borderColor: W.navy, color: W.navy }}
+                  data-testid="visitor-save-selection-btn"
+                >
+                  Auswahl speichern
+                </button>
               </div>
             )}
-
-            <p className="mt-4 text-[13px] text-[#102B4E]/70">
-              Es gelten unsere{' '}
-              <Link to="/legal/terms" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-terms-link">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-[#172B4D]/60 md:justify-start">
+              {step === 1 && (
+                <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1 hover:text-[#172B4D]" data-testid="welcome-back-btn">
+                  <ArrowLeft className="h-3 w-3" /> Zurück
+                </button>
+              )}
+              <Link to="/legal/terms" target="_blank" rel="noopener noreferrer" className={legalLink} data-testid="visitor-terms-link">
                 Nutzungsbedingungen
               </Link>
-              .
-            </p>
-          </section>
-
-          <section
-            aria-labelledby="visitor-privacy-title"
-            className="mt-5 flex gap-4 rounded-2xl border border-[#E5E9EF] bg-white p-5 sm:p-6"
-            data-testid="visitor-privacy-card"
-          >
-            <span
-              aria-hidden
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF765E]/10 text-[#FF765E]"
-            >
-              <Lock className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            </span>
-            <div className="min-w-0">
-              <h2 id="visitor-privacy-title" className="text-[16px] font-semibold" style={{ color: NAVY }}>
-                Ihre Privatsphäre ist uns wichtig
-              </h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#102B4E]/70">
-                Wir verwenden Cookies, um unsere Webseite sicher bereitzustellen und Ihr Nutzungserlebnis zu verbessern.
-                Mit Ihrer Zustimmung können wir zusätzliche Funktionen und Analyse-Technologien verwenden.
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-[#102B4E]/60">
-                Ihre Einwilligung können Sie jederzeit widerrufen oder über „Einstellungen anpassen“ ändern.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px]">
-                <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-privacy-link">
-                  Datenschutzerklärung
-                </Link>
-                <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-cookie-policy-link">
-                  Cookie-Richtlinie
-                </Link>
-              </div>
-              {customSaved && (
-                <p className="mt-3 text-[13px] font-medium text-[#102B4E]" data-testid="visitor-custom-saved">
-                  Ihre Cookie-Auswahl wurde gespeichert.
-                </p>
-              )}
+              <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={legalLink} data-testid="visitor-privacy-link">
+                Datenschutz
+              </Link>
+              <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={legalLink} data-testid="visitor-cookie-policy-link">
+                Cookie-Informationen
+              </Link>
             </div>
-          </section>
-        </div>
-
-        <footer className="shrink-0 border-t border-[#E5E9EF] bg-[#FAF8F6] px-5 py-4 sm:px-10 sm:py-5">
-          {!canAccept && (
-            <p className="mb-3 text-center text-[12px] text-[#102B4E]/60 sm:text-left" data-testid="visitor-accept-hint">
-              {isUsPerson
-                ? 'Für US-Personen ist der Zugang nicht freigeschaltet.'
-                : 'Bitte wählen Sie zunächst Ihre Besucherrolle.'}
-            </p>
-          )}
-          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-            <button
-              type="button"
-              onClick={openCookieSettings}
-              className="h-11 rounded-full px-4 text-[14px] font-medium text-[#102B4E]/75 underline-offset-4 transition-colors hover:text-[#102B4E] hover:underline sm:mr-auto sm:px-2"
-              data-testid="visitor-cookie-settings-btn"
-            >
-              Einstellungen anpassen
-            </button>
-            {customSaved ? (
-              <button
-                type="button"
-                disabled={!canAccept}
-                onClick={() => finish(null)}
-                className="h-12 rounded-full border border-[#102B4E] bg-white px-6 text-[15px] font-medium text-[#102B4E] transition-colors hover:bg-[#102B4E]/5 disabled:cursor-not-allowed disabled:opacity-45"
-                data-testid="visitor-confirm-selection-btn"
-              >
-                Auswahl bestätigen
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!canAccept}
-                onClick={() => finish(NECESSARY_ONLY_COOKIE_PREFS)}
-                className="h-12 rounded-full border border-[#102B4E] bg-white px-6 text-[15px] font-medium text-[#102B4E] transition-colors hover:bg-[#102B4E]/5 disabled:cursor-not-allowed disabled:opacity-45"
-                data-testid="visitor-necessary-only-btn"
-              >
-                Nur notwendige Cookies
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={!canAccept}
-              onClick={() => finish(ACCEPT_ALL_COOKIE_PREFS)}
-              className="h-12 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(255,118,94,0.9)] transition-[background-color,opacity] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
-              style={{ backgroundColor: CORAL }}
-              data-testid="visitor-accept-btn"
-            >
-              Alle akzeptieren
-            </button>
-          </div>
-        </footer>
-      </div>
-    </div>
+          </footer>
+        </section>
+      </motion.div>
+    </motion.div>
   );
 }
