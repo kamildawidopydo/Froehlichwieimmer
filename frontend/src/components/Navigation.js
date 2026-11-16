@@ -69,7 +69,10 @@ const Navigation = () => {
 
   useEffect(() => {
     const readY = () => window.scrollY || document.documentElement.scrollTop || 0;
-    const onScroll = () => setScrolled(readY() > 12);
+    const onScroll = () => {
+      const y = readY();
+      setScrolled((prev) => (prev ? y > 8 : y > 48));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -136,13 +139,24 @@ const Navigation = () => {
       data-site-nav
       className="sticky top-0 z-[100] overflow-visible"
     >
-      <CustomerServiceTopBar />
+      <div
+        className={cn(
+          'grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none',
+          scrolled ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
+        )}
+        data-testid="nav-topbar-wrap"
+      >
+        <div className="min-h-0 overflow-hidden">
+          <CustomerServiceTopBar />
+        </div>
+      </div>
       <nav
         role="navigation"
         aria-label="Hauptnavigation"
+        data-scrolled={scrolled ? 'true' : 'false'}
         className={cn(
-          'relative overflow-visible border-b border-bank-border bg-bank-bg transition-[background-color,border-color,box-shadow] duration-500 ease-out',
-          scrolled && 'shadow-[0_8px_24px_-18px_rgba(30,41,59,0.18)]',
+          'relative overflow-visible bg-bank-bg/75 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] transition-[background-color,box-shadow] duration-500 ease-out',
+          scrolled && 'shadow-[0_8px_32px_rgba(15,35,65,0.08)]',
         )}
       >
         <span
@@ -150,7 +164,12 @@ const Navigation = () => {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-bank-primary/25 to-transparent opacity-80"
         />
 
-        <div className="mx-auto flex min-h-[5rem] w-full max-w-[1600px] items-center gap-4 overflow-visible px-5 sm:min-h-[5.25rem] lg:gap-6 lg:px-12 xl:gap-4 xl:px-8">
+        <div
+          className={cn(
+            'mx-auto flex w-full max-w-[1600px] items-center gap-4 overflow-visible px-5 transition-[min-height] duration-500 ease-out motion-reduce:transition-none lg:gap-6 lg:px-12 xl:gap-4 xl:px-8',
+            scrolled ? 'min-h-[3.75rem] sm:min-h-[4rem]' : 'min-h-[5rem] sm:min-h-[5.25rem]',
+          )}
+        >
           <Link
             to="/"
             data-testid="nav-logo"
@@ -163,6 +182,7 @@ const Navigation = () => {
                 gestuft, damit alle 4 Zonen (Brand · MainNav · Account · Icons)
                 nebeneinander atmen und nichts überschneidet. */}
             <BrandLogo
+              className={cn('origin-left transition-transform duration-500 ease-out motion-reduce:transition-none', scrolled && 'scale-[0.8]')}
               imgClassName="h-[42px] w-auto max-w-[min(75vw,15rem)] object-contain object-left sm:h-[46px] sm:max-w-[16rem] md:h-[50px] md:max-w-[17rem] lg:h-[52px] lg:max-w-[17rem] xl:h-[56px] xl:max-w-[19rem]"
             />
           </Link>

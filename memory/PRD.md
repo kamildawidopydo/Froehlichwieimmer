@@ -626,3 +626,9 @@ Siehe `/app/memory/test_credentials.md`
 - Willkommensfenster: rechte Seite #FAF9F7 mit 75 % Deckkraft und 14px Blur, Fußleiste weiß mit 60 % Deckkraft, innere Kästen weiß mit 75 % Deckkraft. Die Länderliste im Dropdown bleibt deckend weiß.
 - Test: iteration_136 zu 100 % bestanden.
 
+
+## 2026-11-16 — Navigation: Sticky-Header mit Glas und Kompaktmodus
+- Navigation.js: Hintergrund bank-bg mit 75 % Deckkraft und 14px Blur, untere Rahmenlinie entfernt. Beim Scrollen erscheint ein Schatten von 0 8px 32px.
+- Beim Scrollen wird die Leiste kompakter: wird ab 48px kompakt und erst unter 8px wieder groß, damit sie nicht flackert. Die Service-Leiste oben klappt weich ein, die Leiste wird niedriger (Desktop 133 → 68px, Smartphone 125 → 60px) und das Logo verkleinert sich auf 80 %.
+- Sticky war vorher schon aktiv. Das mobile Menü ist unverändert.
+
