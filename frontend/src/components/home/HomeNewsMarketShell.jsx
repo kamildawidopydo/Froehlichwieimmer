@@ -5,6 +5,8 @@ import axios from 'axios';
 import { ArrowRight, TrendingUp, TrendingDown, Info } from 'lucide-react';
 import Eyebrow from '@/components/editorial/Eyebrow';
 import HomeMarketNewsMagazine from '@/components/home/HomeMarketNewsMagazine';
+import { cn } from '@/lib/utils';
+import { GLASS } from '@/lib/glass';
 import { fetchMarketOverview, fetchSidebarStockGroups, formatDisplayPrice, formatChangePct, formatMarketPrice } from '@/services/marketService';
 
 /* ── Sparkline: real backend points, module-level cache, one fetch per symbol ── */
@@ -270,7 +272,7 @@ const MarketSidebar = () => {
 
   return (
     <aside
-      className="mt-12 lg:mt-0 lg:pl-8 lg:border-l lg:border-bank-border/60"
+      className={cn('mt-12 self-start rounded-2xl p-6 sm:p-7 lg:mt-0', GLASS)}
       data-testid="home-market-sidebar"
       aria-label="Marktübersicht"
     >

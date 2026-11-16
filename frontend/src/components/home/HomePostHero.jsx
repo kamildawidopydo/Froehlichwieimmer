@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, LineChart, ScrollText, Scale } from 'lucide-react';
 import { LUCIDE_STROKE } from '@/lib/lucideStroke';
 import { cn } from '@/lib/utils';
+import { GLASS } from '@/lib/glass';
 import siteCopy from '@/data/siteCopy';
 import { resolveAccent } from '@/design-system/accents';
 
@@ -62,7 +63,8 @@ const HomePostHero = () => {
                   key={p.slug}
                   {...reveal(idx)}
                   className={cn(
-                    'group/card relative flex h-full flex-col overflow-hidden rounded-[16px] border-0 bg-white shadow-[0_6px_24px_rgba(15,35,65,0.06)] outline-none transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(var(--bank-ink)/0.28)]',
+                    'group/card relative flex h-full flex-col overflow-hidden rounded-[16px] outline-none transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(var(--bank-ink)/0.28)]',
+                    GLASS,
                     idx === 2 && 'sm:col-span-2 lg:col-span-1',
                   )}
                   data-testid={p.testId}

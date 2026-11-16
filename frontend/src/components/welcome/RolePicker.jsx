@@ -14,7 +14,7 @@ export function RolePicker({ value, onChange, invalid }) {
 
   return (
     <div
-      className={cn('rounded-xl border bg-white transition-colors', invalid && 'border-[rgb(var(--bank-error))]')}
+      className={cn('rounded-xl border bg-white/75 transition-colors', invalid && 'border-[rgb(var(--bank-error))]')}
       style={invalid ? undefined : { borderColor: W.line }}
     >
       <label className="flex items-center gap-2.5 border-b px-3.5" style={{ borderColor: W.line }}>

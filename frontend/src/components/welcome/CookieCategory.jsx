@@ -4,7 +4,7 @@ import { W } from './welcomeTheme';
 export function CookieCategory({ id, title, badge, description, checked, onChange, locked }) {
   return (
     <div
-      className="flex items-start gap-4 rounded-xl border bg-white p-4 sm:p-5"
+      className="flex items-start gap-4 rounded-xl border bg-white/75 p-4 sm:p-5"
       style={{ borderColor: checked ? `${W.gold}99` : W.line }}
       data-testid={`cookie-category-${id}`}
     >

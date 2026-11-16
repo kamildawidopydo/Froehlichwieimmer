@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Building2, Compass, KeyRound, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { GLASS } from '@/lib/glass';
 import { Button } from '@/components/ui/button';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -102,7 +103,7 @@ export default function SpecialAifOverview() {
                 {overviewFacts.map(({ key, icon: Icon, label, value }) => (
                   <li
                     key={key}
-                    className="flex gap-3.5 rounded-xl border border-bank-border/80 bg-white/80 p-4"
+                    className={cn('flex gap-3.5 rounded-xl p-4', GLASS)}
                     data-testid={`home-special-aif-fact-${key}`}
                   >
                     <span

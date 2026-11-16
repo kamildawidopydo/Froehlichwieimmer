@@ -6,12 +6,12 @@ import { ArrowRight, ExternalLink, RefreshCw } from 'lucide-react';
 import Eyebrow from '@/components/editorial/Eyebrow';
 import SafeNewsImage from '@/components/news/SafeNewsImage';
 import { cn } from '@/lib/utils';
+import { GLASS } from '@/lib/glass';
 
 const api = axios.create({ baseURL: `${getApiBase()}/api` });
 const CACHE_KEY = 'fv_home_market_news_v2';
 const POLL_MS = 10 * 60 * 1000;
 const STALE_DAYS = 7;
-const GLASS = 'bg-white/75 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] border-0 shadow-[0_8px_32px_rgba(15,35,65,0.08)]';
 
 const CAT_LABEL = {
   boerse: 'Börse & Aktien',

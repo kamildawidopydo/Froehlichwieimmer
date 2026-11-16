@@ -55,7 +55,7 @@ function Progress({ step, onSelect }) {
 
 function UsCheck({ checked, onChange }) {
   return (
-    <div className="rounded-xl border bg-white p-4 sm:p-5" style={{ borderColor: checked ? '#e7b4ad' : W.line }}>
+    <div className="rounded-xl border bg-white/75 p-4 sm:p-5" style={{ borderColor: checked ? '#e7b4ad' : W.line }}>
       <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#8a6f3a' }}>
         US-Personen-Abfrage
       </p>
@@ -268,12 +268,12 @@ export default function VisitorWelcomeGate() {
         initial={{ opacity: 0, y: 24 * d, scale: reduce ? 1 : 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6 * d, ease: EASE }}
-        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAF9F7] md:h-[min(860px,92vh)] md:max-w-[680px] md:rounded-[24px] md:shadow-[0_60px_120px_-40px_rgba(11,31,58,0.6),0_20px_40px_-20px_rgba(11,31,58,0.3)] lg:grid lg:h-[min(720px,92vh)] lg:max-w-[1000px] lg:grid-cols-[2fr_3fr]"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-transparent md:h-[min(860px,92vh)] md:max-w-[680px] md:rounded-[24px] md:shadow-[0_60px_120px_-40px_rgba(11,31,58,0.6),0_20px_40px_-20px_rgba(11,31,58,0.3)] lg:grid lg:h-[min(720px,92vh)] lg:max-w-[1000px] lg:grid-cols-[2fr_3fr]"
       >
         <WelcomeBrandPanel />
         <WelcomeBrandMobile />
 
-        <section className="flex min-h-0 flex-1 flex-col lg:h-full">
+        <section className="flex min-h-0 flex-1 flex-col bg-[#FAF9F7]/75 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] lg:h-full" data-testid="welcome-interactive-panel">
           <div className="shrink-0 px-5 pt-5 sm:px-8 md:px-10 md:pt-9">
             <Progress step={step} onSelect={(i) => (i === 1 ? setStep(1) : setStep(0))} />
           </div>
@@ -308,7 +308,7 @@ export default function VisitorWelcomeGate() {
             </AnimatePresence>
           </div>
 
-          <footer className="shrink-0 border-t bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:px-10" style={{ borderColor: W.line }}>
+          <footer className="shrink-0 border-t bg-white/60 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:px-10" style={{ borderColor: W.line }}>
             {step === 0 ? (
               <div className="flex items-center justify-between gap-4">
                 <button type="button" onClick={() => setStep(1)} className="text-[13px] font-medium text-[#172B4D]/60 underline-offset-4 hover:text-[#172B4D] hover:underline" data-testid="welcome-skip-to-privacy">
