@@ -62,12 +62,11 @@ const HomePostHero = () => {
                   key={p.slug}
                   {...reveal(idx)}
                   className={cn(
-                    'group/card relative flex min-h-full flex-col overflow-hidden rounded-2xl border border-bank-border/80 bg-white shadow-[0_1px_2px_rgb(var(--bank-ink)/0.04)] transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(var(--bank-ink)/0.28)]',
+                    'group/card relative flex h-full flex-col overflow-hidden rounded-[16px] border-0 bg-white shadow-[0_6px_24px_rgba(15,35,65,0.06)] outline-none transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(var(--bank-ink)/0.28)]',
                     idx === 2 && 'sm:col-span-2 lg:col-span-1',
                   )}
                   data-testid={p.testId}
                 >
-                  <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-bank-coral" />
                   <div className="flex flex-1 flex-col p-6 sm:p-7 lg:p-8">
                     <span
                       aria-hidden

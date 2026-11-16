@@ -608,3 +608,7 @@ Siehe `/app/memory/test_credentials.md`
 - Nur in SpecialAifOverview.jsx ersetzt. Das alte Foto spezialAifFundPhoto wird auf /spezial-aif und in FondsGrundlagenInfographic weiterhin genutzt und blieb unverändert.
 
 
+## 2026-11-16 — Produktkarten ohne Umrandung
+- HomePostHero.jsx: Rahmen entfernt (border-0, outline-none), Radius 16px, Schatten 0 6px 24px rgba(15,35,65,0.06), gleiche Höhe (h-full). Korallfarbene Linie oben ebenfalls entfernt (galt als farbige Konturlinie). Hover-Schatten bleibt.
+
+
