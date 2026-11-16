@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only Playwright test of the new homepage magazine news area (HomeMarketNewsMagazine) at 1920, 768 and 390 on the public URL. All requested features PASS. (1) A lead story home-news-top has an image (/news-images/unternehmen_buerotuerme.webp, loaded), category, a date with 'Uhr', the headline, a summary, the 'Artikel lesen' CTA with an SPA link to /news/finanznachrichten/<id> (the article page renders the same h1) and a source link. (2) 8 grid cards. Each has a loaded image, category, title, date with 'Uhr', Weiterlesen link (home-news-card-link-<id>) and source link (news-source-<id>, target=_blank, official URLs such as destatis/ec.europa/federalreserve/bundesbank/eia). (3) Items are sorted newest first with no duplicate IDs, including after load-more. The 17 unique article links on the page equal 8 from MarketNewsSection plus 9 from the magazine, so there is no overlap. (4) Filter counts are Alle 40, Börse 4, Wirtschaft 14, Zinsen 18, Gold 4, Vermögensaufbau 5. Each filter shows only matching categories (Gold shows only 'GOLD & ROHSTOFFE'), aria-selected updates and there is no page reload. With rohstoffe removed via a mocked response, Gold shows count 0 and the home-news-empty message. (5) Load more goes from 8 to 14 cards. (6) home-news-updated shows 'Automatisch aktualisiert · Stand 16.11.2026, 13:39 Uhr'. (7) Offline: with the cache fv_home_market_news_v2 present (40 items) and offset=8 requests aborted, cached news renders (lead + 8 cards) with 'Verbindung unterbrochen – zuletzt geladen ...'. With no cache and offline, the empty error message shows. (8) Stale badges (older than 7 days) appear on older items after load-more. (9) The right sidebar still renders Aktuelle Kurse, Beliebte Aktien, Top-Gewinner and Top-Verlierer. (10) Responsive works: 1920 has two columns (main 728px, sidebar 312px). 768 has the sidebar below the news and a 2-column grid. 390 has a single column with news first and then the sidebar, docWidth 390 (no horizontal overflow), and a horizontally scrollable filter bar. The only console errors are pre-existing 401s on /api/auth/me (anonymous visitor).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Homepage card time vs article page time", "issue": "The magazine formats with timeZone 'Europe/Berlin' (13.11.2026, 08:00 Uhr). MarketNewsArticlePage/newsMeta.js formatNewsTime uses the browser-local time zone (07:00 Uhr in a UTC browser). Users outside CET see different times for the same item. Use Europe/Berlin consistently, or reuse formatNewsTime.", "affected_selectors": ["[data-testid=home-news-top] time"]}
+    ],
+    "design_issues": [
+      {"screen": "Homepage news grid", "issues": ["Some cards have no summary (e.g. Bundesbank speeches c0b18732..., f75b50a3...), which makes card heights and text uneven", "The same category symbol image repeats on neighbouring cards (e.g. two 'Unternehmen' boardroom images side by side)", "At 1920 the right market sidebar ends far above the long news column, leaving a large empty right column; consider making the sidebar sticky", "At 390 the news column is about 9000px tall before the market sidebar appears. Consider showing fewer initial cards on mobile (for example 4)"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: unify the news time-zone formatting (Europe/Berlin) between HomeMarketNewsMagazine and newsMeta.formatNewsTime",
+    "Optional: make the sidebar sticky on desktop and use a smaller initial card count on mobile"
+  ],
+  "critical_code_review_comments": [
+    "normalize() drops items where lang!=='de' and not translated, so the counts can be lower than the API total. That is OK, but deduplication against MarketNewsSection relies only on offset=8 server-side paging. If MarketNewsSection ever filters client-side or uses a different page size, overlap or gaps will appear. Consider sharing the PAGE_SIZE constant.",
+    "The offline label shows the server's updated_at, not the time the client last loaded successfully. This is acceptable, but the label says 'zuletzt geladen'.",
+    "The polling interval is 10 minutes with no visibilitychange pause. Minor.",
+    "The FILTERS.find(...) fallback assumes active is always valid. Fine as is."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Test data was not modified; mocks were done via Playwright route interception only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Skip the gate by setting localStorage kapitalmitte_visitor_profile={residence,role,usPerson,timestamp,version:'1.0'} and kapitalmitte_cookie_consent={preferences:{...},timestamp,version:'1.0'}, then reload. Magazine testids: home-news-main, home-news-top(-headline/-cta), home-news-grid, home-news-card-<id>, home-news-card-link-<id>, news-source-<id>, home-news-filter-<id>, home-news-load-more, home-news-updated, home-news-empty, news-stale-badge. The magazine fetches /api/market-news?offset=8&limit=40; block it with page.route on 'offset=8' to test the offline fallback. The server clock is in Nov 2026."
+}

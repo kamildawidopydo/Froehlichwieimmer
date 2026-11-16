@@ -11,6 +11,7 @@ const api = axios.create({ baseURL: `${getApiBase()}/api` });
 const CACHE_KEY = 'fv_home_market_news_v2';
 const POLL_MS = 10 * 60 * 1000;
 const STALE_DAYS = 7;
+const GLASS = 'bg-white/75 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] border-0 shadow-[0_8px_32px_rgba(15,35,65,0.08)]';
 
 const CAT_LABEL = {
   boerse: 'Börse & Aktien',
@@ -106,7 +107,7 @@ const SourceLink = ({ it }) => (
 
 function LeadStory({ it }) {
   return (
-    <article className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(15,35,65,0.06)]" data-testid="home-news-top">
+    <article className={cn('overflow-hidden rounded-2xl', GLASS)} data-testid="home-news-top">
       <Link to={articleHref(it)} className="group block" tabIndex={-1} aria-hidden>
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-bank-surface-elev">
           <SafeNewsImage src={it.image_url} category={it.category} alt="" loading="eager" className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.015]" />
@@ -136,7 +137,7 @@ function LeadStory({ it }) {
 
 function NewsCard({ it }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(15,35,65,0.06)]" data-testid={`home-news-card-${it.id}`}>
+    <article className={cn('flex flex-col overflow-hidden rounded-2xl', GLASS)} data-testid={`home-news-card-${it.id}`}>
       <Link to={articleHref(it)} className="group block" tabIndex={-1} aria-hidden>
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-bank-surface-elev">
           <SafeNewsImage src={it.image_thumb || it.image_url} category={it.category} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02]" />
@@ -173,7 +174,7 @@ function FilterBar({ active, onChange, counts }) {
             onClick={() => onChange(f.id)}
             className={cn(
               'inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition-colors',
-              sel ? 'bg-bank-ink text-white' : 'bg-white text-bank-text shadow-[0_2px_10px_rgba(15,35,65,0.06)] hover:bg-bank-surface-elev',
+              sel ? 'bg-bank-ink text-white' : cn(GLASS, 'text-bank-text hover:bg-white/90'),
             )}
             data-testid={`home-news-filter-${f.id}`}
           >
@@ -198,7 +199,7 @@ const Skeleton = () => (
 export default function HomeMarketNewsMagazine() {
   const { items, updatedAt, loading, offline } = useMarketNews();
   const [active, setActive] = useState('alle');
-  const [shown, setShown] = useState(8);
+  const [shown, setShown] = useState(6);
 
   const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, items.filter(f.match).length])), [items]);
   const list = useMemo(() => items.filter(FILTERS.find((f) => f.id === active).match), [items, active]);
@@ -218,12 +219,12 @@ export default function HomeMarketNewsMagazine() {
         </p>
       )}
 
-      <FilterBar active={active} onChange={(id) => { setActive(id); setShown(8); }} counts={counts} />
+      <FilterBar active={active} onChange={(id) => { setActive(id); setShown(6); }} counts={counts} />
 
       {loading && !items.length ? (
         <Skeleton />
       ) : !lead ? (
-        <p className="mt-8 rounded-2xl bg-white p-6 text-[14px] text-bank-text-muted shadow-[0_6px_24px_rgba(15,35,65,0.06)]" data-testid="home-news-empty">
+        <p className={cn('mt-8 rounded-2xl p-6 text-[14px] text-bank-text-muted', GLASS)} data-testid="home-news-empty">
           {items.length
             ? 'Zu diesem Thema liegt aus unseren Quellen derzeit keine aktuelle Meldung vor.'
             : 'Nachrichten konnten gerade nicht geladen werden. Bitte versuchen Sie es später erneut.'}
@@ -241,7 +242,7 @@ export default function HomeMarketNewsMagazine() {
               <button
                 type="button"
                 onClick={() => setShown((n) => n + 6)}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 text-[14px] font-medium text-bank-text shadow-[0_2px_10px_rgba(15,35,65,0.08)] hover:bg-bank-surface-elev"
+                className={cn('inline-flex min-h-[44px] items-center rounded-full px-5 text-[14px] font-medium text-bank-text hover:bg-white/90', GLASS)}
                 data-testid="home-news-load-more"
               >
                 Weitere Meldungen anzeigen

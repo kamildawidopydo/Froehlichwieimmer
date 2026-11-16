@@ -611,4 +611,12 @@ Siehe `/app/memory/test_credentials.md`
 ## 2026-11-16 — Produktkarten ohne Umrandung
 - HomePostHero.jsx: Rahmen entfernt (border-0, outline-none), Radius 16px, Schatten 0 6px 24px rgba(15,35,65,0.06), gleiche Höhe (h-full). Korallfarbene Linie oben ebenfalls entfernt (galt als farbige Konturlinie). Hover-Schatten bleibt.
 
+## 2026-11-16 — Startseite: Nachrichtenmagazin „Aktuelle Nachrichten“
+- Neue Komponente HomeMarketNewsMagazine.jsx ersetzt NewsMain in HomeNewsMarketShell.jsx. Die Marktspalte rechts bleibt unverändert.
+- Daten kommen von /api/market-news?offset=8&limit=40 (die ersten 8 zeigt der Abschnitt Finanznachrichten, dadurch keine doppelten Meldungen). Nur deutsche oder geprüft übersetzte Meldungen; Quelle und Lizenz verlinkt.
+- Filter Alle, Börse, Wirtschaft (inkl. Unternehmen und Immobilien), Zinsen, Gold (Rohstoffe), Vermögensaufbau (Stichwortsuche). Lädt alle 10 Minuten neu; letzter Stand wird im Browser gespeichert (Offline-Hinweis), Hinweis „Älter als 7 Tage“.
+- Glasdesign (rgba 255,255,255,0.75 + 14px Blur + Schatten 0 8px 32px) für Nachrichtenkarten, Filter-Buttons und den Button „Weitere Meldungen anzeigen“.
+- Test: iteration_135 bestanden. Offen: Die Artikelseite zeigt die Uhrzeit in der Zeitzone des Browsers, die Startseite in Berliner Zeit.
+
+
 
