@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Building2, Compass, KeyRound, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { spezialAifFundPhoto } from '@/data/spezialAifContent';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -61,17 +60,19 @@ export default function SpecialAifOverview() {
                 'aspect-[4/3] sm:aspect-[5/4] lg:aspect-[5/6]'
               )}
             >
-              <img
-                src={spezialAifFundPhoto.png}
-                alt="Reifes Paar auf einer Terrasse mit Meerblick — symbolisch für langfristigen Anlagehorizont und Ruhe."
-                width={1600}
-                height={1200}
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="h-full w-full object-cover object-[50%_42%]"
-              />
+              <picture>
+                <source media="(min-width: 1024px)" srcSet="/images/spezial-aif/aif-terrasse-see-hoch.webp" type="image/webp" />
+                <img
+                  src="/images/spezial-aif/aif-terrasse-see-quer.webp"
+                  alt="Paar auf der Terrasse einer modernen Villa mit Blick auf See und Berge — symbolisch für einen langfristigen Anlagehorizont."
+                  width={1264}
+                  height={848}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-center"
+                  data-testid="home-special-aif-image"
+                />
+              </picture>
               <div
                 className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-bank-bg/25 via-transparent to-transparent"
                 aria-hidden

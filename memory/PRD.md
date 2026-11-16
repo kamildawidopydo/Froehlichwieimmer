@@ -603,3 +603,8 @@ Siehe `/app/memory/test_credentials.md`
 - Bestehendes Verhalten: Wohnsitz USA setzt die US-Abfrage auf an, man kann sie aber wieder abwählen.
 - Test: iteration_134; die Tablet-Probleme danach behoben.
 
+## 2026-11-16 — Spezial-AIF-Bild auf der Startseite ersetzt
+- Neues KI-generiertes Motiv (Gemini): Paar auf Villenterrasse mit See und Bergen. Liegt in /frontend/public/images/spezial-aif/ (aif-terrasse-see-hoch.webp ab 1024px, aif-terrasse-see-quer.webp darunter; 78/106 KB, lazy geladen).
+- Nur in SpecialAifOverview.jsx ersetzt. Das alte Foto spezialAifFundPhoto wird auf /spezial-aif und in FondsGrundlagenInfographic weiterhin genutzt und blieb unverändert.
+
+
