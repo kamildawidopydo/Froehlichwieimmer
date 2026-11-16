@@ -29,7 +29,7 @@ const Logo = ({ className }) => (
 export function WelcomeBrandPanel() {
   return (
     <aside
-      className="relative hidden overflow-hidden px-10 py-11 text-white md:flex md:flex-col lg:px-12 lg:py-14"
+      className="relative hidden overflow-hidden px-10 py-11 text-white lg:flex lg:flex-col lg:px-12 lg:py-14"
       style={{ backgroundColor: W.navy }}
       data-testid="welcome-brand-panel"
     >
@@ -37,7 +37,7 @@ export function WelcomeBrandPanel() {
       <Logo className="relative h-14" />
       <div className="relative mt-auto">
         <span aria-hidden className="block h-px w-12" style={{ backgroundColor: W.gold }} />
-        <h2 className="mt-7 font-display text-[2.15rem] font-light leading-[1.12] tracking-[-0.015em] lg:text-[2.5rem]">
+        <h2 className="mt-7 font-display text-[2.15rem] font-light leading-[1.12] tracking-[-0.015em] xl:text-[2.4rem]">
           Willkommen in Ihrer finanziellen{' '}
           <em className="not-italic" style={{ color: W.gold }}>
             Zukunft.
@@ -57,7 +57,7 @@ export function WelcomeBrandPanel() {
 export function WelcomeBrandMobile() {
   return (
     <div
-      className="relative shrink-0 overflow-hidden px-5 pb-5 pt-6 text-white md:hidden"
+      className="relative shrink-0 overflow-hidden px-5 pb-5 pt-6 text-white sm:px-8 lg:hidden"
       style={{ backgroundColor: W.navy }}
       data-testid="welcome-brand-mobile"
     >

@@ -1,0 +1,41 @@
+{
+  "summary": "Tested the new two-step Private Banking welcome modal (VisitorWelcomeGate + welcome/* components) frontend-only with Playwright at 1920x1080, 1920x800, 1366x768, 768x1024 and 390x844. All functional flows pass: brand panel on desktop and mobile header at 390, country picker (AT, and US auto-enabling the US toggle and warning), role search and filtering (137 roles, empty state), role error when no role is chosen, jumping to step 2 via the tab or skip link and coming back, cookie toggles (necessary disabled and on), Accept all / Necessary only / Save selection writing the right localStorage values, no role -> consent saved and back to step 1 with error, US person -> consent saved, notice shown, gate stays open and no profile saved, gate not shown again after reload, legal links open in a new tab, no horizontal scroll at any viewport, footer buttons always visible, /karriere has no gate and still scrolls. There are 3 layout problems at 768px (tablet) and 2 minor logic/UX issues.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Step-2 footer at 768x1024 (md 2-column layout)", "issue": "The 'Nur notwendige Cookies' label is wider than its button: the text runs past the rounded border on both sides (whitespace-nowrap, px-3, the 3-column grid inside the ~460px right pane). 'Auswahl speichern' also touches its edges.", "selector": "[data-testid='visitor-necessary-only-btn']", "priority": "MEDIUM"},
+      {"component": "WelcomeBrandPanel at 768px", "issue": "The heading 'Willkommen' (2.15rem) is wider than the panel content box (h2 scrollWidth 178 vs clientWidth 139), so it goes through the right padding and touches the panel edge.", "selector": "[data-testid='welcome-brand-panel'] h2", "priority": "MEDIUM"},
+      {"component": "Progress tabs at 768px", "issue": "The step-1 label is cut off as '01 — PERSÖNLICHE ANGA…'. The short label is only used below sm (640px), but the right pane at md is narrow.", "selector": "[data-testid='welcome-step-tab-1']", "priority": "LOW"},
+      {"component": "Step content scroller", "issue": "The scroll position of the overflow-y-auto content area is not reset when the step changes. If the user scrolls the role list in step 1 and then goes to step 2, the title 'Ihre Daten. Ihre Entscheidung.' starts cut off at the top.", "selector": "[data-testid='welcome-step-2']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Residence US + US toggle unchecked", "issue": "Choosing residence US turns on isUsPerson, but the user can switch it off and get in. The profile is then saved as {residence:'US', isUsPerson:false} and the gate closes. Consider treating residence==='US' as a US person, or locking the toggle while US is selected. This is a business decision.", "affected_selectors": ["[data-testid='visitor-residence-option-US']", "[data-testid='visitor-us-person']"]}
+    ],
+    "design_issues": [
+      {"screen": "Desktop step-2 footer (1366/1920)", "issues": ["'Nur notwendige Cookies' fits on one line (scrollWidth == clientWidth), but there is only about 1-2px between the text and the border, so it looks cramped. Use a slightly smaller font, more padding, or a wider column."]},
+      {"screen": "Mobile 390", "issues": ["Cookie switches are 48x28 and the Back/legal links are 18px tall: touch targets under 44px. Text and buttons otherwise fit well and there is no horizontal scroll."]},
+      {"screen": "Brand panel", "issues": ["The SVG gradient id 'wg-fade' appears twice (desktop panel and mobile header). The mobile copy points to a gradient inside the display:none aside, so the vertical gold line may not render on mobile. Use useId() or different ids."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the step-2 footer buttons at the md breakpoint (768-~900px): stack them (e.g. grid-cols-2 with Accept spanning) until lg, or use smaller text/padding, so 'Nur notwendige Cookies' stays inside its button",
+    "Make the brand panel heading smaller at md (e.g. md:text-[1.75rem] lg:text-[2.5rem]) or use hyphens/break-words so 'Willkommen' fits",
+    "Use the short progress labels up to lg, or allow them to wrap",
+    "Reset the content scroller's scrollTop to 0 when the step changes",
+    "Decide whether residence 'US' alone should block access (right now the toggle can be switched off and the profile is saved with residence US)",
+    "Optional: give the two SVGs different gradient ids; make the mobile touch targets bigger"
+  ],
+  "critical_code_review_comments": [
+    "VisitorWelcomeGate: the body overflow lock is applied before the isAdminPath check. /karriere was verified fine (the gate is not mounted there), but on other excluded paths (/admin, /recruiting) the body could end up locked with no modal shown. Move the path check into the effect.",
+    "The duplicate id='visitor-welcome-title' works only because one step is rendered at a time; fine as is.",
+    "CountryPicker has no keyboard navigation (arrow keys / Escape) and does not close on Escape; RolePicker radios have no arrow-key navigation. This is an accessibility gap.",
+    "No coral was seen in the modal: the US warning uses --bank-error, which is red, as expected."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "92% (all 13 functional checks pass; layout at 768px has 3 problems)"},
+  "seed_data_creation": "None. Only browser localStorage was used.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Gate testids: visitor-welcome-gate, welcome-brand-panel/mobile, welcome-step-1/2, welcome-step-tab-1/2, welcome-skip-to-privacy, welcome-next-btn, welcome-back-btn, visitor-residence(-list/-option-XX), visitor-role-search, visitor-role-option-<value>, visitor-role-error, visitor-us-person (sr-only checkbox; click via JS), visitor-us-warning, cookie-toggle-necessary/statistics/marketing, visitor-accept-btn, visitor-necessary-only-btn, visitor-save-selection-btn, visitor-consent-notice. Clear localStorage and reload to see the gate again. Re-check the 768px footer and heading after fixes."
+}

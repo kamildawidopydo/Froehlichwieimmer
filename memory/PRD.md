@@ -593,3 +593,13 @@ Siehe `/app/memory/test_credentials.md`
 - Rechtliche Links öffnen in einem neuen Tab. Speicherung (visitorGate.js) und CookieConsent.js wurden nicht verändert. Test: iteration_133.
 
 
+
+## 2026-11-16 — Willkommensfenster komplett neu (Exclusive Private Banking)
+- Zweistufiges Fenster in VisitorWelcomeGate.jsx mit den Bausteinen in components/welcome/ (welcomeTheme, WelcomeBrandPanel, CountryPicker, RolePicker, CookieCategory).
+- Desktop (ab 1024px): Raster 40/60, 1000px breit, linkes Branding-Feld in Navy mit Gold-Akzenten. Tablet: Karte mit 680px Breite und kompaktem Branding oben. Mobil: Vollbild mit fester Fußleiste.
+- Schritt 1: Wohnsitz, Rollenkarten mit Suche, US-Abfrage. Schritt 2: Cookie-Kategorien Notwendig, Analyse (= statistics, wird von VisitorTracker genutzt) und Marketing (derzeit keine Technik im Einsatz). „preferences“ wird nur bei „Alle akzeptieren“ auf true gesetzt.
+- Cookie-Einwilligung ist unabhängig von Rolle und US-Abfrage möglich (Tab 02 bzw. „Direkt zur Cookie-Auswahl“).
+- Offen/Hinweis: Die Datenschutzerklärung sagt, es würden keine Statistik-Cookies oder Analysetools eingesetzt. VisitorTracker erfasst aber nach Zustimmung Statistikdaten. Das muss der Nutzer klären.
+- Bestehendes Verhalten: Wohnsitz USA setzt die US-Abfrage auf an, man kann sie aber wieder abwählen.
+- Test: iteration_134; die Tablet-Probleme danach behoben.
+

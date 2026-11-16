@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -184,7 +184,7 @@ function PrivacyStep({ prefs, setPrefs, notice }) {
 }
 
 const btnBase =
-  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[13.5px] font-medium transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A76A]/30';
+  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-[12.5px] sm:text-[13px] font-medium transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A76A]/30';
 
 export default function VisitorWelcomeGate() {
   const _p = useLocation().pathname;
@@ -198,6 +198,11 @@ export default function VisitorWelcomeGate() {
   const [roleError, setRoleError] = useState(false);
   const [prefs, setPrefs] = useState({ statistics: false, marketing: false });
   const [notice, setNotice] = useState('');
+  const scrollerRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+  }, [step]);
 
   useEffect(() => {
     if (!hasVisitorProfile()) {
@@ -263,17 +268,17 @@ export default function VisitorWelcomeGate() {
         initial={{ opacity: 0, y: 24 * d, scale: reduce ? 1 : 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.6 * d, ease: EASE }}
-        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAF9F7] md:grid md:h-[min(720px,92vh)] md:max-w-[1000px] md:grid-cols-[2fr_3fr] md:rounded-[24px] md:shadow-[0_60px_120px_-40px_rgba(11,31,58,0.6),0_20px_40px_-20px_rgba(11,31,58,0.3)]"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAF9F7] md:h-[min(860px,92vh)] md:max-w-[680px] md:rounded-[24px] md:shadow-[0_60px_120px_-40px_rgba(11,31,58,0.6),0_20px_40px_-20px_rgba(11,31,58,0.3)] lg:grid lg:h-[min(720px,92vh)] lg:max-w-[1000px] lg:grid-cols-[2fr_3fr]"
       >
         <WelcomeBrandPanel />
         <WelcomeBrandMobile />
 
-        <section className="flex min-h-0 flex-1 flex-col md:h-full">
+        <section className="flex min-h-0 flex-1 flex-col lg:h-full">
           <div className="shrink-0 px-5 pt-5 sm:px-8 md:px-10 md:pt-9">
             <Progress step={step} onSelect={(i) => (i === 1 ? setStep(1) : setStep(0))} />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 md:px-10 md:py-7">
+          <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 md:px-10 md:py-7">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
