@@ -587,3 +587,9 @@ Siehe `/app/memory/test_credentials.md`
 - ProductInquiryStickyCta.jsx + components/home/stickyCta/ gelöscht, Einbindung in pages/Home.js entfernt (war schwebend, keine Layout-Lücke). Fragebogen-Assistent (ProductInquiryWizard) und übrige Einstiege bleiben.
 
 
+## 2026-11-16 — Willkommensfenster neu gestaltet
+- VisitorWelcomeGate.jsx: neues Design in den Farben #102B4E, #FAF8F6, #FF765E und #E5E9EF, max. 850px breit, 20px Radius, Auswahlfelder 52px hoch, eigene Checkbox, Datenschutz-Karte mit Schloss-Symbol.
+- Buttons: Alle akzeptieren (alle Cookies), Nur notwendige Cookies (nur notwendige), Einstellungen anpassen (öffnet das bestehende Cookie-Panel; danach erscheint „Auswahl bestätigen“, die eigene Auswahl bleibt erhalten).
+- Rechtliche Links öffnen in einem neuen Tab. Speicherung (visitorGate.js) und CookieConsent.js wurden nicht verändert. Test: iteration_133.
+
+

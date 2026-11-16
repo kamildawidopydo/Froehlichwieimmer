@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only test of the redesigned VisitorWelcomeGate. I tested at 1920x800, 1366x600, 768x1024 and 390x844. Every requested flow passed: the texts, the disabled state plus hint, the US auto-check, warning and re-enable, 'Alle akzeptieren' (all prefs true, profile saved), 'Nur notwendige Cookies' (only necessary true), and 'Einstellungen anpassen' (the settings panel opens above the gate at z 10002; a custom selection is stored; the gate shows visitor-custom-saved and 'Auswahl bestätigen'; confirming closes the gate and keeps the custom prefs; after reload neither the gate nor the banner appears). The links go to /legal/terms and /legal/privacy. Layout: max 850px, centered, 20px radius, 52px selects, coral button #FF765E, coral focus border, footer always visible, selects stacked on mobile with full-width buttons, no horizontal overflow. /karriere does not show the gate. /admin and /recruiting redirect to /login when you are not logged in, and the gate shows there as a normal public page. Two minor UX issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "VisitorWelcomeGate legal links", "issue": "Clicking Nutzungsbedingungen, Datenschutzerklärung or Cookie-Richtlinie changes the route behind the modal, but the gate stays open and covers the legal page, so the user cannot read it. Suggest opening these links in a new tab (target=_blank rel=noopener) or not showing the gate on /legal/* paths.", "selector": "[data-testid=visitor-terms-link], [data-testid=visitor-privacy-link], [data-testid=visitor-cookie-policy-link]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Tablet 768x1024", "issues": ["The role select placeholder 'Bitte wählen Sie Ihre Besucherrolle' is cut off ('...Besucherro') because the two 285px selects sit side by side. Suggest stacking the selects below md or using a shorter placeholder."]},
+      {"screen": "Desktop/Tablet", "issues": ["The Datenschutzerklärung and Cookie-Richtlinie links both point to /legal/privacy. Use a dedicated cookie-policy anchor or route if one exists."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Open the gate's legal links in a new tab, or hide the gate on /legal/* routes, so users can read the policies before consenting",
+    "Fix the truncated role placeholder at 768px (stack the selects below md or shorten the text)"
+  ],
+  "critical_code_review_comments": [
+    "The first useEffect sets body overflow hidden even on admin paths, because the isAdminPath check only happens at render. It is harmless in practice but should be guarded with isAdminPath.",
+    "The cookie-consent-updated listener sets customSaved on any consent save. That is OK because the gate closes right after finish(), but it is fragile.",
+    "NECESSARY_ONLY_COOKIE_PREFS is duplicated in CookieConsent.handleReject. Move it to lib/visitorGate.js next to ACCEPT_ALL_COOKIE_PREFS."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "none (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The gate is controlled by localStorage keys kapitalmitte_visitor_profile and kapitalmitte_cookie_consent. Clear localStorage and reload to see it again. The cookie settings panel has testid cookie-consent-banner; its toggles appear twice in the DOM (consent and details tabs), so use .first."
+}

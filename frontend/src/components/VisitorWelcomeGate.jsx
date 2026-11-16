@@ -146,7 +146,7 @@ export default function VisitorWelcomeGate() {
           </header>
 
           <section aria-label="Persönliche Angaben" className="mt-8 rounded-2xl bg-[#FAF8F6] p-5 sm:p-6">
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2">
               <SelectField
                 id="visitor-residence"
                 label="Ihr Wohnsitz"
@@ -233,7 +233,7 @@ export default function VisitorWelcomeGate() {
 
             <p className="mt-4 text-[13px] text-[#102B4E]/70">
               Es gelten unsere{' '}
-              <Link to="/legal/terms" className={linkClass} data-testid="visitor-terms-link">
+              <Link to="/legal/terms" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-terms-link">
                 Nutzungsbedingungen
               </Link>
               .
@@ -263,10 +263,10 @@ export default function VisitorWelcomeGate() {
                 Ihre Einwilligung können Sie jederzeit widerrufen oder über „Einstellungen anpassen“ ändern.
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px]">
-                <Link to="/legal/privacy" className={linkClass} data-testid="visitor-privacy-link">
+                <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-privacy-link">
                   Datenschutzerklärung
                 </Link>
-                <Link to="/legal/privacy" className={linkClass} data-testid="visitor-cookie-policy-link">
+                <Link to="/legal/privacy" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="visitor-cookie-policy-link">
                   Cookie-Richtlinie
                 </Link>
               </div>
