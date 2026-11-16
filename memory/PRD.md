@@ -583,3 +583,7 @@ Siehe `/app/memory/test_credentials.md`
 - Offen: Bestätigung belegter Fondsdaten (Rechtsform, KVG, Verwahrstelle, Renditeziel 3–6 %, Ausschüttungen, Mindestbeteiligung) in spezialAifContent.js; Bildtausch nur nach Zustimmung.
 - Test: iteration_132 – 100 % Frontend.
 
+## 2026-11-16 — Kurzfragebogen-Schwebekarte entfernt
+- ProductInquiryStickyCta.jsx + components/home/stickyCta/ gelöscht, Einbindung in pages/Home.js entfernt (war schwebend, keine Layout-Lücke). Fragebogen-Assistent (ProductInquiryWizard) und übrige Einstiege bleiben.
+
+

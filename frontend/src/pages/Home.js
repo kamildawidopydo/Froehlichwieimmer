@@ -21,7 +21,6 @@ import HomeProductWizardSection from '@/components/home/HomeProductWizardSection
 import HomeFinanceNews from '@/components/home/HomeFinanceNews';
 import NewsletterSignup from '@/components/home/NewsletterSignup';
 import ProductInquiryWizard from '@/components/home/ProductInquiryWizard';
-import ProductInquiryStickyCta from '@/components/home/ProductInquiryStickyCta';
 import SpecialAifOverview from '@/components/home/SpecialAifOverview';
 import PageMeta from '@/components/PageMeta';
 import { Button } from '@/components/ui/button';
@@ -178,7 +177,6 @@ const Home = () => {
         topic={inquiryTopic}
         topicSlug={inquiryTopicSlug}
       />
-      <ProductInquiryStickyCta onOpenWizard={openProductInquiry} />
       <MarketNewsSection />
 
       {/* ── Märkte im Überblick — Investment-Marktmonitor (Session 80.97) ─── */}
