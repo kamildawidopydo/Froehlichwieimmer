@@ -1,0 +1,21 @@
+{
+  "summary": "Frontend-only test of the shared glass style on the homepage and welcome gate, using the public preview URL at 1920, 768 and 390 px. Everything requested passed. Computed styles on all 3 product cards, all 4 Spezial-AIF fact boxes, home-market-sidebar and the news cards: background rgba(255,255,255,0.75), backdrop-filter blur(14px), border 0, shadow rgba(15,35,65,0.08) 0 8px 32px, corner radius 16px (fact boxes 12px). welcome-interactive-panel: rgba(250,249,247,0.75) with blur(14px). The country picker, role list wrapper and cookie category boxes are rgba(255,255,255,0.75). Welcome flow with fresh localStorage: choose country, pick a role, Weiter, turn on statistics, then Auswahl speichern stored {necessary:true,preferences:false,statistics:true,marketing:false}. Alle akzeptieren stored all true. Nur notwendige Cookies stored only necessary true. The gate closed each time. Sidebar shows Aktuelle Kurse (6 rows with values, timestamp), Beliebte Aktien, Top-Gewinner and Top-Verlierer (15 stock rows). News shows the lead story and 6 cards; filters boerse (3 cards), wirtschaft (6) and alle (6) work. Links: Anleihen/Aktien Mehr erfahren go to /handeln, Kreditvergleich goes to /kredit, Zum Fonds-Dossier goes to /spezial-aif. No horizontal overflow at any width. At 390 px the sidebar sits below the news. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Welcome gate on mobile (390 px)", "issues": ["Because the full-screen panel is now 75% see-through, the page behind it shows faintly through (for example an orange button behind the heading). Text is still readable; this is only a small visual distraction."]},
+      {"screen": "Welcome gate", "issues": ["The panel tint is off-white #FAF9F7 at 75%, not pure white at 75%. The inner boxes are pure white at 75% as requested. This looks intentional and is fine."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: on the full-screen mobile gate, raise the panel opacity slightly (e.g. 0.85) or add a darker backdrop so the page behind does not show through."],
+  "critical_code_review_comments": ["The GLASS class string in lib/glass.js is reused everywhere, which keeps the style in one place. The welcome panel uses its own inline class (bg-[#FAF9F7]/75) instead of GLASS. This is acceptable but not consistent."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Skip the gate by setting localStorage kapitalmitte_visitor_profile and kapitalmitte_cookie_consent (see iteration_135). Product and AIF sections animate in when scrolled into view: wait about 1.5 s after scrolling before taking screenshots. CTA testids: home-product-{anleihen,aktien,weitere}-cta, home-special-aif-dossier-cta."
+}

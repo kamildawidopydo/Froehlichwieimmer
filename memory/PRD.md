@@ -620,3 +620,9 @@ Siehe `/app/memory/test_credentials.md`
 
 
 
+
+## 2026-11-16 — Glasdesign einheitlich
+- Gemeinsame Klasse GLASS in frontend/src/lib/glass.js. Genutzt für Produktkarten (HomePostHero), Spezial-AIF-Merkmale, Markt-Sidebar (jetzt eine Glas-Fläche, self-start) und die Nachrichtenkarten.
+- Willkommensfenster: rechte Seite #FAF9F7 mit 75 % Deckkraft und 14px Blur, Fußleiste weiß mit 60 % Deckkraft, innere Kästen weiß mit 75 % Deckkraft. Die Länderliste im Dropdown bleibt deckend weiß.
+- Test: iteration_136 zu 100 % bestanden.
+
