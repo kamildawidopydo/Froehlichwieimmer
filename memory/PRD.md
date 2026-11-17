@@ -632,3 +632,9 @@ Siehe `/app/memory/test_credentials.md`
 - Beim Scrollen wird die Leiste kompakter: wird ab 48px kompakt und erst unter 8px wieder groß, damit sie nicht flackert. Die Service-Leiste oben klappt weich ein, die Leiste wird niedriger (Desktop 133 → 68px, Smartphone 125 → 60px) und das Logo verkleinert sich auf 80 %.
 - Sticky war vorher schon aktiv. Das mobile Menü ist unverändert.
 
+
+
+## 2026-11-17 — Footer neu gestaltet (nur Footer.js)
+- Neuer Kontaktbereich (FooterContactBand): Logo und Slogan; Telefon (siteContact.phoneDisplay + businessHoursLine); E-Mail (ohne „24 h“, weil nicht belegt); Beratungstermin mit Button „Kontakt aufnehmen →“ (/contact). Die 3 bestehenden Siegel stehen rechts oben, ab xl in einer eigenen Zeile über den Kontakten.
+- Hintergrund: hellblauer Verlauf; dekorative Blätter /assets/footer/deco/footer-leaves.webp (KI-generiert, lazy). Vertikale Trennlinien ab xl.
+- Alle Footer-Links, FooterBenefitsBand und die Fußzeile sind unverändert. Der längere Absatz footerCopy.lede wird im Footer nicht mehr angezeigt.
