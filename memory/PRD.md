@@ -638,3 +638,8 @@ Siehe `/app/memory/test_credentials.md`
 - Neuer Kontaktbereich (FooterContactBand): Logo und Slogan; Telefon (siteContact.phoneDisplay + businessHoursLine); E-Mail (ohne „24 h“, weil nicht belegt); Beratungstermin mit Button „Kontakt aufnehmen →“ (/contact). Die 3 bestehenden Siegel stehen rechts oben, ab xl in einer eigenen Zeile über den Kontakten.
 - Hintergrund: hellblauer Verlauf; dekorative Blätter /assets/footer/deco/footer-leaves.webp (KI-generiert, lazy). Vertikale Trennlinien ab xl.
 - Alle Footer-Links, FooterBenefitsBand und die Fußzeile sind unverändert. Der längere Absatz footerCopy.lede wird im Footer nicht mehr angezeigt.
+
+## 2026-11-17 — Footer-Kontaktbereiche symmetrisch
+- Footer.js: Telefon, E-Mail und Beratungstermin stehen ab lg in einem eigenen Raster repeat(3, minmax(0,1fr)), alle mit gleicher Breite und Höhe. Icons und Überschriften stehen auf einer Linie. Die Trennlinien gehen über die volle Höhe und haben gleiche Abstände (px-8).
+- Die Logo-Spalte ist ab xl fest 15rem breit. Bei der E-Mail-Adresse ist ein Umbruch nach dem @ erlaubt (wbr). Siegel, Texte und Farben sind unverändert.
+

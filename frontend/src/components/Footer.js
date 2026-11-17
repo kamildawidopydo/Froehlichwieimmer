@@ -55,7 +55,7 @@ const iconBadge =
   'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/80 text-bank-ink shadow-[0_6px_18px_rgba(15,35,65,0.08)]';
 
 const ContactItem = ({ icon: Icon, title, children, testId }) => (
-  <div className="flex min-w-0 items-start gap-4 xl:border-l xl:border-bank-ink/10 xl:px-8" data-testid={testId}>
+  <div className="flex min-w-0 items-start gap-4 lg:border-l lg:border-bank-ink/10 lg:px-8 lg:first:border-l-0 lg:first:pl-0 xl:first:border-l xl:first:pl-8" data-testid={testId}>
     <span className={iconBadge} aria-hidden>
       <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
     </span>
@@ -67,8 +67,8 @@ const ContactItem = ({ icon: Icon, title, children, testId }) => (
 );
 
 const FooterContactBand = () => (
-  <div className="grid gap-10 border-b border-bank-ink/10 pb-12 sm:grid-cols-2 xl:grid-cols-[minmax(15rem,1fr)_auto_auto_auto] xl:items-start xl:gap-y-8 xl:gap-x-0">
-    <div className="sm:col-span-2 xl:col-span-1 xl:row-span-2 xl:pr-8">
+  <div className="grid gap-10 border-b border-bank-ink/10 pb-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start xl:gap-y-8 xl:gap-x-0">
+    <div className="xl:row-span-2 xl:pr-8">
       <Link to="/" className="inline-block max-w-full" data-testid="footer-logo">
         <BrandLogo imgClassName="h-11 w-auto max-w-[min(100%,20rem)] object-contain object-left sm:h-12" />
       </Link>
@@ -78,6 +78,7 @@ const FooterContactBand = () => (
       <SocialFooterIcons className="mt-5" />
     </div>
 
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-0 xl:col-start-2 xl:row-start-2" data-testid="footer-contact-grid">
     <ContactItem icon={Phone} title="Telefon" testId="footer-contact-phone">
       <a href={`tel:${siteContact.phoneTel}`} className="block font-medium tabular-nums text-bank-ink transition-colors hover:text-bank-primary-strong">
         {siteContact.phoneDisplay}
@@ -87,7 +88,7 @@ const FooterContactBand = () => (
 
     <ContactItem icon={Mail} title="E-Mail" testId="footer-contact-email">
       <a href={`mailto:${siteContact.email}`} className="block font-medium text-bank-ink [overflow-wrap:anywhere] transition-colors hover:text-bank-primary-strong">
-        {siteContact.email}
+        {siteContact.email.split('@')[0]}@<wbr />{siteContact.email.split('@')[1]}
       </a>
     </ContactItem>
 
@@ -102,8 +103,9 @@ const FooterContactBand = () => (
         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={1.8} aria-hidden />
       </Link>
     </ContactItem>
+    </div>
 
-    <div className="flex flex-col gap-4 xl:col-span-3 xl:col-start-2 xl:row-start-1 xl:flex-row xl:items-center xl:justify-end xl:gap-6" data-testid="footer-trust-area">
+    <div className="flex flex-col gap-4 xl:col-start-2 xl:row-start-1 xl:flex-row xl:items-center xl:justify-end xl:gap-6" data-testid="footer-trust-area">
       <FooterTrustBadges className="justify-start xl:justify-end" />
       <div className="inline-flex w-fit items-center gap-2.5 rounded-full bg-white/70 px-4 py-2 shadow-[0_4px_14px_rgba(15,35,65,0.06)]">
         <ShieldCheck className="h-4 w-4 shrink-0 text-bank-primary" strokeWidth={1.5} />
