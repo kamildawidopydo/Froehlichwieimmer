@@ -648,3 +648,10 @@ Siehe `/app/memory/test_credentials.md`
 - Die Kontaktbereiche rücken dadurch nach oben in die erste Zeile neben das Logo. Ihre Gestaltung ist unverändert.
 
 
+## 2026-11-17 — Willkommensfenster in hellblauem Design
+- welcomeTheme.js: Farben neu gesetzt, Navy #0B2D59, Akzent #1688C7 (unter dem alten Namen „gold“), Orange #FF5722, #EAF7FF/#D8F0FF.
+- WelcomeBrandPanel: hellblauer Verlauf mit SVG-Wellen; Logo nicht mehr invertiert; nur „Zukunft.“ in Orange.
+- Rollenkarten, Länderauswahl, Schalter und Fortschritt in Blau. Überschrift der US-Abfrage in Orange. „Weiter“ als dunkelblaue Pille mit Schatten. „Alle akzeptieren“ blau mit weißer Schrift. Die rechte Seite ist weiß mit 95 % Deckkraft.
+- Keine Änderungen an Logik oder Speicherung.
+
+

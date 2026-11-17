@@ -35,7 +35,7 @@ export function CountryPicker({ value, onChange }) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex h-14 w-full items-center gap-3 rounded-xl border bg-white/75 px-3.5 text-left text-[15px] transition-[border-color,box-shadow] duration-200 hover:border-[#C6A76A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A76A]/20"
+        className="flex h-14 w-full items-center gap-3 rounded-xl border bg-[#FFFFFF] px-3.5 text-left text-[15px] transition-[border-color,box-shadow] duration-200 hover:border-[#1688C7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1688C7]/20"
         style={{ borderColor: open ? W.gold : W.line, color: W.text }}
         data-testid="visitor-residence"
       >
@@ -65,7 +65,7 @@ export function CountryPicker({ value, onChange }) {
                     onChange(c.value);
                     setOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors hover:bg-[#FAF9F7]"
+                  className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors hover:bg-[#EAF7FF]"
                   style={{ color: W.text }}
                   data-testid={`visitor-residence-option-${c.value}`}
                 >

@@ -14,7 +14,7 @@ export function RolePicker({ value, onChange, invalid }) {
 
   return (
     <div
-      className={cn('rounded-xl border bg-white/75 transition-colors', invalid && 'border-[rgb(var(--bank-error))]')}
+      className={cn('rounded-xl border bg-[#FFFFFF] transition-colors', invalid && 'border-[rgb(var(--bank-error))]')}
       style={invalid ? undefined : { borderColor: W.line }}
     >
       <label className="flex items-center gap-2.5 border-b px-3.5" style={{ borderColor: W.line }}>
@@ -25,7 +25,7 @@ export function RolePicker({ value, onChange, invalid }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rolle suchen …"
           aria-label="Besucherrolle suchen"
-          className="h-12 w-full bg-transparent text-[14px] outline-none placeholder:text-[#172B4D]/40"
+          className="h-12 w-full bg-transparent text-[14px] outline-none placeholder:text-[#0B2D59]/45"
           style={{ color: W.text }}
           data-testid="visitor-role-search"
         />
@@ -49,8 +49,8 @@ export function RolePicker({ value, onChange, invalid }) {
               className={cn(
                 'flex min-h-[48px] items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-[13.5px] leading-snug transition-[background-color,border-color,box-shadow] duration-200',
                 active
-                  ? 'border-[#C6A76A] bg-[#C6A76A]/10 shadow-[inset_0_0_0_1px_#C6A76A]'
-                  : 'border-[#E7E9ED] hover:border-[#C6A76A]/60 hover:bg-[#FAF9F7]',
+                  ? 'border-[#1688C7] bg-[#EAF7FF] shadow-[inset_0_0_0_1px_#1688C7]'
+                  : 'border-[#CDE6F6] bg-[#FFFFFF] hover:border-[#1688C7]/60 hover:bg-[#EAF7FF]',
               )}
               style={{ color: W.text }}
               data-testid={`visitor-role-option-${r.value}`}
@@ -59,7 +59,7 @@ export function RolePicker({ value, onChange, invalid }) {
                 aria-hidden
                 className={cn(
                   'flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors',
-                  active ? 'border-[#C6A76A] bg-[#C6A76A] text-white' : 'border-[#172B4D]/25',
+                  active ? 'border-[#1688C7] bg-[#1688C7] text-white' : 'border-[#0B2D59]/25',
                 )}
               >
                 {active && <Check className="h-3 w-3" strokeWidth={3} />}

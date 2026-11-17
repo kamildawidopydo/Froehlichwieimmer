@@ -1,9 +1,11 @@
 export const W = {
-  navy: '#0B1F3A',
-  gold: '#C6A76A',
-  warm: '#FAF9F7',
-  line: '#E7E9ED',
-  text: '#172B4D',
+  navy: '#0B2D59',
+  gold: '#1688C7',
+  orange: '#FF5722',
+  warm: '#EAF7FF',
+  sky: '#D8F0FF',
+  line: '#CDE6F6',
+  text: '#0B2D59',
 };
 
 export const EASE = [0.22, 1, 0.36, 1];

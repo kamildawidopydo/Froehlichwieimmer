@@ -15,7 +15,7 @@ const STEPS = [
   { label: 'Ihre Privatsphäre', short: 'Privatsphäre' },
 ];
 
-const legalLink = 'underline decoration-[#C6A76A]/70 underline-offset-4 transition-colors hover:text-[#8a6f3a]';
+const legalLink = 'text-[#0B2D59] underline decoration-[#1688C7]/60 underline-offset-4 transition-colors hover:text-[#1688C7]';
 
 function Progress({ step, onSelect }) {
   return (
@@ -32,7 +32,7 @@ function Progress({ step, onSelect }) {
           <span
             className={cn(
               'block truncate text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors',
-              step === i ? 'text-[#172B4D]' : 'text-[#172B4D]/40 group-hover:text-[#172B4D]/70',
+              step === i ? 'text-[#0B2D59]' : 'text-[#6B86A6] group-hover:text-[#0B2D59]/80',
             )}
           >
             0{i + 1} — <span className="sm:hidden">{short}</span>
@@ -55,8 +55,8 @@ function Progress({ step, onSelect }) {
 
 function UsCheck({ checked, onChange }) {
   return (
-    <div className="rounded-xl border bg-white/75 p-4 sm:p-5" style={{ borderColor: checked ? '#e7b4ad' : W.line }}>
-      <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em]" style={{ color: '#8a6f3a' }}>
+    <div className="rounded-xl border bg-[#FFFFFF] p-4 sm:p-5" style={{ borderColor: checked ? '#e7b4ad' : W.line }}>
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em]" style={{ color: W.orange }}>
         US-Personen-Abfrage
       </p>
       <label className="mt-3 flex cursor-pointer items-start gap-3.5">
@@ -70,9 +70,9 @@ function UsCheck({ checked, onChange }) {
         <span
           aria-hidden
           className={cn(
-            'relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-4 peer-focus-visible:ring-[#C6A76A]/25',
+            'relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-4 peer-focus-visible:ring-[#1688C7]/25',
           )}
-          style={{ backgroundColor: checked ? W.navy : '#D5D9E0' }}
+          style={{ backgroundColor: checked ? W.gold : '#C9D9E8' }}
         >
           <span
             className={cn(
@@ -111,7 +111,7 @@ function ProfileStep({ residence, onResidence, role, onRole, roleError, isUsPers
         <h3 id="visitor-welcome-title" className="font-display text-[1.75rem] font-light leading-tight sm:text-[2rem]" style={{ color: W.text }}>
           Schön, dass Sie da sind.
         </h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#172B4D]/65">
+        <p className="mt-2 text-[15px] leading-relaxed text-[#0B2D59]/70">
           Mit wenigen Angaben können wir Ihren Besuch optimal auf Sie abstimmen.
         </p>
       </header>
@@ -140,7 +140,7 @@ function PrivacyStep({ prefs, setPrefs, notice }) {
         <h3 id="visitor-welcome-title" className="font-display text-[1.75rem] font-light leading-tight sm:text-[2rem]" style={{ color: W.text }}>
           Ihre Daten. Ihre Entscheidung.
         </h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#172B4D]/65">
+        <p className="mt-2 text-[15px] leading-relaxed text-[#0B2D59]/70">
           Der Schutz Ihrer persönlichen Daten hat für uns höchste Priorität. Entscheiden Sie selbst, welche Cookies Sie
           zulassen möchten.
         </p>
@@ -171,7 +171,7 @@ function PrivacyStep({ prefs, setPrefs, notice }) {
           onChange={(v) => setPrefs((p) => ({ ...p, marketing: v }))}
         />
       </div>
-      <p className="text-[12.5px] leading-relaxed text-[#172B4D]/60">
+      <p className="text-[12.5px] leading-relaxed text-[#0B2D59]/65">
         Ihre Einwilligung können Sie jederzeit über die Cookie-Einstellungen im Seitenfuß widerrufen oder ändern.
       </p>
       {notice && (
@@ -184,7 +184,7 @@ function PrivacyStep({ prefs, setPrefs, notice }) {
 }
 
 const btnBase =
-  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-[12.5px] sm:text-[13px] font-medium transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A76A]/30';
+  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-[12.5px] sm:text-[13px] font-medium transition-[background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1688C7]/30';
 
 export default function VisitorWelcomeGate() {
   const _p = useLocation().pathname;
@@ -258,7 +258,7 @@ export default function VisitorWelcomeGate() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35 * d }}
-      className="fixed inset-0 z-[10000] flex items-stretch justify-center bg-[#0B1F3A]/55 backdrop-blur-[6px] md:items-center md:p-6"
+      className="fixed inset-0 z-[10000] flex items-stretch justify-center bg-[#0B2D59]/40 backdrop-blur-[6px] md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="visitor-welcome-title"
@@ -273,7 +273,7 @@ export default function VisitorWelcomeGate() {
         <WelcomeBrandPanel />
         <WelcomeBrandMobile />
 
-        <section className="flex min-h-0 flex-1 flex-col bg-[#FAF9F7]/75 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] lg:h-full" data-testid="welcome-interactive-panel">
+        <section className="flex min-h-0 flex-1 flex-col bg-[#FFFFFF]/95 backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)] lg:h-full" data-testid="welcome-interactive-panel">
           <div className="shrink-0 px-5 pt-5 sm:px-8 md:px-10 md:pt-9">
             <Progress step={step} onSelect={(i) => (i === 1 ? setStep(1) : setStep(0))} />
           </div>
@@ -308,34 +308,34 @@ export default function VisitorWelcomeGate() {
             </AnimatePresence>
           </div>
 
-          <footer className="shrink-0 border-t bg-white/60 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:px-10" style={{ borderColor: W.line }}>
+          <footer className="shrink-0 border-t bg-[#FFFFFF]/80 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:px-10" style={{ borderColor: W.line }}>
             {step === 0 ? (
               <div className="flex items-center justify-between gap-4">
-                <button type="button" onClick={() => setStep(1)} className="text-[13px] font-medium text-[#172B4D]/60 underline-offset-4 hover:text-[#172B4D] hover:underline" data-testid="welcome-skip-to-privacy">
+                <button type="button" onClick={() => setStep(1)} className="text-[13px] font-medium text-[#0B2D59] underline-offset-4 hover:text-[#172B4D] hover:underline" data-testid="welcome-skip-to-privacy">
                   Direkt zur Cookie-Auswahl
                 </button>
                 <button
                   type="button"
                   onClick={goNext}
-                  className={cn(btnBase, 'min-w-[150px] px-6 text-[14.5px] text-white hover:opacity-90')}
+                  className={cn(btnBase, 'min-w-[150px] px-6 text-[14.5px] text-white shadow-[0_10px_24px_-12px_rgba(11,45,89,0.65)] transition-[background-color,box-shadow] hover:bg-[#123d73] hover:shadow-[0_14px_28px_-12px_rgba(11,45,89,0.7)]')}
                   style={{ backgroundColor: W.navy }}
                   data-testid="welcome-next-btn"
                 >
-                  Weiter <ArrowRight className="h-4 w-4" style={{ color: W.gold }} strokeWidth={2} />
+                  Weiter <ArrowRight className="h-4 w-4" strokeWidth={2} />
                 </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <button type="button" onClick={() => decide(ACCEPT_ALL_COOKIE_PREFS)} className={cn(btnBase, 'col-span-2 font-semibold text-[#0B1F3A] hover:brightness-95 sm:col-span-1')} style={{ backgroundColor: W.gold }} data-testid="visitor-accept-btn">
+                <button type="button" onClick={() => decide(ACCEPT_ALL_COOKIE_PREFS)} className={cn(btnBase, 'col-span-2 font-semibold text-white hover:brightness-95 sm:col-span-1')} style={{ backgroundColor: W.gold }} data-testid="visitor-accept-btn">
                   Alle akzeptieren
                 </button>
-                <button type="button" onClick={() => decide(NECESSARY_ONLY)} className={cn(btnBase, 'border bg-white hover:bg-[#FAF9F7]')} style={{ borderColor: W.navy, color: W.navy }} data-testid="visitor-necessary-only-btn">
+                <button type="button" onClick={() => decide(NECESSARY_ONLY)} className={cn(btnBase, 'border bg-[#FFFFFF] hover:bg-[#EAF7FF]')} style={{ borderColor: W.navy, color: W.navy }} data-testid="visitor-necessary-only-btn">
                   Nur notwendige Cookies
                 </button>
                 <button
                   type="button"
                   onClick={() => decide({ necessary: true, preferences: false, statistics: prefs.statistics, marketing: prefs.marketing })}
-                  className={cn(btnBase, 'border bg-white hover:bg-[#FAF9F7]')}
+                  className={cn(btnBase, 'border bg-[#FFFFFF] hover:bg-[#EAF7FF]')}
                   style={{ borderColor: W.navy, color: W.navy }}
                   data-testid="visitor-save-selection-btn"
                 >
@@ -343,9 +343,9 @@ export default function VisitorWelcomeGate() {
                 </button>
               </div>
             )}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-[#172B4D]/60 md:justify-start">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-[#0B2D59] md:justify-start">
               {step === 1 && (
-                <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1 hover:text-[#172B4D]" data-testid="welcome-back-btn">
+                <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1 hover:text-[#1688C7]" data-testid="welcome-back-btn">
                   <ArrowLeft className="h-3 w-3" /> Zurück
                 </button>
               )}
