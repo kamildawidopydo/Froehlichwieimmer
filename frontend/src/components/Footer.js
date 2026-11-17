@@ -68,7 +68,7 @@ const ContactItem = ({ icon: Icon, title, children, testId }) => (
 
 const FooterContactBand = () => (
   <div className="grid gap-10 border-b border-bank-ink/10 pb-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start xl:gap-y-8 xl:gap-x-0">
-    <div className="xl:row-span-2 xl:pr-8">
+    <div className="xl:pr-8">
       <Link to="/" className="inline-block max-w-full" data-testid="footer-logo">
         <BrandLogo imgClassName="h-11 w-auto max-w-[min(100%,20rem)] object-contain object-left sm:h-12" />
       </Link>
@@ -78,7 +78,7 @@ const FooterContactBand = () => (
       <SocialFooterIcons className="mt-5" />
     </div>
 
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-0 xl:col-start-2 xl:row-start-2" data-testid="footer-contact-grid">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-0 xl:col-start-2 xl:row-start-1" data-testid="footer-contact-grid">
     <ContactItem icon={Phone} title="Telefon" testId="footer-contact-phone">
       <a href={`tel:${siteContact.phoneTel}`} className="block font-medium tabular-nums text-bank-ink transition-colors hover:text-bank-primary-strong">
         {siteContact.phoneDisplay}
@@ -105,11 +105,12 @@ const FooterContactBand = () => (
     </ContactItem>
     </div>
 
-    <div className="flex flex-col gap-4 xl:col-start-2 xl:row-start-1 xl:flex-row xl:items-center xl:justify-end xl:gap-6" data-testid="footer-trust-area">
-      <FooterTrustBadges className="justify-start xl:justify-end" />
-      <div className="inline-flex w-fit items-center gap-2.5 rounded-full bg-white/70 px-4 py-2 shadow-[0_4px_14px_rgba(15,35,65,0.06)]">
+    <div className="flex flex-col items-center justify-center gap-5 border-t border-bank-ink/10 pt-10 sm:flex-row sm:flex-wrap sm:gap-x-8 xl:col-span-2 xl:mt-4" data-testid="footer-trust-area">
+      <FooterTrustBadges className="justify-center" />
+      <span aria-hidden className="hidden h-12 w-px bg-bank-ink/15 lg:block" />
+      <div className="inline-flex w-fit max-w-full items-center gap-2.5 rounded-full bg-white/70 px-4 py-2 shadow-[0_4px_14px_rgba(15,35,65,0.06)]">
         <ShieldCheck className="h-4 w-4 shrink-0 text-bank-primary" strokeWidth={1.5} />
-        <span className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-bank-primary-strong">
+        <span className="min-w-0 text-center text-[10.5px] font-medium uppercase tracking-[0.16em] text-bank-primary-strong">
           {footerCopy.securityBadge}
         </span>
       </div>

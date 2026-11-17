@@ -643,3 +643,8 @@ Siehe `/app/memory/test_credentials.md`
 - Footer.js: Telefon, E-Mail und Beratungstermin stehen ab lg in einem eigenen Raster repeat(3, minmax(0,1fr)), alle mit gleicher Breite und Höhe. Icons und Überschriften stehen auf einer Linie. Die Trennlinien gehen über die volle Höhe und haben gleiche Abstände (px-8).
 - Die Logo-Spalte ist ab xl fest 15rem breit. Bei der E-Mail-Adresse ist ein Umbruch nach dem @ erlaubt (wbr). Siegel, Texte und Farben sind unverändert.
 
+## 2026-11-17 — Footer: Sicherheitsleiste unter den Kontakten
+- Siegel (FooterTrustBadges) und TLS-1.3-Hinweis stehen jetzt in einer eigenen, zentrierten Leiste mit einer Linie darüber, direkt unter den Kontaktbereichen. Ab lg steht eine senkrechte Trennlinie vor dem TLS-Hinweis. Auf Tablet und Smartphone steht der Hinweis darunter und kann bei Bedarf umbrechen.
+- Die Kontaktbereiche rücken dadurch nach oben in die erste Zeile neben das Logo. Ihre Gestaltung ist unverändert.
+
+
