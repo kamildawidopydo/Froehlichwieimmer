@@ -112,7 +112,7 @@ export function MarktTicker({ rows, symbols }) {
 }
 
 const HighlightCard = ({ accent, Icon, title, children, testId }) => (
-  <div className="flex items-center gap-4 rounded-2xl border border-[#DCEAF5] bg-[#FFFFFF] p-5 shadow-[0_14px_34px_-22px_rgba(11,45,89,0.4)]" data-testid={testId}>
+  <div className="flex items-center gap-4 rounded-2xl p-5 !border-none !bg-transparent !shadow-none hover:!bg-transparent" data-testid={testId}>
     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: accent.bg, color: accent.fg }}>
       <Icon className="h-5 w-5" strokeWidth={2} aria-hidden />
     </span>
