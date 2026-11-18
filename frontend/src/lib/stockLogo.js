@@ -1,5 +1,6 @@
 import { getPositionLogoCandidates } from '@/lib/ipoLogo';
 import { normalizeStockSymbolForLogo } from '@/lib/logoShared';
+import { getLocalLogoUrl } from '@/lib/localLogos';
 
 export { normalizeStockSymbolForLogo };
 
@@ -11,6 +12,8 @@ function isBrokenDbLogo(url) {
 
 function basicStockCandidates(symbol, dbLogoUrl) {
   const candidates = [];
+  const local = getLocalLogoUrl(symbol);
+  if (local) candidates.push(local);
   const trimmed = String(dbLogoUrl || '').trim();
   if (trimmed && !isBrokenDbLogo(trimmed)) candidates.push(trimmed);
   const key = normalizeStockSymbolForLogo(symbol);

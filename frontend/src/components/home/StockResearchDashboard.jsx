@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Building2, CircleDollarSign, Percent, Target, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import CompanyLogo from '@/components/CompanyLogo';
 
 export const SR = {
   navy: '#0B2D59',
@@ -48,16 +49,6 @@ export function UpsideBadge({ pct }) {
     </span>
   );
 }
-
-export const CompanyMark = () => (
-  <span
-    aria-hidden
-    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-[#EFF9FF]"
-    style={{ borderColor: SR.line, color: SR.navy }}
-  >
-    <Building2 className="h-[18px] w-[18px]" strokeWidth={1.6} />
-  </span>
-);
 
 const Price = ({ row, target }) => {
   if (!target && row.priceUnavailable) {
@@ -116,7 +107,7 @@ function DesktopTable({ rows }) {
                 className="flex items-center gap-3 rounded outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40"
                 aria-label={`${row.company} · Details öffnen`}
               >
-                <CompanyMark />
+                <CompanyLogo symbol={row.ticker} name={row.company} />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-semibold leading-tight transition-colors group-hover:text-[#FF6500]" style={{ color: SR.navy }}>{row.company}</span>
                   <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B2D59]/55">{row.ticker}</span>
@@ -148,7 +139,7 @@ function MobileCards({ rows }) {
         <li key={`m-${row.ticker}-${idx}`} className={idx % 2 ? 'bg-[#F5FBFF]' : 'bg-[#FFFFFF]'}>
           <Link to={`/aktien/${encodeURIComponent(row.ticker)}`} className="block px-5 py-5 focus-visible:outline-none" aria-label={`${row.company} · Details öffnen`}>
             <div className="flex items-center gap-3">
-              <CompanyMark />
+              <CompanyLogo symbol={row.ticker} name={row.company} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold" style={{ color: SR.navy }}>{row.company}</p>
                 <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B2D59]/55">{row.ticker}</p>

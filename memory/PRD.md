@@ -679,3 +679,8 @@ Siehe `/app/memory/test_credentials.md`
 - 21 Logos (SVG) aus Wikimedia Commons/Wikipedia lokal unter /frontend/public/logos/{symbol}.svg; LogoMark in DeutschlandFokusTable.jsx (28×28, object-contain, weißer runder Container, Fallback Gebäude-Symbol bei Ladefehler). Alle 21 auf Desktop geladen geprüft.
 - Markenhinweis: Logos sind Marken der Unternehmen; Munich-Re-Datei stammt aus en.wikipedia (Non-free).
 
+## 2026-11-18 — Gemeinsame Logo-Komponente für alle Aktienlisten
+- Neu: lib/localLogos.js (26 Symbole inkl. NVDA, AAPL, MSFT, GOOGL, AMZN) + components/CompanyLogo.jsx (28×28, contain, Fallback Gebäude nur ohne Logo/bei Ladefehler). Genutzt in StockResearchDashboard + DeutschlandFokusTable; lib/stockLogo.js nimmt lokale Logos als erste Quelle (Dashboard-StockLogo).
+- Geprüft Desktop + 390px: 32 Logos geladen, 0 Fallbacks.
+
+
