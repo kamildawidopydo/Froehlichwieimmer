@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only test of the new navigation (Variante 3) at 1920x800, 1366, 768 and 390, using the public URL. Working: icons above all 7 top items (18px svg); nav-home on '/' is orange (rgb 255,122,89) with a 10% orange background and underline; nav bar is light blue glass (rgba(230,243,247,0.75), blur 14px). The mega menus contain every original link: Angebote 6, Strategie 6, Wissen 10, Unternehmen 5. Panels are white, rounded, with columns, headings and dividers, are centred (460-1460 at 1920) and cause no horizontal overflow. Clicking a link (/kredit) navigates, closes the menu and highlights Angebote orange. Escape closes; clicking outside closes; Tab onto a group button opens it and Tab moves into its links (nav-sparvergleich), then on to the next group. Right side: Formular, Dokument hochladen, Anmelden and 'Konto eröffnen' (orange pill, radius 9999px, arrow) go to /register; the search button opens the command palette and Escape closes it; the theme toggle switches the 'dark' class. Sticky: at scrollY 2000 the header stays at top 0, the topbar is 0px, icons are 0px, labels still show, the logo scales 56px to 44.8px and the header shrinks 133px to 68px; scrolling back restores everything. The mega menu also works in compact mode. At 1366 and 768 the hamburger shows with no overflow. At 390 the drawer is light blue (#EAF7FF) with group headings and icons, 34 links (all groups, Startseite/News/Karriere, Formular, Dokument hochladen, Konto eröffnen, Anmelden); links navigate and close the drawer, and the active link is orange. No page errors (only 401 console messages from unauthenticated API calls). Three real bugs found, listed below.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Navigation group button onClick (desktop mega menu)", "issue": "The first click or tap on a group button does NOT open the menu. Mouse: moving onto the button opens it on hover, then the click toggles it closed. Touch (has_touch context, tap): tap 1 leaves it closed, tap 2 opens, tap 3 closes; same on Wissen. Keyboard: focus opens it, then Enter closes it. Cause: onMouseEnter/onFocus call enterGroup(id) and then onClick runs setOpenGroup(open ? null : group.id) with open already true. Fix: make the click open-only when the menu was opened in the last ~300ms by hover or focus (track an openedAt ref in enterGroup), or only open on pointerenter when e.pointerType==='mouse', and do not open on focus that comes from a pointer.", "selector": "[data-testid^='nav-group-']", "priority": "HIGH"},
+      {"component": "MegaPanel position (Angebote, Strategie)", "issue": "Panels are centred on the whole nav (left-1/2 of the max-w-1600 container), so at 1920 the Angebote panel spans x 460-1460 while its button centre is at x 388, and the Strategie panel spans 592-1328 with its button at 488. Moving the mouse straight down from Angebote or Strategie leaves the group into page content and the menu closes after 180ms. This fails the 'must not vanish when moving pointer into panel' requirement for those two groups. Diagonal moves into the panel work, even slow ones (40 steps x 16ms). Fix: anchor or clamp the panel so it always lies under its trigger (e.g. left = max(container left, trigger centre - width/2)), or add an invisible full-width hover bridge or a safe-triangle under the nav row.", "selector": "[data-testid='mega-menu-angebote'], [data-testid='mega-menu-strategie']", "priority": "HIGH"},
+      {"component": "Dark mode: MegaPanel and mobile drawer", "issue": "The panel background is hardcoded bg-[#FFFFFF] (side column #EAF7FF, section lists #FFFFFF), and the drawer is bg-[#EAF7FF]. In dark mode the text classes (text-bank-ink) turn light (rgb 245,242,234), so link titles, group labels and the 'Menü' heading are almost invisible, light on white. Seen on both the desktop mega menu and the mobile drawer. Fix: add dark: variants (e.g. dark:bg-bank-surface or dark:bg-[#1f2328]) or use theme tokens instead of hex values.", "selector": "[data-testid^='mega-menu-'], #mobile-nav-drawer", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile drawer", "issues": ["The Startseite / News / Karriere section heading reads 'NEWS & MÄRKTE'. A neutral label such as 'Weitere' or 'Allgemein' would fit better."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix click/tap/Enter toggling the menu closed right after hover/focus opened it (first tap on touch does nothing)",
+    "Position or clamp mega panels under their trigger, or add a hover bridge, so moving straight down from Angebote/Strategie keeps the panel open",
+    "Add dark-mode colours for MegaPanel (#FFFFFF/#EAF7FF) and mobile drawer (#EAF7FF), whose text is currently unreadable in dark mode"
+  ],
+  "critical_code_review_comments": [
+    "Navigation.js has 697 lines, close to the 700 limit. Consider moving MegaPanel and MobileDrawer into their own files.",
+    "Duplicate data-testids between the mobile drawer and desktop (nav-register-btn, nav-login-btn, nav-news, and nav-<link> shared by mega and drawer links). The drawer Formular link has no data-testid.",
+    "Outside-click handler uses headerRef.contains, so a click anywhere in the header (e.g. on the logo) does not close the menu. Minor.",
+    "The comment says 'Height is stable now (no compact shrink)' but the header does shrink. The ResizeObserver handles it; only the comment is out of date."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "80%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Skip the gate via localStorage kapitalmitte_visitor_profile and kapitalmitte_cookie_consent before reload. The desktop nav shows at >=1600px. To reproduce the toggle bug: page.mouse.click on the button centre after moving from elsewhere, or a has_touch context with tap; the menu stays closed. To reproduce the position bug: hover nav-group-angebote, then move straight down to y=220; the menu closes. Theme toggle selector: button[aria-label='Dunkles Design aktivieren'].",
+  "rca of the issue": "Toggle bug: hover/focus set openGroup=id before the click event; onClick reads open=true and sets null. Position bug: the absolute panel's containing block is the nav inner container (relative), not the group div, so left-1/2 centres it on the nav. Dark bug: hardcoded hex backgrounds have no dark: variant."
+}

@@ -655,3 +655,11 @@ Siehe `/app/memory/test_credentials.md`
 - Keine Änderungen an Logik oder Speicherung.
 
 
+
+## 2026-11-18 — Navigation Variante 3 (Icons + Mega-Menü)
+- Navigation.js: Über jedem Hauptpunkt steht ein Icon (GROUP_ICON); beim kompakten Scrollen werden die Icons auf Höhe 0 ausgeblendet. Der aktive Punkt bekommt einen orangefarbenen Hintergrund mit 10 % Deckkraft, orange Schrift und eine orange Linie (ActiveBar).
+- MegaPanel: weiße Karte mit Info-Spalte links und Spalten aus MEGA_SECTIONS (nur bestehende Links, Rest unter „Weitere“). Pro Link ein Icon (LINK_ICON). Öffnet bei Hover mit der Maus, per Tastaturfokus oder per Klick/Tippen (openedAt verhindert, dass Hover und Klick sich gegenseitig schließen). Schließt mit Escape, Klick außerhalb oder 180 ms nach dem Verlassen. Das Panel steht linksbündig unter seinem Menüpunkt.
+- „Konto eröffnen“ als orange Pille mit Pfeil. Mobile-Drawer in hellblau mit Icons und weißen Listenkarten, dazu dark:-Varianten.
+- Breakpoint unverändert: Desktop-Menü ab 1600px, darunter Hamburger-Menü.
+- Test: iteration_137. Die gemeldeten Fehler (erster Klick/Tap, Hover-Lücke, Dark Mode) sind behoben. Klick und Hover habe ich danach selbst geprüft, den Dark Mode nicht erneut.
+

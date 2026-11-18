@@ -84,11 +84,11 @@ function MegaPanel({ group, isNavLinkActive, onNavigate }) {
   const Icon = GROUP_ICON[group.id] || LayoutGrid;
   return (
     <div
-      className="grid overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-[0_24px_60px_-24px_rgba(15,35,65,0.35)] ring-1 ring-bank-ink/5"
+      className="grid overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-[0_24px_60px_-24px_rgba(15,35,65,0.35)] ring-1 ring-bank-ink/5 dark:bg-bank-surface"
       style={{ gridTemplateColumns: `13rem repeat(${sections.length}, minmax(13rem, 16.5rem))` }}
       data-testid={`mega-menu-${group.id}`}
     >
-      <div className="bg-[#EAF7FF] p-6">
+      <div className="bg-[#EAF7FF] p-6 dark:bg-bank-surface-elev">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-bank-primary/10 text-bank-primary">
           <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden />
         </span>
@@ -113,7 +113,7 @@ function MegaPanel({ group, isNavLinkActive, onNavigate }) {
                     data-testid={`nav-${link.name.toLowerCase().replace(/\s/g, '-')}`}
                     className={cn(
                       'group/item -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/50',
-                      active ? 'bg-bank-primary/10' : 'hover:bg-[#EAF7FF]',
+                      active ? 'bg-bank-primary/10' : 'hover:bg-[#EAF7FF] dark:hover:bg-white/5',
                     )}
                   >
                     <LIcon
@@ -147,6 +147,7 @@ const Navigation = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState(null);
   const closeTimer = useRef(null);
+  const openedAt = useRef(0);
   const { user, logout } = useAuth();
   const careerVisible = useCareerVisible();
   const navigate = useNavigate();
@@ -235,7 +236,13 @@ const Navigation = () => {
     return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
   }, [openGroup]);
 
-  const enterGroup = (id) => { clearTimeout(closeTimer.current); setOpenGroup(id); };
+  const enterGroup = (id) => { clearTimeout(closeTimer.current); setOpenGroup((cur) => { if (cur !== id) openedAt.current = Date.now(); return id; }); };
+  const toggleGroup = (id) => {
+    clearTimeout(closeTimer.current);
+    if (openGroup === id && Date.now() - openedAt.current < 400) return;
+    openedAt.current = Date.now();
+    setOpenGroup(openGroup === id ? null : id);
+  };
   const leaveGroup = () => { clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setOpenGroup(null), 180); };
 
   const handleLogout = () => {
@@ -338,11 +345,11 @@ const Navigation = () => {
                 return (
                   <div
                     key={group.id}
-                    className="shrink-0"
+                    className="relative shrink-0"
                     role="group"
                     aria-label={group.label}
-                    onMouseEnter={() => enterGroup(group.id)}
-                    onMouseLeave={leaveGroup}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') enterGroup(group.id); }}
+                    onPointerLeave={(e) => { if (e.pointerType === 'mouse') leaveGroup(); }}
                     onFocus={() => enterGroup(group.id)}
                     onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) leaveGroup(); }}
                   >
@@ -350,7 +357,7 @@ const Navigation = () => {
                       type="button"
                       aria-expanded={open}
                       aria-haspopup="true"
-                      onClick={() => setOpenGroup(open ? null : group.id)}
+                      onClick={() => toggleGroup(group.id)}
                       className={topItemCls(hasActiveChild || open)}
                       data-testid={`nav-group-${group.id}`}
                     >
@@ -363,7 +370,7 @@ const Navigation = () => {
                     </button>
                     <AnimatePresence>
                       {open && (
-                        <div className="absolute left-1/2 top-full z-[120] w-max max-w-[calc(100vw-3rem)] -translate-x-1/2 pt-2">
+                        <div className="absolute -left-2 top-full z-[120] w-max pt-2">
                         <motion.div
                           initial={{ opacity: 0, y: -6 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -538,7 +545,7 @@ const Navigation = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 z-[130] flex w-full max-w-[min(100%,22rem)] flex-col bg-[#EAF7FF] shadow-editorial-lg min-[1600px]:hidden"
+              className="fixed inset-y-0 right-0 z-[130] flex w-full max-w-[min(100%,22rem)] flex-col bg-[#EAF7FF] shadow-editorial-lg min-[1600px]:hidden dark:bg-bank-surface"
             >
               <div className="flex items-center justify-between border-b border-bank-ink/10 px-6 py-4">
                 <span className="text-lg font-semibold text-bank-ink">{navActions.menu}</span>
@@ -567,7 +574,7 @@ const Navigation = () => {
                       <GIcon className="h-4 w-4 text-bank-primary" strokeWidth={1.7} aria-hidden />
                       {group.label}
                     </p>
-                    <ul className="space-y-1 rounded-2xl bg-[#FFFFFF] p-2 shadow-[0_6px_20px_rgba(15,35,65,0.06)]">
+                    <ul className="space-y-1 rounded-2xl bg-[#FFFFFF] p-2 shadow-[0_6px_20px_rgba(15,35,65,0.06)] dark:bg-bank-surface-elev">
                       {group.links.map((link) => {
                         const active = isNavLinkActive(link);
                         const LIcon = LINK_ICON[link.path] || ArrowRight;
@@ -600,7 +607,7 @@ const Navigation = () => {
                     <Newspaper className="h-4 w-4 text-bank-primary" strokeWidth={1.7} aria-hidden />
                     {newsLink.name}
                   </p>
-                  <ul className="space-y-1 rounded-2xl bg-[#FFFFFF] p-2 shadow-[0_6px_20px_rgba(15,35,65,0.06)]">
+                  <ul className="space-y-1 rounded-2xl bg-[#FFFFFF] p-2 shadow-[0_6px_20px_rgba(15,35,65,0.06)] dark:bg-bank-surface-elev">
                     <li>
                       <Link to="/" data-testid="nav-home-mobile" className={cn('flex min-h-[48px] items-start gap-3 rounded-xl px-3 py-2.5 transition-colors', location.pathname === '/' ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-ink hover:bg-[#EAF7FF]')}>
                         <Home className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
