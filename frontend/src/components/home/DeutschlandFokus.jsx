@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Landmark, Target } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { fetchHomepageStockBundle } from '@/services/stockBundleService';
 import DeutschlandFokusTable, { fmtPct, fmtMcap, fmtSignedPct } from '@/components/home/DeutschlandFokusTable';
 import Waves from '@/components/home/SectionWaves';
@@ -13,18 +13,13 @@ const DE_SYMBOLS = [
   'VNA', 'CBK', 'ADS',
 ];
 
-const HighlightCard = ({ item, testId, Icon, label, value }) => (
+const HighlightCard = ({ item, testId, label, value }) => (
   <Link
     to={`/aktien/${item.symbol}`}
     data-testid={testId}
-    className="group rounded-2xl border border-[#DCEAF5] bg-[#FFFFFF] p-5 shadow-[0_14px_34px_-22px_rgba(11,45,89,0.4)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-22px_rgba(11,45,89,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40"
+    className="group rounded-2xl p-5 !border-none !bg-transparent !shadow-none hover:!bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40"
   >
-    <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF9FF] text-[#0B2D59]">
-        <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-      </span>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/70">{label}</p>
-    </div>
+    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/70">{label}</p>
     <p className="mt-4 text-[26px] font-semibold leading-none tabular-nums text-[#0B2D59]">{value}</p>
     <p className="mt-4 text-[15px] font-semibold text-[#0B2D59] transition-colors group-hover:text-[#FF6500]">
       {item.company_name || item.symbol}
@@ -110,13 +105,13 @@ const DeutschlandFokus = () => {
             {highlights && (highlights.topYield || highlights.topMcap || highlights.nearestHigh) && (
               <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5" data-testid="deutschland-fokus-highlights">
                 {highlights.topYield && (
-                  <HighlightCard item={highlights.topYield} testId="de-highlight-yield" Icon={TrendingUp} label="Höchste Dividendenrendite im Vergleich" value={fmtPct(highlights.topYield.dividend_yield)} />
+                  <HighlightCard item={highlights.topYield} testId="de-highlight-yield" label="Höchste Dividendenrendite im Vergleich" value={fmtPct(highlights.topYield.dividend_yield)} />
                 )}
                 {highlights.topMcap && (
-                  <HighlightCard item={highlights.topMcap} testId="de-highlight-mcap" Icon={Landmark} label="Größte Marktkapitalisierung" value={fmtMcap(highlights.topMcap.market_cap)} />
+                  <HighlightCard item={highlights.topMcap} testId="de-highlight-mcap" label="Größte Marktkapitalisierung" value={fmtMcap(highlights.topMcap.market_cap)} />
                 )}
                 {highlights.nearestHigh && (
-                  <HighlightCard item={highlights.nearestHigh} testId="de-highlight-near-high" Icon={Target} label="Nächster am 52W-Hoch" value={fmtSignedPct(highlights.nearestHigh.distance_from_high_pct)} />
+                  <HighlightCard item={highlights.nearestHigh} testId="de-highlight-near-high" label="Nächster am 52W-Hoch" value={fmtSignedPct(highlights.nearestHigh.distance_from_high_pct)} />
                 )}
               </div>
             )}
