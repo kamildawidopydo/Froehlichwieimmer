@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Building2, CircleDollarSign, Landmark, Percent, Calculator, LineChart, MoveVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -63,9 +63,30 @@ const AnalyseButton = ({ className }) => (
   </span>
 );
 
+const LOGO_SYMBOLS = new Set(['SAP', 'SIE', 'ALV', 'DBK', 'IFX', 'RHM', 'DTE', 'MUV2', 'BAS', 'MBG', 'BMW', 'VOW3', 'EOAN', 'RWE', 'HEN3', 'BEI', 'ENR', 'DHL', 'VNA', 'CBK', 'ADS']);
+
+const LogoMark = ({ symbol, name }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed || !LOGO_SYMBOLS.has(symbol)) return <CompanyMark />;
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCEAF5] bg-[#FFFFFF] shadow-[0_2px_6px_-3px_rgba(11,45,89,0.25)]">
+      <img
+        src={`/logos/${symbol.toLowerCase()}.svg`}
+        alt={`Logo ${name}`}
+        width={28}
+        height={28}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-7 w-7 object-contain"
+        data-testid={`de-logo-${symbol}`}
+      />
+    </span>
+  );
+};
+
 const Company = ({ r }) => (
   <span className="flex items-center gap-3">
-    <CompanyMark />
+    <LogoMark symbol={r.symbol} name={r.company_name || r.symbol} />
     <span className="min-w-0">
       <span className="block text-[15px] font-semibold leading-tight transition-colors group-hover:text-[#FF6500]" style={{ color: SR.navy }}>{r.company_name || r.symbol}</span>
       <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#0B2D59]/55">{r.symbol}</span>

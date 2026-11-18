@@ -674,3 +674,8 @@ Siehe `/app/memory/test_credentials.md`
 - DeutschlandFokus.jsx (Datenlogik unverändert) + neu DeutschlandFokusTable.jsx: blau-weißer Wellen-Hintergrund, „Fokus" orange, dunkelblauer Tabellenkopf mit Icons, neutrales Firmensymbol, 52W-Plaketten grün/rot mit Pfeil, orange Buttons „Analyse öffnen →", mobile Einzelkarten, Highlight-Karten gerundet/Schatten, Vergleichs-CTA als orange Pille.
 - CompanyMark aus StockResearchDashboard exportiert (keine optische Änderung). 21 Zeilen, Links /aktien/{symbol} und /comparison per Screenshot geprüft.
 
+
+## 2026-11-18 — Firmenlogos „Deutschland im Fokus"
+- 21 Logos (SVG) aus Wikimedia Commons/Wikipedia lokal unter /frontend/public/logos/{symbol}.svg; LogoMark in DeutschlandFokusTable.jsx (28×28, object-contain, weißer runder Container, Fallback Gebäude-Symbol bei Ladefehler). Alle 21 auf Desktop geladen geprüft.
+- Markenhinweis: Logos sind Marken der Unternehmen; Munich-Re-Datei stammt aus en.wikipedia (Non-free).
+
