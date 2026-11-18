@@ -49,7 +49,7 @@ export function UpsideBadge({ pct }) {
   );
 }
 
-const CompanyMark = () => (
+export const CompanyMark = () => (
   <span
     aria-hidden
     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-[#EFF9FF]"

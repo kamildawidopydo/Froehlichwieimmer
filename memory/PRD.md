@@ -669,3 +669,8 @@ Siehe `/app/memory/test_credentials.md`
 - Logos: keine offiziellen Logos eingebaut (Markenrecht ungeklärt).
 
 
+
+## 2026-11-18 — „Deutschland im Fokus" im Design von „Aktien mit Potenzial"
+- DeutschlandFokus.jsx (Datenlogik unverändert) + neu DeutschlandFokusTable.jsx: blau-weißer Wellen-Hintergrund, „Fokus" orange, dunkelblauer Tabellenkopf mit Icons, neutrales Firmensymbol, 52W-Plaketten grün/rot mit Pfeil, orange Buttons „Analyse öffnen →", mobile Einzelkarten, Highlight-Karten gerundet/Schatten, Vergleichs-CTA als orange Pille.
+- CompanyMark aus StockResearchDashboard exportiert (keine optische Änderung). 21 Zeilen, Links /aktien/{symbol} und /comparison per Screenshot geprüft.
+
