@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Info } from 'lucide-react';
-import Eyebrow from '@/components/editorial/Eyebrow';
-import MiniSparkline from '@/components/watchlist/MiniSparkline';
 import { fetchMarketOverview, formatLastUpdated } from '@/services/marketService';
+import SectionWaves from '@/components/home/SectionWaves';
+import { MarketCard, MarktTicker, TopMovers } from '@/components/home/MarktMonitorParts';
 
 /**
  * Session 80.97 → 80.98 — „Märkte im Überblick" · Investment-Cockpit Phase 2
@@ -53,23 +53,6 @@ const priceOf = (row, cfg) => {
   return row.price != null ? Number(row.price) : null;
 };
 
-const numFmt = (n, decimals) =>
-  Number(n).toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-
-const pctFmt = (n) => {
-  if (n == null || !Number.isFinite(Number(n))) return null;
-  const v = Number(n);
-  const sign = v > 0 ? '+' : v < 0 ? '−' : '±';
-  return `${sign}${Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
-};
-
-const changeColor = (n) => {
-  if (n == null || !Number.isFinite(Number(n))) return 'text-bank-text-muted';
-  const v = Number(n);
-  if (v > 0.05) return 'text-emerald-700 dark:text-emerald-400';
-  if (v < -0.05) return 'text-rose-700 dark:text-rose-400';
-  return 'text-bank-text-muted';
-};
 
 const contextLine = (rows) => {
   const byGroup = { indices: [], commodities: [], fx: [] };
@@ -98,83 +81,6 @@ const contextLine = (rows) => {
 // Marktimpuls-Kopfzeile (kompakte Δ%-Strip aus derselben Overview-Antwort)
 // ---------------------------------------------------------------------------
 const IMPULSE_SYMBOLS = ['DAX', 'SPX', 'NDX', 'GOLD', 'EURUSD'];
-
-const MarktImpuls = ({ rows }) => {
-  const items = IMPULSE_SYMBOLS
-    .map((sym) => rows.find((r) => r.symbol === sym))
-    .filter((r) => r && r.changePct != null);
-  if (!items.length) return null;
-  return (
-    <div
-      className="mx-auto mt-8 flex max-w-full snap-x snap-mandatory items-center gap-x-6 gap-y-2 overflow-x-auto border-y border-bank-border/80 py-3 sm:justify-center"
-      data-testid="marktmonitor-impuls"
-      aria-label="Marktbewegungen des aktuellen Datenstands"
-    >
-      {items.map((r) => (
-        <div key={r.symbol} className="flex shrink-0 snap-start items-baseline gap-2" data-testid={`impuls-${r.symbol}`}>
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-text-muted">
-            {r.label}
-          </span>
-          <span className={`font-mono tabular-nums text-[13px] ${changeColor(r.changePct)}`}>
-            {pctFmt(r.changePct)}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// Top-Bewegungen + Marktbreite (rein aus vorhandenen Daten abgeleitet)
-// ---------------------------------------------------------------------------
-const TopMovers = ({ rows }) => {
-  const withChg = rows.filter((r) => Number.isFinite(Number(r.changePct)));
-  if (!withChg.length) return null;
-  const sorted = [...withChg].sort((a, b) => Number(b.changePct) - Number(a.changePct));
-  const up = sorted[0];
-  const down = sorted[sorted.length - 1];
-  const positive = withChg.filter((r) => Number(r.changePct) > 0).length;
-  const negative = withChg.filter((r) => Number(r.changePct) < 0).length;
-  const total = withChg.length;
-
-  return (
-    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3" data-testid="marktmonitor-topmovers">
-      <div className="flex items-center justify-between gap-4 border-l border-emerald-500/50 bg-emerald-50/40 px-4 py-3 dark:bg-emerald-900/10">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-text-muted">
-            Stärkste Bewegung ↑
-          </p>
-          <p className="mt-1 font-serif text-[15px] leading-tight text-bank-text">{up?.label ?? '—'}</p>
-        </div>
-        <p className="font-mono tabular-nums text-[15px] text-emerald-700 dark:text-emerald-400" data-testid="topmover-up">
-          {up ? pctFmt(up.changePct) : '—'}
-        </p>
-      </div>
-      <div className="flex items-center justify-between gap-4 border-l border-rose-500/50 bg-rose-50/40 px-4 py-3 dark:bg-rose-900/10">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-text-muted">
-            Stärkste Bewegung ↓
-          </p>
-          <p className="mt-1 font-serif text-[15px] leading-tight text-bank-text">{down?.label ?? '—'}</p>
-        </div>
-        <p className="font-mono tabular-nums text-[15px] text-rose-700 dark:text-rose-400" data-testid="topmover-down">
-          {down && Number(down.changePct) < 0 ? pctFmt(down.changePct) : '—'}
-        </p>
-      </div>
-      <div className="flex flex-col justify-between gap-1 border-l border-bank-gold/50 bg-bank-mint/30 px-4 py-3 dark:bg-bank-ink/20" data-testid="marktmonitor-breite">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-text-muted">
-          Marktbreite im Monitor
-        </p>
-        <p className="font-serif text-[15px] leading-tight text-bank-text">
-          <span className="tabular-nums">{positive}</span> von <span className="tabular-nums">{total}</span> positiv
-        </p>
-        <p className="font-mono text-[10.5px] text-bank-text-muted">
-          <span className="tabular-nums">{negative}</span> negativ · nur beobachtete Instrumente
-        </p>
-      </div>
-    </div>
-  );
-};
 
 // ---------------------------------------------------------------------------
 // Hauptkomponente
@@ -210,6 +116,8 @@ const MarktMonitor = () => {
         ...cfg,
         price: priceOf(q, cfg),
         changePct: q.changePct,
+        change: q.change,
+        changeCurrency: cfg.useDisplay ? q.originalCurrency : null,
         present: true,
       };
     });
@@ -231,31 +139,35 @@ const MarktMonitor = () => {
       id="home-market-monitor"
       aria-labelledby="home-market-monitor-heading"
       data-testid="home-market-monitor"
-      className="relative border-t border-bank-border bg-bank-bg py-14 sm:py-16"
+      className="relative overflow-hidden border-t border-bank-border bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_55%,#EFF9FF_100%)] py-20 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+      <SectionWaves />
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
         <motion.header {...reveal} className="mx-auto max-w-3xl text-center">
-          <Eyebrow>Marktumfeld</Eyebrow>
+          <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
+            <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />
+            Marktumfeld
+          </p>
           <h2
             id="home-market-monitor-heading"
-            className="mt-4 font-display text-[1.75rem] font-light leading-[1.15] tracking-tight text-bank-text sm:text-[2rem]"
+            className="mt-5 font-display text-[2.1rem] font-normal leading-[1.1] tracking-tight text-[#0B2D59] sm:text-[2.75rem] lg:text-[3.1rem]"
           >
-            Märkte im Überblick
+            Märkte im <span className="text-[#FF6500]">Überblick</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-[36rem] text-[14px] leading-relaxed text-bank-text-muted sm:text-[15px]">
+          <p className="mx-auto mt-6 max-w-[36rem] text-[15.5px] leading-relaxed text-[#0B2D59]/75 sm:text-base">
             Wichtige Indizes, Rohstoffe und Devisen auf einen Blick.
           </p>
         </motion.header>
 
         {/* Marktimpuls-Kopfzeile */}
-        {anyPresent ? <MarktImpuls rows={rows} /> : null}
+        {anyPresent ? <MarktTicker rows={rows} symbols={IMPULSE_SYMBOLS} /> : null}
 
-        <motion.div {...reveal} className="mt-8">
+        <motion.div {...reveal} className="mt-10">
           {/* Tabs */}
           <div
             role="tablist"
             aria-label="Marktmonitor-Kategorien"
-            className="mx-auto flex w-full max-w-full snap-x snap-mandatory gap-2 overflow-x-auto border-b border-bank-border pb-0 sm:justify-center"
+            className="mx-auto flex max-w-full snap-x snap-mandatory gap-2 overflow-x-auto rounded-full p-1 sm:w-fit sm:justify-center sm:border sm:border-[#DCEAF5] sm:bg-[#FFFFFF] sm:shadow-[0_8px_20px_-14px_rgba(11,45,89,0.4)]"
             data-testid="marktmonitor-tablist"
           >
             {TABS.map((t) => {
@@ -279,10 +191,10 @@ const MarktMonitor = () => {
                     }
                   }}
                   data-testid={`marktmonitor-tab-${t.id}`}
-                  className={`min-h-[44px] shrink-0 snap-start border-b-2 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                  className={`min-h-[42px] shrink-0 snap-start rounded-full px-5 py-2 text-[13px] font-semibold transition-colors duration-200 ${
                     active
-                      ? 'border-bank-gold text-bank-text'
-                      : 'border-transparent text-bank-text-muted hover:text-bank-text'
+                      ? 'bg-[#FF6500] text-[#FFFFFF] shadow-[0_8px_18px_-10px_rgba(255,101,0,0.8)]'
+                      : 'bg-[#EFF9FF] text-[#0B2D59]/75 hover:bg-[#DCEFFC] hover:text-[#0B2D59] sm:bg-transparent'
                   }`}
                 >
                   {t.label}
@@ -297,52 +209,23 @@ const MarktMonitor = () => {
             id={`marktmonitor-panel-${activeTab}`}
             aria-labelledby={`marktmonitor-tab-${activeTab}`}
             data-testid={`marktmonitor-panel-${activeTab}`}
-            className="mt-6"
+            className="mt-8"
           >
             {state.loading ? (
-              <div className="grid grid-cols-1 gap-0 sm:grid-cols-2 lg:grid-cols-2">
-                {[0,1,2,3,4,5].map((i) => (
-                  <div key={i} className="flex items-center gap-4 border-b border-bank-border px-4 py-4">
-                    <div className="h-4 w-24 animate-pulse rounded bg-bank-bg/60" />
-                    <div className="ml-auto h-4 w-16 animate-pulse rounded bg-bank-bg/60" />
-                  </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {[0,1,2,3].map((i) => (
+                  <div key={i} className="h-[188px] animate-pulse rounded-2xl bg-[#DCEAF5]/60" />
                 ))}
               </div>
             ) : !anyPresent ? (
-              <p className="py-8 text-center text-[13px] text-bank-text-muted" data-testid="marktmonitor-empty">
+              <p className="rounded-2xl border border-[#DCEAF5] bg-[#FFFFFF] py-8 text-center text-[13px] text-[#0B2D59]/70" data-testid="marktmonitor-empty">
                 Marktdaten aktuell nicht verfügbar.
               </p>
             ) : (
-              <ul className="grid grid-cols-1 gap-0 sm:grid-cols-2 lg:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {rows.map((r) => {
                   const tab = TABS.find((t) => t.id === activeTab) || TABS[0];
-                  const isVisible = tab.filter(r.symbol, r);
-                  const pct = pctFmt(r.changePct);
-                  const priceStr = r.price != null ? numFmt(r.price, r.decimals) : '—';
-                  return (
-                    <li
-                      key={r.symbol}
-                      className={`flex items-center justify-between gap-4 border-b border-bank-border px-4 py-4 ${isVisible ? '' : 'hidden'}`}
-                      data-testid={`marktmonitor-row-${r.symbol}`}
-                      aria-hidden={!isVisible}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-serif text-[15px] leading-tight text-bank-text">{r.label}</p>
-                        <p className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-bank-text-muted">
-                          {r.unit || '\u00A0'}
-                        </p>
-                      </div>
-                      <MiniSparkline symbol={r.symbol} width={72} height={22} className="hidden sm:inline-block" />
-                      <div className="min-w-[110px] shrink-0 text-right">
-                        <p className="font-mono tabular-nums text-[14.5px] text-bank-text" data-testid={`marktmonitor-price-${r.symbol}`}>
-                          {priceStr}
-                        </p>
-                        <p className={`mt-0.5 font-mono tabular-nums text-[11.5px] ${changeColor(r.changePct)}`} data-testid={`marktmonitor-change-${r.symbol}`}>
-                          {pct || '—'}
-                        </p>
-                      </div>
-                    </li>
-                  );
+                  return <MarketCard key={r.symbol} r={r} visible={tab.filter(r.symbol, r)} />;
                 })}
               </ul>
             )}
@@ -355,9 +238,9 @@ const MarktMonitor = () => {
           {!state.loading && anyPresent ? (
             <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="marktmonitor-context">
               {contextRows.map((c) => (
-                <div key={c.label} className="flex items-baseline gap-2 border-l border-bank-gold/40 pl-3 text-[12.5px]">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-text-muted">{c.label}</span>
-                  <span className="text-bank-text">{c.word}</span>
+                <div key={c.label} className="flex items-center justify-center gap-2 rounded-full border border-[#DCEAF5] bg-[#FFFFFF]/80 px-4 py-2 text-[13px]">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/60">{c.label}</span>
+                  <span className="font-semibold text-[#0B2D59]">{c.word}</span>
                 </div>
               ))}
             </div>
@@ -366,7 +249,7 @@ const MarktMonitor = () => {
           {/* Data provenance + Delay-Tooltip */}
           {!state.loading ? (
             <p
-              className="mt-6 flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-bank-text-muted"
+              className="mt-7 flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80"
               data-testid="marktmonitor-provenance"
             >
               <span>

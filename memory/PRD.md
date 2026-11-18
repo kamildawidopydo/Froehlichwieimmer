@@ -689,4 +689,9 @@ Siehe `/app/memory/test_credentials.md`
 - Spalten unverändert inkl. „5J-CAGR" und „5J-Verlauf" (Daten = 5-Jahres-Dividendenhistorie). Kommende-Termine-Karten mit Logos, Kalender-CTA orange Pille.
 - Geprüft Desktop/Tablet 768/Mobil 390: alle Logos geladen, 0 Fallbacks, Filter/Sortierung/Ex-Monat/Tabs funktionieren, kein Overflow.
 
+## 2026-11-18 — „Märkte im Überblick" modernisiert
+- MarktMonitor.jsx (Datenquelle/Tabs/Filter/Reihenfolge unverändert) + neu MarktMonitorParts.jsx (MarketCard, ChangeBadge, MarktTicker, TopMovers). Karten 1/2/3/4 Spalten, absolute Veränderung aus `change` (Rohstoffe in Originalwährung USD), MiniSparkline um optionale Props strokeWidth/fill + viewBox erweitert (Default-Darstellung anderer Nutzer unverändert).
+- Geprüft Desktop/Tablet/Mobil: alle 4 Tabs filtern korrekt, einheitliche Kartenhöhe, kein Overflow.
+
+
 

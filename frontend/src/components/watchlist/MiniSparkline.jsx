@@ -8,7 +8,7 @@ import { watchlistApi } from '@/services/watchlistApi';
  * the API returns 401/403/404/5xx, or when the payload contains malformed
  * points (undefined/NaN/null close prices).
  */
-const MiniSparkline = ({ symbol, width = 96, height = 28, className = '' }) => {
+const MiniSparkline = ({ symbol, width = 96, height = 28, className = '', strokeWidth = 1.4, fill = false }) => {
   const [points, setPoints] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -53,7 +53,8 @@ const MiniSparkline = ({ symbol, width = 96, height = 28, className = '' }) => {
     const positive = last >= first;
     const stroke = positive ? '#047857' : '#be123c'; // emerald-700 / rose-700
     const d = `M ${coords.join(' L ')}`;
-    return { d, stroke };
+    const area = `${d} L ${width},${height} L 0,${height} Z`;
+    return { d, stroke, area, positive };
   }, [points, width, height]);
 
   // Neutral fallback rule — identical footprint to keep card heights stable.
@@ -99,13 +100,18 @@ const MiniSparkline = ({ symbol, width = 96, height = 28, className = '' }) => {
       height={height}
       className={className}
       data-testid={`sparkline-${symbol}`}
+      data-trend={svg.positive ? 'up' : 'down'}
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
       aria-hidden
     >
+      {fill ? <path d={svg.area} fill={svg.stroke} fillOpacity="0.08" stroke="none" /> : null}
       <path
         d={svg.d}
         fill="none"
         stroke={svg.stroke}
-        strokeWidth="1.4"
+        strokeWidth={strokeWidth}
+        vectorEffect="non-scaling-stroke"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
