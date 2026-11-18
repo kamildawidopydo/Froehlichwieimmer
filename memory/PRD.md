@@ -663,3 +663,9 @@ Siehe `/app/memory/test_credentials.md`
 - Breakpoint unverändert: Desktop-Menü ab 1600px, darunter Hamburger-Menü.
 - Test: iteration_137. Die gemeldeten Fehler (erster Klick/Tap, Hover-Lücke, Dark Mode) sind behoben. Klick und Hover habe ich danach selbst geprüft, den Dark Mode nicht erneut.
 
+## 2026-11-18 — „Aktien mit Potenzial“ als Dashboard
+- Neu StockResearchDashboard.jsx: Tabellenkopf mit Verlauf #17466D→#07365C und Icons, Zeilen abwechselnd weiß und #F5FBFF, Badges für den Abstand (grün #137333 / rot #C62828 mit Pfeil), neutrales Gebäude-Symbol statt Logos, mobile Kartenansicht.
+- StockResearchSection.jsx: Hintergrund mit Verlauf und SVG-Wellen; „Potenzial“ in Orange #FF6500, Eyebrow mit oranger Linie; Button „Aktien vergleichen“ als orange Pille (/comparison). Datenabruf und Upside-Berechnung sind unverändert; die alte ResearchTable wurde entfernt.
+- Logos: keine offiziellen Logos eingebaut (Markenrecht ungeklärt).
+
+

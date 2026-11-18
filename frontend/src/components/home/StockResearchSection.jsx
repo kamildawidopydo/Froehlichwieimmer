@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import axios from 'axios';
 import { ArrowRight, Info, LineChart } from 'lucide-react';
-import Eyebrow from '@/components/editorial/Eyebrow';
 import { LUCIDE_STROKE } from '@/lib/lucideStroke';
 import { cn } from '@/lib/utils';
+import StockResearchDashboard from '@/components/home/StockResearchDashboard';
 
 const EASE = [0.22, 1, 0.36, 1];
 const API_BASE = getApiBase();
@@ -40,201 +40,6 @@ const INFO_CARDS = [
     Icon: LineChart,
   },
 ];
-
-const formatPrice = (value, currency = 'EUR') => {
-  if (typeof value !== 'number' || Number.isNaN(value)) return '—';
-  try {
-    return new Intl.NumberFormat('de-DE', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value);
-  } catch {
-    return `${value.toFixed(2)} ${currency}`;
-  }
-};
-
-const formatDate = (iso) => {
-  if (!iso) return '—';
-  try {
-    return new Intl.DateTimeFormat('de-DE', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-};
-
-const formatUpside = (pct) => {
-  if (typeof pct !== 'number' || Number.isNaN(pct)) return '—';
-  const sign = pct > 0 ? '+' : '';
-  return `${sign}${pct.toFixed(1)}\u202f%`;
-};
-
-/**
- * Renders the analyst research table once real data becomes available.
- * @param {{ rows: StockResearchRow[] }} props
- */
-const ResearchTable = ({ rows }) => (
-  <div
-    className="overflow-hidden rounded-2xl border border-bank-border bg-white"
-    data-testid="stock-research-table"
-  >
-    {/* Desktop / Tablet ≥ md */}
-    <div className="hidden md:block">
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-bank-border bg-bank-mint/50">
-            {TABLE_COLUMNS.map((col) => (
-              <th
-                key={col.key}
-                scope="col"
-                className={cn(
-                  'px-6 py-4 font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-bank-primary-strong',
-                  col.align === 'right' && 'text-right',
-                )}
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, idx) => (
-            <tr
-              key={`${row.ticker}-${idx}`}
-              className="group cursor-pointer border-b border-bank-border/60 transition-colors last:border-b-0 hover:bg-bank-mint/25 focus-within:bg-bank-mint/30"
-              data-testid={`stock-research-row-${row.ticker.toLowerCase()}`}
-              onClick={(e) => {
-                // Row click navigates; keyboard uses the anchor.
-                const link = e.currentTarget.querySelector('a[data-row-link]');
-                if (link && e.target.tagName !== 'A') link.click();
-              }}
-            >
-              <td className="px-6 py-5 align-top">
-                <Link
-                  to={`/aktien/${encodeURIComponent(row.ticker)}`}
-                  data-row-link
-                  className="block outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded"
-                  aria-label={`${row.company} · Details öffnen`}
-                >
-                  <p className="text-[15px] font-semibold leading-tight text-bank-text group-hover:text-bank-primary-strong transition-colors">
-                    {row.company}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-bank-text-muted">
-                    {row.ticker}
-                  </p>
-                </Link>
-              </td>
-              <td className="px-6 py-5 text-right align-top">
-                {row.priceUnavailable ? (
-                  <span className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-bank-text-muted" data-testid={`stock-research-price-unavailable-${row.ticker.toLowerCase()}`}>
-                    Kurs derzeit nicht verfügbar
-                  </span>
-                ) : (
-                  <span className="rate-figure text-[15px] tabular-nums text-bank-text" data-numeric>
-                    {formatPrice(row.currentPrice, row.currentPriceCurrency || row.currency)}
-                  </span>
-                )}
-              </td>
-              <td className="px-6 py-5 text-right align-top">
-                <span className="rate-figure text-[15px] tabular-nums text-bank-text" data-numeric>
-                  {formatPrice(row.priceTarget, row.targetCurrency || row.currency)}
-                </span>
-              </td>
-              <td className="px-6 py-5 text-right align-top">
-                {row.upsidePct == null ? (
-                  <span className="font-mono text-[11.5px] uppercase tracking-[0.14em] text-bank-text-muted">—</span>
-                ) : (
-                  <span
-                    className={cn(
-                      'inline-flex items-baseline font-mono text-[13.5px] font-semibold tabular-nums',
-                      row.upsidePct >= 0 ? 'text-bank-primary-strong' : 'text-bank-text-muted',
-                    )}
-                    data-numeric
-                  >
-                    {formatUpside(row.upsidePct)}
-                  </span>
-                )}
-              </td>
-              <td className="px-6 py-5 align-top">
-                <p className="text-[13.5px] leading-snug text-bank-text">{row.analyst}</p>
-                {row.source ? (
-                  <p className="mt-0.5 text-[11.5px] leading-snug text-bank-text-muted">
-                    Quelle: {row.source}
-                  </p>
-                ) : null}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    {/* Mobile — kompakte Research-Cards */}
-    <ul className="divide-y divide-bank-border md:hidden">
-      {rows.map((row, idx) => (
-        <li key={`m-${row.ticker}-${idx}`}>
-          <Link
-            to={`/aktien/${encodeURIComponent(row.ticker)}`}
-            className="block px-5 py-5 transition-colors hover:bg-bank-mint/25 focus-visible:bg-bank-mint/30 focus-visible:outline-none"
-            aria-label={`${row.company} · Details öffnen`}
-          >
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="truncate text-[15px] font-semibold text-bank-text">{row.company}</p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-bank-text-muted">
-                {row.ticker}
-              </p>
-            </div>
-            <span
-              className={cn(
-                'shrink-0 font-mono text-[13px] font-semibold tabular-nums',
-                row.upsidePct >= 0 ? 'text-bank-primary-strong' : 'text-bank-text-muted',
-              )}
-              data-numeric
-            >
-              {formatUpside(row.upsidePct)}
-            </span>
-          </div>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px]">
-            <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-bank-text-muted">Aktuell</dt>
-              <dd className="mt-0.5 tabular-nums text-bank-text" data-numeric>
-                {row.priceUnavailable
-                  ? <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-bank-text-muted">Kurs nicht verfügbar</span>
-                  : formatPrice(row.currentPrice, row.currentPriceCurrency || row.currency)}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-bank-text-muted">Kursziel</dt>
-              <dd className="mt-0.5 tabular-nums text-bank-text" data-numeric>
-                {formatPrice(row.priceTarget, row.targetCurrency || row.currency)}
-              </dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-bank-text-muted">Analyst</dt>
-              <dd className="mt-0.5 text-bank-text">{row.analyst}</dd>
-              {row.source ? (
-                <dd className="mt-0.5 text-[11.5px] text-bank-text-muted">Quelle: {row.source}</dd>
-              ) : null}
-            </div>
-            <div className="col-span-2 flex items-center justify-end">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-bank-primary-strong">
-                Analyse öffnen
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={LUCIDE_STROKE} aria-hidden />
-              </span>
-            </div>
-          </dl>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
 
 const EmptyState = () => (
   <div
@@ -447,17 +252,27 @@ const StockResearchSection = ({ rows: rowsProp }) => {
       id="home-stock-research"
       aria-labelledby="home-stock-research-heading"
       data-testid="home-stock-research"
-      className="relative border-t border-bank-border bg-bank-bg py-20 sm:py-24 lg:py-28"
+      className="relative overflow-hidden border-t border-bank-border bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_55%,#EFF9FF_100%)] py-20 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+      <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none">
+        <path d="M0 40 C 240 90, 480 0, 720 36 S 1200 84, 1440 30 L1440 0 L0 0 Z" fill="#DCEFFC" fillOpacity="0.7" />
+      </svg>
+      <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none">
+        <path d="M0 60 C 260 10, 520 96, 760 56 S 1220 16, 1440 64 L1440 96 L0 96 Z" fill="#DCEFFC" fillOpacity="0.7" />
+        <polyline points="0,80 180,70 360,74 540,58 720,64 900,48 1080,54 1260,40 1440,46" fill="none" stroke="#0B2D59" strokeOpacity="0.06" strokeWidth="2" />
+      </svg>
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
         {/* Header */}
         <motion.header {...reveal(0)} className="mx-auto max-w-3xl text-center">
-          <Eyebrow>Exklusive Analysen</Eyebrow>
+          <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
+            <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />
+            Exklusive Analysen
+          </p>
           <h2
             id="home-stock-research-heading"
-            className="mt-5 inline-flex items-center justify-center gap-2 font-display text-[2rem] font-light leading-[1.1] tracking-tight text-bank-text sm:text-[2.5rem] lg:text-[2.75rem]"
+            className="mt-5 inline-flex items-center justify-center gap-2 font-display text-[2.1rem] font-normal leading-[1.1] tracking-tight text-[#0B2D59] sm:text-[2.75rem] lg:text-[3.1rem]"
           >
-            <span>Aktien mit Potenzial</span>
+            <span>Aktien mit <span className="text-[#FF6500]">Potenzial</span></span>
             {hasData ? (
               <span className="relative inline-flex" data-testid="stock-research-info-tooltip-wrapper">
                 <button
@@ -490,20 +305,20 @@ const StockResearchSection = ({ rows: rowsProp }) => {
             <span className="h-1 w-1 shrink-0 rounded-full bg-bank-primary/55" />
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-bank-primary/45" />
           </div>
-          <p className="mx-auto mt-7 max-w-[38rem] text-[15.5px] leading-relaxed text-bank-text-muted sm:text-base">
+          <p className="mx-auto mt-7 max-w-[38rem] text-[15.5px] leading-relaxed text-[#0B2D59]/75 sm:text-base">
             Aktuelle Analysteneinschätzungen und Kursziele im Überblick.
           </p>
         </motion.header>
 
         {/* Research table or empty state */}
         <motion.div {...reveal(1)} className="mt-14 sm:mt-16" data-testid="stock-research-container">
-          {hasData ? <ResearchTable rows={rows} /> : <EmptyState />}
+          {hasData ? <StockResearchDashboard rows={rows} /> : <EmptyState />}
         </motion.div>
 
         {/* Data provenance line (only with real data) */}
         {hasData ? (
           <>
-            <p className="mt-5 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-bank-text-muted" data-testid="stock-research-as-of">
+            <p className="mt-7 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80" data-testid="stock-research-as-of">
               Quellen: Analysten-/Research-Angaben der jeweils genannten Anbieter
             </p>
             {/* Session 80.98 — Compare-Handoff aus Investment-Cockpit */}
@@ -511,10 +326,10 @@ const StockResearchSection = ({ rows: rowsProp }) => {
               <Link
                 to="/comparison"
                 data-testid="stock-research-compare-cta"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-bank-border bg-white px-5 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-bank-text transition-colors hover:border-bank-primary/60 hover:text-bank-primary-strong"
+                className="group/cmp inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FF6500] px-7 py-2 text-[15px] font-semibold text-[#FFFFFF] shadow-[0_12px_26px_-12px_rgba(255,101,0,0.75)] transition-[background-color,box-shadow] duration-200 hover:bg-[#E85C00] hover:shadow-[0_16px_30px_-12px_rgba(255,101,0,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40 focus-visible:ring-offset-2"
               >
                 Aktien vergleichen
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={LUCIDE_STROKE} aria-hidden />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cmp:translate-x-0.5" strokeWidth={2} aria-hidden />
               </Link>
             </div>
           </>
