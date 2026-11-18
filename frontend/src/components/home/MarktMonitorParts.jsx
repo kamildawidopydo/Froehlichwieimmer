@@ -52,7 +52,7 @@ export function MarketCard({ r, visible }) {
   const abs = absFmt(r.change, r.decimals);
   return (
     <li
-      className={`group flex flex-col rounded-2xl border border-[#DCEAF5] bg-[#FFFFFF] p-5 shadow-[0_14px_34px_-22px_rgba(11,45,89,0.4)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-22px_rgba(11,45,89,0.5)] ${visible ? 'animate-in fade-in slide-in-from-bottom-2 duration-500' : 'hidden'}`}
+      className={`group flex flex-col rounded-2xl p-5 !border-none !bg-transparent !shadow-none hover:!bg-transparent ${visible ? 'animate-in fade-in slide-in-from-bottom-2 duration-500' : 'hidden'}`}
       data-testid={`marktmonitor-row-${r.symbol}`}
       aria-hidden={!visible}
     >
@@ -85,7 +85,7 @@ export function MarketCard({ r, visible }) {
         </p>
       ) : null}
       <div className="min-h-4 flex-1" />
-      <div className="rounded-xl bg-[#F5FBFF] px-2 py-2">
+      <div className="py-2">
         <MiniSparkline symbol={r.symbol} width={240} height={44} strokeWidth={2.2} fill className="block h-11 w-full" />
       </div>
     </li>
