@@ -703,4 +703,8 @@ Siehe `/app/memory/test_credentials.md`
 - Frontend: fetchSidebarStockGroups(ccy, {limit, universe}); neue SidebarStockLists.jsx (Logos 24px via CompanyLogo size="sm", Gewinner/Verlierer bis 15, „Nahe dem Jahreshoch/-tief" aus /api/stocks/bundle). Volumen nicht in Datenquelle → kein Volumen-Ranking.
 
 
+## 2026-11-18 — Premium-3D-Kontakticons im Footer
+- KI-generierte 3D-Icons (Telefon, Briefumschlag, Kalender mit Häkchen; Navy-Glas + Orange), Hintergrund freigestellt, 192px WebP unter /public/icons/contact/{phone,mail,calendar}.webp. Footer.js ContactItem: 48×48 img, Hover −3px + orange drop-shadow 250ms nur bei hover:hover, motion-safe. Weiße Icon-Kreise entfernt. Gerechnet/geprüft Desktop/Tablet/Mobil.
+
+
 

@@ -3,13 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  CalendarDays,
   CandlestickChart,
   GitCompareArrows,
   Landmark,
   Banknote,
-  Mail,
-  Phone,
   PieChart,
   ShieldCheck,
   Newspaper,
@@ -51,14 +48,17 @@ const savingsNav = SAVINGS_PRODUCT_SLUGS.map((slug) => ({
 const colHead =
   'mb-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-bank-primary-strong';
 
-const iconBadge =
-  'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/80 text-bank-ink shadow-[0_6px_18px_rgba(15,35,65,0.08)]';
-
-const ContactItem = ({ icon: Icon, title, children, testId }) => (
-  <div className="flex min-w-0 items-start gap-4 lg:border-l lg:border-bank-ink/10 lg:px-8 lg:first:border-l-0 lg:first:pl-0 xl:first:border-l xl:first:pl-8" data-testid={testId}>
-    <span className={iconBadge} aria-hidden>
-      <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-    </span>
+const ContactItem = ({ icon, title, children, testId }) => (
+  <div className="group/contact flex min-w-0 items-start gap-4 lg:border-l lg:border-bank-ink/10 lg:px-8 lg:first:border-l-0 lg:first:pl-0 xl:first:border-l xl:first:pl-8" data-testid={testId}>
+    <img
+      src={`/icons/contact/${icon}.webp`}
+      alt=""
+      aria-hidden
+      width={48}
+      height={48}
+      className="h-12 w-12 shrink-0 object-contain transition-[transform,filter] duration-[250ms] ease-out motion-safe:[@media(hover:hover)]:group-hover/contact:-translate-y-[3px] [@media(hover:hover)]:group-hover/contact:drop-shadow-[0_6px_14px_rgba(255,101,0,0.45)]"
+      data-testid={`${testId}-icon`}
+    />
     <div className="min-w-0">
       <p className="text-[15px] font-semibold text-bank-ink">{title}</p>
       <div className="mt-1 space-y-0.5 text-[13.5px] leading-snug text-bank-text-muted">{children}</div>
@@ -79,20 +79,20 @@ const FooterContactBand = () => (
     </div>
 
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-0 xl:col-start-2 xl:row-start-1" data-testid="footer-contact-grid">
-    <ContactItem icon={Phone} title="Telefon" testId="footer-contact-phone">
+    <ContactItem icon="phone" title="Telefon" testId="footer-contact-phone">
       <a href={`tel:${siteContact.phoneTel}`} className="block font-medium tabular-nums text-bank-ink transition-colors hover:text-bank-primary-strong">
         {siteContact.phoneDisplay}
       </a>
       <p>{siteContact.businessHoursLine}</p>
     </ContactItem>
 
-    <ContactItem icon={Mail} title="E-Mail" testId="footer-contact-email">
+    <ContactItem icon="mail" title="E-Mail" testId="footer-contact-email">
       <a href={`mailto:${siteContact.email}`} className="block font-medium text-bank-ink [overflow-wrap:anywhere] transition-colors hover:text-bank-primary-strong">
         {siteContact.email.split('@')[0]}@<wbr />{siteContact.email.split('@')[1]}
       </a>
     </ContactItem>
 
-    <ContactItem icon={CalendarDays} title="Beratungstermin" testId="footer-contact-appointment">
+    <ContactItem icon="calendar" title="Beratungstermin" testId="footer-contact-appointment">
       <p>Online oder in der Filiale</p>
       <Link
         to="/contact"
