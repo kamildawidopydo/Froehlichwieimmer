@@ -684,3 +684,9 @@ Siehe `/app/memory/test_credentials.md`
 - Geprüft Desktop + 390px: 32 Logos geladen, 0 Fallbacks.
 
 
+## 2026-11-18 — „Dividenden im Blick" modernisiert
+- DividendenBlick.jsx (Filter-/Sortier-/Regionslogik unverändert) + neu DividendenTable.jsx (Desktop-Tabelle mit dunkelblauem Kopf+Icons, CompanyLogo, YieldBadge mit zentralen Schwellen YIELD_BADGE_THRESHOLDS {high:4, mid:2}, Sparkline grün/rot nach Trend, mobile Karten mit „Aktie analysieren →") + SectionWaves.jsx (gemeinsame Wellen, auch in DeutschlandFokus).
+- Spalten unverändert inkl. „5J-CAGR" und „5J-Verlauf" (Daten = 5-Jahres-Dividendenhistorie). Kommende-Termine-Karten mit Logos, Kalender-CTA orange Pille.
+- Geprüft Desktop/Tablet 768/Mobil 390: alle Logos geladen, 0 Fallbacks, Filter/Sortierung/Ex-Monat/Tabs funktionieren, kein Overflow.
+
+
