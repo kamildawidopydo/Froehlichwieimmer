@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Info } from 'lucide-react';
-import { fetchMarketOverview, formatLastUpdated } from '@/services/marketService';
+import { fetchMarketOverview } from '@/services/marketService';
 import SectionWaves from '@/components/home/SectionWaves';
 import { MarketCard, MarktTicker, TopMovers } from '@/components/home/MarktMonitorParts';
 
@@ -54,29 +53,6 @@ const priceOf = (row, cfg) => {
 };
 
 
-const contextLine = (rows) => {
-  const byGroup = { indices: [], commodities: [], fx: [] };
-  rows.forEach((r) => { if (r?.group && byGroup[r.group]) byGroup[r.group].push(r); });
-  const avg = (arr) => {
-    const vals = arr.map((r) => Number(r.changePct)).filter((v) => Number.isFinite(v));
-    if (!vals.length) return null;
-    return vals.reduce((a, b) => a + b, 0) / vals.length;
-  };
-  const describe = (v) => {
-    if (v == null) return 'Daten unvollständig';
-    if (v >= 0.5) return 'im Plus';
-    if (v > 0.05) return 'leicht fester';
-    if (v > -0.05) return 'seitwärts';
-    if (v > -0.5) return 'leicht schwächer';
-    return 'im Minus';
-  };
-  return [
-    { label: 'Aktienmärkte', word: describe(avg(byGroup.indices)) },
-    { label: 'Rohstoffe',    word: describe(avg(byGroup.commodities)) },
-    { label: 'Devisen',      word: describe(avg(byGroup.fx)) },
-  ];
-};
-
 // ---------------------------------------------------------------------------
 // Marktimpuls-Kopfzeile (kompakte Δ%-Strip aus derselben Overview-Antwort)
 // ---------------------------------------------------------------------------
@@ -124,8 +100,6 @@ const MarktMonitor = () => {
   }, [state.data]);
 
   const anyPresent = rows.some((r) => r.present && r.price != null);
-  const lastUpdatedLabel = state.data?.lastUpdated ? formatLastUpdated(state.data.lastUpdated) : null;
-  const contextRows = useMemo(() => contextLine(rows), [rows]);
 
   const reveal = {
     initial: { opacity: 0, y: 14 },
@@ -233,42 +207,6 @@ const MarktMonitor = () => {
 
           {/* Top-Bewegungen + Marktbreite (aus vorhandenen Daten) */}
           {!state.loading && anyPresent ? <TopMovers rows={rows} /> : null}
-
-          {/* Context lines */}
-          {!state.loading && anyPresent ? (
-            <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="marktmonitor-context">
-              {contextRows.map((c) => (
-                <div key={c.label} className="flex items-center justify-center gap-2 rounded-full border border-[#DCEAF5] bg-[#FFFFFF]/80 px-4 py-2 text-[13px]">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/60">{c.label}</span>
-                  <span className="font-semibold text-[#0B2D59]">{c.word}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          {/* Data provenance + Delay-Tooltip */}
-          {!state.loading ? (
-            <p
-              className="mt-7 flex items-center justify-center gap-1.5 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80"
-              data-testid="marktmonitor-provenance"
-            >
-              <span>
-                {lastUpdatedLabel ? `Datenstand ${lastUpdatedLabel} Uhr` : 'Datenstand nicht verfügbar'}
-                {state.data?.isDelayed ? ' · Kurse zeitverzögert' : ''}
-              </span>
-              {state.data?.isDelayed ? (
-                <span
-                  className="inline-flex cursor-help items-center"
-                  tabIndex={0}
-                  title="Die angezeigten Marktdaten können zeitverzögert sein."
-                  aria-label="Die angezeigten Marktdaten können zeitverzögert sein."
-                  data-testid="marktmonitor-delay-info"
-                >
-                  <Info size={11} strokeWidth={1.6} />
-                </span>
-              ) : null}
-            </p>
-          ) : null}
         </motion.div>
       </div>
     </section>
