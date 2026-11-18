@@ -3080,6 +3080,17 @@ MARKET_STOCK_SYMBOLS = [
     {"symbol": "AMZN",  "name": "Amazon",        "av_symbol": "AMZN",  "asset_class": "stock", "native_currency": "USD"},
 ]
 
+# Erweitertes Universum nur für die Startseiten-Listen (Gewinner/Verlierer), opt-in via ?universe=extended.
+MARKET_STOCK_SYMBOLS_EXTRA = [
+    {"symbol": s, "name": n, "av_symbol": f"{s}.DE", "asset_class": "stock", "native_currency": "EUR"}
+    for s, n in [
+        ("DTE", "Deutsche Telekom"), ("MUV2", "Münchener Rück"), ("BAS", "BASF"), ("MBG", "Mercedes-Benz"),
+        ("BMW", "BMW"), ("VOW3", "Volkswagen"), ("EOAN", "E.ON"), ("RWE", "RWE"), ("HEN3", "Henkel"),
+        ("BEI", "Beiersdorf"), ("ENR", "Siemens Energy"), ("DHL", "DHL Group"), ("VNA", "Vonovia"),
+        ("CBK", "Commerzbank"), ("ADS", "adidas"),
+    ]
+]
+
 # Deterministic fallback quotes (realistic reference prices as of early 2026).
 # `data_source=fallback` is transparently returned so the FE can badge them.
 _FALLBACK_QUOTES = {
@@ -3685,9 +3696,10 @@ async def market_overview(display_currency: Optional[str] = None):
     }
 
 
-async def market_stocks(display_currency: Optional[str] = None):
+async def market_stocks(display_currency: Optional[str] = None, universe: Optional[str] = None):
     target = _normalise_target_currency(display_currency)
-    quotes, fx_info = await _fetch_many_display(MARKET_STOCK_SYMBOLS, target=target)
+    configs = MARKET_STOCK_SYMBOLS + (MARKET_STOCK_SYMBOLS_EXTRA if universe == "extended" else [])
+    quotes, fx_info = await _fetch_many_display(configs, target=target)
     latest = max((q["last_updated"] for q in quotes), default=_now_utc().isoformat())
     return {
         "items": quotes,

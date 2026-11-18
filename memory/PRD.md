@@ -698,4 +698,9 @@ Siehe `/app/memory/test_credentials.md`
 - Eigene SVGs unter /public/logos/markets/ (dax, spx, ndx, dji = typografische Marken, keine offiziellen Indexlogos wegen Lizenzpflicht; gold, silver, oil, eurusd = eigene Illustrationen). Icon-Container entfernt, 36×36 object-contain. Kontextzeilen/Datenstand entfernt, Highlights ohne Icons/Karten.
 
 
+## 2026-11-18 — Sidebar Gewinner/Verlierer erweitert
+- Backend: MARKET_STOCK_SYMBOLS_EXTRA (15 DE-Werte) + `?universe=extended` auf /api/news-markte/market/stocks (Standardantwort unverändert 11 Werte).
+- Frontend: fetchSidebarStockGroups(ccy, {limit, universe}); neue SidebarStockLists.jsx (Logos 24px via CompanyLogo size="sm", Gewinner/Verlierer bis 15, „Nahe dem Jahreshoch/-tief" aus /api/stocks/bundle). Volumen nicht in Datenquelle → kein Volumen-Ranking.
+
+
 

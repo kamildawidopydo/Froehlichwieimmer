@@ -7,7 +7,9 @@ import Eyebrow from '@/components/editorial/Eyebrow';
 import HomeMarketNewsMagazine from '@/components/home/HomeMarketNewsMagazine';
 import { cn } from '@/lib/utils';
 import { GLASS } from '@/lib/glass';
-import { fetchMarketOverview, fetchSidebarStockGroups, formatDisplayPrice, formatChangePct, formatMarketPrice } from '@/services/marketService';
+import { fetchMarketOverview, fetchSidebarStockGroups, formatDisplayPrice, formatChangePct } from '@/services/marketService';
+import { fetchHomepageStockBundle } from '@/services/stockBundleService';
+import { StockGroupSection, RangeSections } from '@/components/home/SidebarStockLists';
 
 /* ── Sparkline: real backend points, module-level cache, one fetch per symbol ── */
 const SPARKLINE_CACHE = new Map(); // symbol → { points, interval, ts }
@@ -136,87 +138,21 @@ const MarketRow = ({ tile, sparkline, prominent }) => {
   );
 };
 
-/* ─── Stock-Gruppen-Sektion (Beliebte / Gewinner / Verlierer) ─────────── */
-const StockGroupRow = ({ row, direction }) => {
-  const pct = Number(row.changePct);
-  const hasPct = Number.isFinite(pct);
-  const up = hasPct && pct >= 0;
-  const pctColor = !hasPct
-    ? 'text-bank-text-muted'
-    : up ? 'text-emerald-700' : 'text-red-700';
-  const priceText = row.price != null && Number.isFinite(Number(row.price))
-    ? `${formatMarketPrice(row.price)} ${row.currency || 'EUR'}`
-    : '—';
-  const pctText = hasPct
-    ? `${up ? '+' : '−'}${Math.abs(pct).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-    : '—';
-  const Icon = direction === 'up' ? TrendingUp : direction === 'down' ? TrendingDown : null;
-
-  return (
-    <li
-      className="flex items-baseline justify-between gap-3 py-2.5"
-      data-testid={`home-market-stock-row-${row.symbol}`}
-    >
-      <Link
-        to={`/aktien/${encodeURIComponent(row.symbol)}`}
-        className="min-w-0 flex-1 truncate font-serif text-[14px] leading-tight text-bank-text-strong hover:text-bank-primary hover:underline"
-        title={row.name}
-      >
-        {row.name || row.symbol}
-      </Link>
-      <span
-        className="shrink-0 tabular-nums text-[12.5px] text-bank-text"
-        data-testid={`home-market-stock-price-${row.symbol}`}
-      >
-        {priceText}
-      </span>
-      <span
-        className={`inline-flex w-[62px] shrink-0 items-center justify-end gap-0.5 tabular-nums text-[12px] font-medium ${pctColor}`}
-        data-testid={`home-market-stock-change-${row.symbol}`}
-      >
-        {Icon && hasPct ? <Icon size={11} strokeWidth={2} aria-hidden /> : null}
-        <span>{pctText}</span>
-      </span>
-    </li>
-  );
-};
-
-const StockGroupSection = ({ eyebrow, title, rows, direction, loading, error, testid, emptyText }) => (
-  <section
-    className="mt-10 border-t border-bank-border/50 pt-6"
-    aria-label={title}
-    data-testid={testid}
-  >
-    <Eyebrow>{eyebrow}</Eyebrow>
-    <h3 className="mt-3 font-serif text-[22px] leading-tight text-bank-text">{title}</h3>
-    {loading ? (
-      <ul className="mt-4 space-y-2" aria-hidden>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <li key={i} className="flex items-center gap-3 py-1.5">
-            <div className="h-3.5 w-32 animate-pulse bg-neutral-100" />
-            <div className="ml-auto h-3.5 w-14 animate-pulse bg-neutral-100" />
-            <div className="h-3.5 w-12 animate-pulse bg-neutral-100" />
-          </li>
-        ))}
-      </ul>
-    ) : error ? (
-      <p className="mt-4 text-[13px] text-bank-text-muted">Marktdaten derzeit nicht verfügbar.</p>
-    ) : rows.length === 0 ? (
-      <p className="mt-4 text-[13px] text-bank-text-muted">{emptyText || 'Keine Werte verfügbar.'}</p>
-    ) : (
-      <ul className="mt-4 divide-y divide-bank-border/50" data-testid={`${testid}-list`}>
-        {rows.map((row) => (
-          <StockGroupRow key={row.symbol} row={row} direction={direction} />
-        ))}
-      </ul>
-    )}
-  </section>
-);
+/* ─── Stock-Gruppen-Sektion: siehe SidebarStockLists.jsx ─── */
 
 const MarketSidebar = () => {
   const [state, setState] = useState({ loading: true, tiles: [], lastUpdated: null, isDelayed: true, error: false });
   const [sparks, setSparks] = useState({}); // symbol → entry
   const [groups, setGroups] = useState({ loading: true, error: false, popular: [], gainers: [], losers: [], lastUpdated: null });
+  const [bundle, setBundle] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchHomepageStockBundle()
+      .then((d) => { if (alive) setBundle(d.items || []); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -241,7 +177,7 @@ const MarketSidebar = () => {
   // sich aus derselben Antwort (client-seitige Ableitung im Service).
   useEffect(() => {
     let alive = true;
-    fetchSidebarStockGroups('EUR')
+    fetchSidebarStockGroups('EUR', { limit: 15, universe: 'extended' })
       .then((g) => {
         if (!alive) return;
         // Session 84 · Trust — prefer the oldest market-data `asOf` of the
@@ -361,6 +297,7 @@ const MarketSidebar = () => {
         testid="home-market-stocks-losers"
         emptyText="Aktuell keine markanten Verlierer."
       />
+      <RangeSections items={bundle} names={Object.fromEntries([...groups.popular, ...groups.gainers, ...groups.losers].map((r) => [r.symbol, r.name]))} />
       {!groups.loading && !groups.error && groups.lastUpdated && (
         <p className="sr-only" data-testid="home-market-stocks-timestamp">
           <time dateTime={groups.lastUpdated}>{fmtDelayedStamp(groups.lastUpdated)}</time>

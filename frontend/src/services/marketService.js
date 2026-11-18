@@ -142,10 +142,10 @@ export async function fetchMarketForex() {
   return overview.fx;
 }
 
-async function _fetchStocks(displayCurrency) {
+async function _fetchStocks(displayCurrency, universe) {
   try {
     const { data } = await api.get('/news-markte/market/stocks', {
-      params: displayCurrency ? { display_currency: displayCurrency } : {},
+      params: { ...(displayCurrency ? { display_currency: displayCurrency } : {}), ...(universe ? { universe } : {}) },
     });
     return (data.items || []).map((q) => ({
       name: q.name,
@@ -195,17 +195,17 @@ export async function fetchFrankfurtLosers(limit = 12, displayCurrency) {
  * Batched sidebar movers — ONE fetch, returns {popular, gainers, losers}.
  * Prevents N+1 across the extra sidebar modules.
  */
-export async function fetchSidebarStockGroups(displayCurrency) {
-  const rows = await _fetchStocks(displayCurrency);
+export async function fetchSidebarStockGroups(displayCurrency, { limit = 5, universe } = {}) {
+  const rows = await _fetchStocks(displayCurrency, universe);
   const popular = rows.slice(0, 5);
   const gainers = rows
     .filter((r) => Number(r.changePct) > 0)
     .sort((a, b) => Number(b.changePct) - Number(a.changePct))
-    .slice(0, 5);
+    .slice(0, limit);
   const losers = rows
     .filter((r) => Number(r.changePct) < 0)
     .sort((a, b) => Number(a.changePct) - Number(b.changePct))
-    .slice(0, 5);
+    .slice(0, limit);
   // Session 84 · Trust — surface the OLDEST `asOf` across shown groups so
   // the sidebar "Kurs verzögert · Stand …" line never overstates freshness.
   const stamps = [...popular, ...gainers, ...losers]
