@@ -712,4 +712,8 @@ Siehe `/app/memory/test_credentials.md`
 - Hinweis: GfQ- und F.A.Z.-Siegel nennen „Fisher Investments GmbH" (bleibt sichtbar, auf Wunsch).
 
 
+## 2026-11-18 — Login-Seite /formular („Sicherer Zugang") modernisiert
+- PasswordPage.js nur optisch: Verlauf Weiß→Eisblau mit Wellen, Logo mittig (mix-blend-multiply), Glas-Container 500px/32px Radius mit Navy-Welle + Orange-Linie unten, großes Schloss/Ring entfernt, Felder mit User/Key-Icons, oranger Verlaufsbutton „Weiter →", 256-bit-Hinweis mit kleinem Schloss (TLS 1.3 / AES-256-GCM geprüft). Login-Logik/Endpoint unverändert; falscher Code → Fehlermeldung geprüft.
+
+
 
