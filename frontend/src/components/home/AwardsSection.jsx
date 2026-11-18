@@ -29,7 +29,7 @@ export default function AwardsSection() {
             Qualität, Vertrauen und unabhängige Anerkennung.
           </p>
         </header>
-        <ul className="mt-14 grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-x-10" data-testid="awards-list">
+        <ul className="mx-auto mt-12 grid max-w-[900px] grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-8" data-testid="awards-list">
           {AWARDS.map((a, i) => (
             <li key={a.src} className="flex w-full justify-center">
               <img
@@ -39,7 +39,7 @@ export default function AwardsSection() {
                 height={a.h}
                 loading="lazy"
                 decoding="async"
-                className="h-auto max-h-[150px] w-auto max-w-full object-contain transition-transform duration-300 ease-out sm:max-h-[200px] lg:max-h-[210px] motion-safe:[@media(hover:hover)]:hover:scale-[1.03]"
+                className="h-auto max-h-[110px] w-auto max-w-full object-contain opacity-85 transition-[transform,opacity] duration-300 ease-out sm:max-h-[130px] lg:max-h-[140px] [@media(hover:hover)]:hover:opacity-100 motion-safe:[@media(hover:hover)]:hover:scale-[1.03]"
                 data-testid={`award-${i}`}
               />
             </li>
