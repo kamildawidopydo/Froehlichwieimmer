@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, ArrowLeftRight, BarChart3, Droplet, Gem, Minus, Activity, TrendingUp, TrendingDown } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ArrowLeftRight, BarChart3, Droplet, Gem, Minus, Activity } from 'lucide-react';
 import MiniSparkline from '@/components/watchlist/MiniSparkline';
 
 export const pctFmt = (n) => {
@@ -111,11 +111,8 @@ export function MarktTicker({ rows, symbols }) {
   );
 }
 
-const HighlightCard = ({ accent, Icon, title, children, testId }) => (
-  <div className="flex items-center gap-4 rounded-2xl p-5 !border-none !bg-transparent !shadow-none hover:!bg-transparent" data-testid={testId}>
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: accent.bg, color: accent.fg }}>
-      <Icon className="h-5 w-5" strokeWidth={2} aria-hidden />
-    </span>
+const HighlightCard = ({ title, children, testId }) => (
+  <div className="flex items-center rounded-2xl p-5 !border-none !bg-transparent !shadow-none hover:!bg-transparent" data-testid={testId}>
     <div className="min-w-0 flex-1">
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/65">{title}</p>
       {children}
@@ -134,19 +131,19 @@ export function TopMovers({ rows }) {
   const total = withChg.length;
   return (
     <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3" data-testid="marktmonitor-topmovers">
-      <HighlightCard accent={TONE.up} Icon={TrendingUp} title="Stärkste Bewegung ↑">
+      <HighlightCard title="Stärkste Bewegung ↑">
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="truncate text-[16px] font-semibold text-[#0B2D59]">{up?.label ?? '—'}</p>
           <p className="text-[15px] font-semibold tabular-nums text-[#137333]" data-testid="topmover-up">{up ? pctFmt(up.changePct) : '—'}</p>
         </div>
       </HighlightCard>
-      <HighlightCard accent={TONE.down} Icon={TrendingDown} title="Stärkste Bewegung ↓">
+      <HighlightCard title="Stärkste Bewegung ↓">
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="truncate text-[16px] font-semibold text-[#0B2D59]">{down?.label ?? '—'}</p>
           <p className="text-[15px] font-semibold tabular-nums text-[#C62828]" data-testid="topmover-down">{down && Number(down.changePct) < 0 ? pctFmt(down.changePct) : '—'}</p>
         </div>
       </HighlightCard>
-      <HighlightCard accent={{ bg: '#E3EEF8', fg: '#0B2D59' }} Icon={BarChart3} title="Marktbreite im Monitor" testId="marktmonitor-breite">
+      <HighlightCard title="Marktbreite im Monitor" testId="marktmonitor-breite">
         <p className="mt-1 text-[16px] font-semibold text-[#0B2D59]">
           <span className="tabular-nums">{positive}</span> von <span className="tabular-nums">{total}</span> positiv
         </p>
