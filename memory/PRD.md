@@ -707,4 +707,9 @@ Siehe `/app/memory/test_credentials.md`
 - KI-generierte 3D-Icons (Telefon, Briefumschlag, Kalender mit Häkchen; Navy-Glas + Orange), Hintergrund freigestellt, 192px WebP unter /public/icons/contact/{phone,mail,calendar}.webp. Footer.js ContactItem: 48×48 img, Hover −3px + orange drop-shadow 250ms nur bei hover:hover, motion-safe. Weiße Icon-Kreise entfernt. Gerechnet/geprüft Desktop/Tablet/Mobil.
 
 
+## 2026-11-18 — „Auszeichnungen & Anerkennungen"
+- Inhaber hat Zuordnung/Nutzungsrecht bestätigt. 4 Siegel unverändert aus Referenzbild ausgeschnitten → /public/awards/*.webp (Originalauflösung ~300px Höhe). AwardsSection.jsx, nur auf "/" im Footer zwischen FooterBenefitsBand und Kontaktbereich. 4/2/2 Spalten, max 3 % Hover-Zoom (hover:hover, motion-safe).
+- Hinweis: GfQ- und F.A.Z.-Siegel nennen „Fisher Investments GmbH" (bleibt sichtbar, auf Wunsch).
+
+
 
