@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, ArrowLeftRight, BarChart3, Droplet, Gem, Minus, Activity } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, Activity } from 'lucide-react';
 import MiniSparkline from '@/components/watchlist/MiniSparkline';
 
 export const pctFmt = (n) => {
@@ -42,11 +42,11 @@ export function ChangeBadge({ pct, testId, className = '' }) {
   );
 }
 
-const ICONS = { indices: BarChart3, GOLD: Gem, SILVER: Gem, OIL: Droplet, fx: ArrowLeftRight };
+const MARKET_LOGOS = { DAX: 'dax', SPX: 'spx', NDX: 'ndx', DJI: 'dji', GOLD: 'gold', SILVER: 'silver', OIL: 'oil', EURUSD: 'eurusd' };
 const REGION = { DAX: 'DE', SPX: 'US', NDX: 'US', DJI: 'US' };
 
 export function MarketCard({ r, visible }) {
-  const Icon = ICONS[r.symbol] || ICONS[r.group] || BarChart3;
+  const logo = MARKET_LOGOS[r.symbol];
   const t = trendOf(r.changePct);
   const priceStr = r.price != null ? Number(r.price).toLocaleString('de-DE', { minimumFractionDigits: r.decimals, maximumFractionDigits: r.decimals }) : '—';
   const abs = absFmt(r.change, r.decimals);
@@ -57,9 +57,16 @@ export function MarketCard({ r, visible }) {
       aria-hidden={!visible}
     >
       <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCEAF5] bg-[#EFF9FF] text-[#0B2D59]">
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
-          </span>
+          {logo ? (
+            <img
+              src={`/logos/markets/${logo}.svg`}
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 object-contain"
+              data-testid={`market-logo-${r.symbol}`}
+            />
+          ) : null}
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold leading-tight text-[#0B2D59]">
               {r.label}

@@ -694,4 +694,8 @@ Siehe `/app/memory/test_credentials.md`
 - Geprüft Desktop/Tablet/Mobil: alle 4 Tabs filtern korrekt, einheitliche Kartenhöhe, kein Overflow.
 
 
+## 2026-11-18 — Markt-Logos „Märkte im Überblick"
+- Eigene SVGs unter /public/logos/markets/ (dax, spx, ndx, dji = typografische Marken, keine offiziellen Indexlogos wegen Lizenzpflicht; gold, silver, oil, eurusd = eigene Illustrationen). Icon-Container entfernt, 36×36 object-contain. Kontextzeilen/Datenstand entfernt, Highlights ohne Icons/Karten.
+
+
 
