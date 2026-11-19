@@ -1,0 +1,29 @@
+{
+  "summary": "Tested the new 7th investment area 'Technologie & Innovation' on /nachhaltige-aktien (frontend + backend). Everything passed. Heading 'Sieben Zukunftsfelder' shows 7 topic cards ending with topic-technologie (toggle/more works). overview-technologie has title G, intro, 5 fields A–E, risk note. Filters: Alle=19, Energie=5 (ENR,VWS,FSLR,SU,IBE), Rohstoffe=3, Batterien=2, Recycling=2, Wasser=2, Technologie=8 (SU,NVDA,ASML,IFX,SIE,ABBN,AMD,TSM). overview-pick-etf shows etf-info. overview-pick-technologie sets the filter and scrolls. Every tech card shows a real EUR price with a sparkline; the fx note 'umgerechnet aus USD/CHF' appears on NVDA, AMD, TSM and ABBN. Kursdetails links for all 7 new tickers load /aktien/{symbol}. company-interest-* appears only on the 8 tech cards. ASML checks inquiry-interest-8 and adds the message line; earlier checks stay; clicking the same stock twice adds no duplicate; further stocks add new lines (TSMC, NVIDIA, Infineon, Siemens, ABB, AMD, Schneider); the message stays editable. company-inquire-btn with the Technologie filter re-checks Technologie & Innovation. The form has 9 interests. Backend: one real POST with 9 interests was accepted and saved, then the record was deleted by _id. 10 interests are rejected with 422. At 390px and 768px the filter bar wraps and there is no horizontal overflow. Homepage loads with no JS errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Company cards", "issues": [
+        "Older USD/other-currency cards (FSLR, MP, ALB, FLNC, XYL, LYC.AX, VWS.CO) have no 'cur' field, so they show no 'umgerechnet aus …' note, unlike the new tech cards. This is inconsistent, but older cards were outside this task's scope.",
+        "The reused Schneider Electric card has no 'Chancen' entry, while the 7 new tech cards do. Its stock-interest message says 'Aktie von Schneider.' and not 'Schneider Electric'."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_sustainable_inquiry_tech.py", "/app/test_reports/pytest/pytest_tech.xml"],
+  "action_items": [
+    "Optional: add cur:'USD'/'DKK'/'AUD' to the older non-EUR companies so the fx note is consistent",
+    "Optional: add a 'chance' to Schneider Electric and map SHORT.SU = 'Schneider Electric'"
+  ],
+  "critical_code_review_comments": [
+    "OverviewSection hardcodes data-testid='overview-intro-technologie' for any theme with an intro. Use `overview-intro-${t.id}`.",
+    "Backend SUSTAINABLE_INTERESTS has 12 entries but the frontend sends 9. It works; unknown values are silently dropped and not rejected."
+  ],
+  "updated_files": ["/app/backend/tests/test_sustainable_inquiry_tech.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "One real inquiry (TEST_Tech Agent, test_tech_agent@example.com) was submitted, then deleted from contact_messages by _id",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use the localStorage keys from the review request to skip the modal. The 'Aktien im Fokus' popup did not block clicks. The homepage has no h1 by design. Inquiry rate limit is 3/min; test_sustainable_inquiry_tech.py sends one real email per run."
+}

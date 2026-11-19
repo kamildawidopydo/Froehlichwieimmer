@@ -57,7 +57,7 @@ function Quote({ q, currency, native }) {
   );
 }
 
-const SHORT = { AMD: 'AMD', TSM: 'TSMC' };
+const SHORT = { AMD: 'AMD', TSM: 'TSMC', SU: 'Schneider Electric' };
 
 function Company({ c, q, currency, onStock }) {
   return (

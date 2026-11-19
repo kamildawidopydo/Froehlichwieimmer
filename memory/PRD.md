@@ -740,3 +740,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Themen mit Aktien verknüpft
 - PickButton „Passende Aktien entdecken“ in TopicGrid + Overview → setzt Filter und scrollt zu #unternehmen. FilterBar (Alle/Energie/Rohstoffe/Batterien/Recycling/Wasser), ETF → Info-Hinweis. Button „Interesse an diesem Investmentbereich? Beratung anfragen“ scrollt zum Formular und hakt passendes Interesse vor (InquiryForm prop preselect; Versand unverändert). Selbst getestet (Screenshot-Skript).
+
+## 2026-11-19 — Technologie & Innovation
+- 7. Zukunftsfeld (TopicGrid + Overview G), 7 neue Tech-Aktien (NVDA, ASML.AS, IFX.DE, SIE.DE, ABBN.SW, AMD, TSM) mit cur-Hinweis + Chancen; Schneider wiederverwendet (themes energie+technologie). Filter Technologie, Interesse „Technologie & Innovation“ (Backend max 9), Button „Interesse an dieser Aktie“ ergänzt Nachricht. iteration_139 100%.
