@@ -25,7 +25,7 @@ export default function NachhaltigeAktien() {
   const [preselect, setPreselect] = useState(null);
   const pickTheme = (t) => { setTheme(t); scrollToId('unternehmen'); };
   const inquire = () => { setPreselect({ label: THEME_INTEREST[theme], n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
-  const stockInterest = (name) => { setPreselect({ label: THEME_INTEREST.technologie, message: `Ich interessiere mich für Informationen zur Aktie von ${name}.`, n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
+  const stockInterest = (name, key) => { setPreselect({ label: THEME_INTEREST[key], message: `Ich interessiere mich für Informationen zur Aktie von ${name}.`, n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   return (
     <div className="relative overflow-x-hidden bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_40%,#EFF9FF_100%)]" data-testid="nachhaltige-aktien-page">
       <PageMeta title="Nachhaltige Aktien mit Zukunft" description="Informationen zu börsennotierten Unternehmen aus Zukunftsbranchen und nachhaltigkeitsorientierten Anlageformen – mit Chancen, Risiken und unverbindlicher Kontaktmöglichkeit." path="/nachhaltige-aktien" />
