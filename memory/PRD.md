@@ -775,6 +775,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-19: Projektleiste (WWF/UNICEF/Ärzte ohne Grenzen) aus dem Footer der Startseite entfernt; nur noch auf /nachhaltige-aktien sichtbar.
 - 2026-11-19: Krypto-Bereich „Kryptowährungen im Überblick“ auf der Startseite (nach DividendenBlick). Backend: routes/crypto_market.py (/api/content/crypto/quotes, /charts?range=1d|1w|1mo|3mo|6mo|1y; yfinance EUR, 60s-Cache, 1T = rollierende 24h), routes/news_crypto.py (/api/content/crypto-news, /item/{slug}, /image/{aid}; Filter auf news_articles, Dedupe, KI-Symbolbilder). Neue Feeds BTC-ECHO + CoinDesk und Krypto-Keywords im news_synthesizer. Frontend: components/krypto/*, Seite /krypto/nachrichten/:slug (KryptoNewsDetail), Rücksprung /#krypto. Test: iteration_144.
 - Backlog: Krypto-Nachrichten füllen sich über die 15-Min-Crons; Synthese priorisiert Mehrquellen-Meldungen (Einzelquellen-Krypto evtl. langsamer).
+- 2026-11-19: Login-Seite (/login): Tablet-Vorschau im linken Bereich durch Laptop + Smartphone-Vorschau (wie HomePlatformShowcase) inkl. „Demoansicht mit Beispielwerten“ ersetzt. Formular unverändert.
+
 
 
 

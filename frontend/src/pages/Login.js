@@ -9,7 +9,8 @@ import { Clock, XCircle, ArrowUpRight, KeyRound } from 'lucide-react';
 import AuthShell from '@/components/editorial/AuthShell';
 import PasswordInput from '@/components/auth/PasswordInput';
 import DashboardShowcase from '@/components/editorial/DashboardShowcase';
-import TabletMockup from '@/components/editorial/TabletMockup';
+import LaptopMockup from '@/components/editorial/LaptopMockup';
+import PhoneMockup from '@/components/editorial/PhoneMockup';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -137,9 +138,21 @@ const Login = () => {
     <AuthShell
       wide
       showcase={
-        <TabletMockup>
-          <DashboardShowcase />
-        </TabletMockup>
+        <div className="w-full" data-testid="login-devices-mockup">
+          <div className="relative mx-auto w-full max-w-[640px] pb-[10%] pr-[12%]">
+            <LaptopMockup>
+              <DashboardShowcase canvasWidth={1280} canvasHeight={800} />
+            </LaptopMockup>
+            <PhoneMockup
+              src="/vorschau/depot-mobil"
+              title="Mobile Depotansicht (Demo)"
+              className="absolute bottom-0 right-0 z-10 w-[24%] min-w-[92px]"
+            />
+          </div>
+          <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/60" data-testid="login-demo-label">
+            Demoansicht mit Beispielwerten
+          </p>
+        </div>
       }
       brandPanel={
         <div className="relative z-10 max-w-md">
