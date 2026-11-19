@@ -777,6 +777,8 @@ Siehe `/app/memory/test_credentials.md`
 - Backlog: Krypto-Nachrichten füllen sich über die 15-Min-Crons; Synthese priorisiert Mehrquellen-Meldungen (Einzelquellen-Krypto evtl. langsamer).
 - 2026-11-19: Login-Seite (/login): Tablet-Vorschau im linken Bereich durch Laptop + Smartphone-Vorschau (wie HomePlatformShowcase) inkl. „Demoansicht mit Beispielwerten“ ersetzt. Formular unverändert.
 - 2026-11-19: Hinweiszeile unter Krypto-Nachrichten (Startseite) entfernt.
+- 2026-11-19: Bildzeile „Symbolbild: KI-generierte Illustration, Fröhlich Vermögensberatung GmbH“ in Startseiten-Marktnachrichten und Artikelseite ausgeblendet (Frontend; Backend-Feld bleibt).
+
 
 
 

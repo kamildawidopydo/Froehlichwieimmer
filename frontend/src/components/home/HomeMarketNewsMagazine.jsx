@@ -129,7 +129,6 @@ function LeadStory({ it }) {
           </Link>
           <SourceLink it={it} />
         </div>
-        {it.image_is_symbol && <p className="mt-4 text-[10.5px] text-bank-text-muted/80">{it.image_credit}</p>}
       </div>
     </article>
   );

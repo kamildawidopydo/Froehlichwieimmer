@@ -138,7 +138,6 @@ export default function MarketNewsArticlePage() {
               <NewsImage src={a.image_url} alt={a.image_is_symbol ? '' : a.title} eager className="aspect-[16/9] w-full" />
               {a.image_is_symbol && <SymbolBadge />}
             </div>
-            {a.image_credit && <figcaption className="mt-2 text-xs text-bank-text-soft" data-testid="article-image-credit">{a.image_credit}</figcaption>}
           </figure>
         )}
         <div className="mt-8"><ArticleBody a={a} /></div>
