@@ -118,7 +118,7 @@ const Footer = () => {
 
   return (
     <footer id="footer" data-hide-sticky-cta className="relative isolate">
-      <FooterBenefitsBand />
+      {!pathname.startsWith('/nachhaltige-aktien') && <FooterBenefitsBand />}
 
       <div className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#F3F9FD_0%,#E6F2FA_55%,#DCEDF8_100%)] text-bank-text" data-testid="footer-main">
         <img

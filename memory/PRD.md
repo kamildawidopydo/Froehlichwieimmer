@@ -769,3 +769,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Bild-Label
 - Overlay auf News-Bildern nur noch „Symbolbild“ (ohne „KI-generiert“). Hinweis „Bilder: Symbolbilder, KI-generiert“ im Fußtext des Nachrichtenbereichs bleibt.
+
+- 2026-11-19: Footer-Vorteilsleiste (Individuelle Betreuung / Unverbindlicher Vergleich / TÜV / Digitale Abwicklung) nur auf /nachhaltige-aktien ausgeblendet (Footer.js, pathname-Check). Andere Seiten unverändert.
+
