@@ -13,6 +13,11 @@ function Theme({ t, i, onPick }) {
       <div className={i % 2 ? 'lg:order-1' : ''} data-testid={`overview-${t.id}`}>
         <h3 className="font-display text-[1.6rem] leading-tight text-[#0B2D59]"><span className="mr-2 text-[#FF6500]">{t.letter}.</span>{t.title}</h3>
         <div className="mt-5">
+          {t.intro ? (
+            <div className="mb-5 space-y-3 text-[14.5px] leading-relaxed text-[#0B2D59]/80" data-testid="overview-intro-technologie">
+              {t.intro.map((p) => <p key={p}>{p}</p>)}
+            </div>
+          ) : null}
           {t.isRaw ? <RawMaterials /> : (
             <>
               <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -23,7 +28,7 @@ function Theme({ t, i, onPick }) {
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 border-l-2 border-[#FF6500] pl-4 text-[14px] leading-relaxed text-[#0B2D59]/80">{t.how}</p>
+              <p className="mt-5 border-l-2 border-[#FF6500] pl-4 text-[14px] leading-relaxed text-[#0B2D59]/80" data-testid={`overview-note-${t.id}`}>{t.how}</p>
             </>
           )}
         </div>

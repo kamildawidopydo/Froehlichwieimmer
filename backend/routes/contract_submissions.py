@@ -468,7 +468,7 @@ SUSTAINABLE_INTERESTS = {
     "Nachhaltige Aktien", "Erneuerbare Energien", "Seltene Erden & strategische Rohstoffe",
     "Batterien & Elektromobilität", "Recycling & Kreislaufwirtschaft", "Wasser & Infrastruktur",
     "Nachhaltige ETFs & Fonds", "Allgemeine Beratung",
-    "Nachhaltige Einzelaktien", "Lithium & Batterietechnologie", "Allgemeine Informationen",
+    "Nachhaltige Einzelaktien", "Lithium & Batterietechnologie", "Allgemeine Informationen", "Technologie & Innovation",
 }
 
 
@@ -477,7 +477,7 @@ class SustainableInquiryPayload(BaseModel):
     last_name: str = Field(..., min_length=1, max_length=80)
     email: EmailStr
     phone: Optional[str] = Field(None, max_length=40)
-    interests: List[str] = Field(default_factory=list, max_length=8)
+    interests: List[str] = Field(default_factory=list, max_length=9)
     message: Optional[str] = Field(None, max_length=3000)
     privacy_consent: bool
     website: Optional[str] = Field(None, max_length=200)

@@ -25,6 +25,7 @@ export default function NachhaltigeAktien() {
   const [preselect, setPreselect] = useState(null);
   const pickTheme = (t) => { setTheme(t); scrollToId('unternehmen'); };
   const inquire = () => { setPreselect({ label: THEME_INTEREST[theme], n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
+  const stockInterest = (name) => { setPreselect({ label: THEME_INTEREST.technologie, message: `Ich interessiere mich für Informationen zur Aktie von ${name}.`, n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   return (
     <div className="relative overflow-x-hidden bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_40%,#EFF9FF_100%)]" data-testid="nachhaltige-aktien-page">
       <PageMeta title="Nachhaltige Aktien mit Zukunft" description="Informationen zu börsennotierten Unternehmen aus Zukunftsbranchen und nachhaltigkeitsorientierten Anlageformen – mit Chancen, Risiken und unverbindlicher Kontaktmöglichkeit." path="/nachhaltige-aktien" />
@@ -55,13 +56,13 @@ export default function NachhaltigeAktien() {
       <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="themen-heading">
         <header className="mx-auto max-w-3xl text-center">
           <Eyebrow>Themenbereiche</Eyebrow>
-          <h2 id="themen-heading" className="mt-4 font-display text-[2rem] leading-tight text-[#0B2D59] sm:text-[2.5rem]">Sechs <span className="text-[#FF6500]">Zukunftsfelder</span></h2>
+          <h2 id="themen-heading" className="mt-4 font-display text-[2rem] leading-tight text-[#0B2D59] sm:text-[2.5rem]">Sieben <span className="text-[#FF6500]">Zukunftsfelder</span></h2>
         </header>
         <TopicGrid onPick={pickTheme} />
       </section>
 
       <OverviewSection onPick={pickTheme} />
-      <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} />
+      <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} onStock={stockInterest} />
       <ChancesRisks />
 
       <section className="relative mx-auto max-w-[1100px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="wissen-heading">

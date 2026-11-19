@@ -35,6 +35,12 @@ export const TOPICS = [
     points: ['Nachhaltigkeitsorientierte ETFs', 'ESG-Strategien', 'Diversifizierte Investmentfonds', 'Unterschiedliche Nachhaltigkeitsansätze'],
     more: 'Fonds und ETFs verfolgen verschiedene Methoden – etwa Ausschlusskriterien, Best-in-Class-Auswahl oder themenbezogene Ansätze. Maßgeblich sind die im Verkaufsprospekt und in den vorvertraglichen Informationen beschriebenen Kriterien; die Bezeichnung „nachhaltig“ allein sagt wenig über die tatsächliche Ausrichtung aus.',
   },
+  {
+    id: 'technologie', title: 'Technologie & Innovation', img: '/images/nachhaltig/technologie.webp', alt: 'Nahaufnahme einer blauen Leiterplatte mit Mikrochips',
+    short: 'Investieren in die Technologien von morgen – von künstlicher Intelligenz über Halbleiter bis zur Automatisierung.',
+    points: ['Künstliche Intelligenz', 'Halbleiter & Mikrochips', 'Robotik & Automatisierung', 'Energieeffiziente Technologien', 'Digitalisierung'],
+    more: 'Technologieunternehmen können Effizienzgewinne in vielen Branchen ermöglichen, sind aber nicht automatisch nachhaltig. Hohe Bewertungen, rascher technologischer Wandel, Wettbewerb und Exportbeschränkungen können zu erheblichen Kursschwankungen führen.',
+  },
 ];
 
 export const BASICS = [
@@ -48,5 +54,5 @@ export const BASICS = [
 
 export const INTERESTS = [
   'Nachhaltige Einzelaktien', 'Erneuerbare Energien', 'Seltene Erden & strategische Rohstoffe', 'Lithium & Batterietechnologie',
-  'Recycling & Kreislaufwirtschaft', 'Wasser & Infrastruktur', 'Nachhaltige ETFs & Fonds', 'Allgemeine Informationen',
+  'Recycling & Kreislaufwirtschaft', 'Wasser & Infrastruktur', 'Nachhaltige ETFs & Fonds', 'Allgemeine Informationen', 'Technologie & Innovation',
 ];

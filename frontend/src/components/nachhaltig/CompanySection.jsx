@@ -41,7 +41,7 @@ function Spark({ closes }) {
   );
 }
 
-function Quote({ q, currency }) {
+function Quote({ q, currency, native }) {
   if (!q?.closes?.length || q.closes.length < 2) return <p className="text-[12px] text-[#0B2D59]/50">Kursdaten derzeit nicht verfügbar</p>;
   const last = q.closes[q.closes.length - 1];
   const chg = ((last / q.closes[0]) - 1) * 100;
@@ -51,12 +51,15 @@ function Quote({ q, currency }) {
       <div className="leading-tight">
         <p className="text-[15px] font-semibold tabular-nums text-[#0B2D59]">{fmt.format(last)} {currency === 'EUR' ? '€' : currency}</p>
         <p className={`text-[12px] font-medium tabular-nums ${chg >= 0 ? 'text-[#137333]' : 'text-[#C62828]'}`}>{chg >= 0 ? '+' : ''}{fmt.format(chg)} % · 1 Monat</p>
+        {native && native !== 'EUR' ? <p className="text-[11px] text-[#0B2D59]/50" data-testid="company-fx-note">umgerechnet aus {native}</p> : null}
       </div>
     </div>
   );
 }
 
-function Company({ c, q, currency }) {
+const SHORT = { AMD: 'AMD', TSM: 'TSMC' };
+
+function Company({ c, q, currency, onStock }) {
   return (
     <article className="flex flex-col border-t border-[#0B2D59]/12 pt-6" data-testid={`company-${c.ticker}`}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF6500]">{c.sector}</p>
@@ -65,19 +68,25 @@ function Company({ c, q, currency }) {
       <p className="mt-3 text-[14px] leading-relaxed text-[#0B2D59]/80">{c.desc} {c.focus}</p>
       <dl className="mt-3 space-y-2 text-[13px] leading-relaxed">
         <div><dt className="font-semibold text-[#0B2D59]">Bezug zur Nachhaltigkeit</dt><dd className="text-[#0B2D59]/75">{c.esg}</dd></div>
+        {c.chance ? <div><dt className="font-semibold text-[#0B2D59]">Chancen</dt><dd className="text-[#0B2D59]/75">{c.chance}</dd></div> : null}
         <div><dt className="font-semibold text-[#0B2D59]">Wesentliche Risiken</dt><dd className="text-[#0B2D59]/75">{c.risk}</dd></div>
       </dl>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-        <Quote q={q} currency={currency} />
+        <Quote q={q} currency={currency} native={c.cur} />
         <Link to={`/aktien/${encodeURIComponent(c.symbol)}`} className="group inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#FF6500] hover:text-[#E85400]" data-testid={`company-link-${c.ticker}`}>
           Kursdetails <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       </div>
+      {onStock && c.themes.includes('technologie') ? (
+        <button type="button" onClick={() => onStock(SHORT[c.ticker] || c.name.split(' ')[0])} className="group mt-3 inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-[#0B2D59] transition-colors hover:text-[#FF6500]" data-testid={`company-interest-${c.ticker}`}>
+          Interesse an dieser Aktie <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </button>
+      ) : null}
     </article>
   );
 }
 
-export default function CompanySection({ theme = 'all', setTheme, onInquire }) {
+export default function CompanySection({ theme = 'all', setTheme, onInquire, onStock }) {
   const list = theme === 'all' ? COMPANIES : COMPANIES.filter((c) => c.themes.includes(theme));
   const [data, setData] = useState({ items: {}, currency: 'EUR' });
   useEffect(() => {
@@ -104,7 +113,7 @@ export default function CompanySection({ theme = 'all', setTheme, onInquire }) {
         <FilterBar theme={theme} setTheme={setTheme} />
         {theme === 'etf' ? <EtfInfo /> : (
           <Reveal key={theme} className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-            {list.map((c) => <Company key={c.symbol} c={c} q={data.items[c.symbol]} currency={data.currency} />)}
+            {list.map((c) => <Company key={c.symbol} c={c} q={data.items[c.symbol]} currency={data.currency} onStock={onStock} />)}
           </Reveal>
         )}
         <p className="mt-6 text-center text-[11.5px] text-[#0B2D59]/55">Die Zuordnung beschreibt das jeweilige Geschäftsfeld und ist keine Bestätigung einer bestimmten Nachhaltigkeitsbewertung. Mehrfachzuordnungen sind möglich.</p>

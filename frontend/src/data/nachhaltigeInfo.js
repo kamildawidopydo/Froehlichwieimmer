@@ -58,6 +58,22 @@ export const OVERVIEW = [
     ],
     how: 'Themen-ETFs können stark auf wenige Branchen konzentriert sein. Ein Blick in die Zusammensetzung, die Kosten und die Methodik lohnt sich vor jeder Entscheidung.',
   },
+  {
+    id: 'technologie', letter: 'G', title: 'Technologie & Innovation – Die Zukunft der Wirtschaft', img: '/images/nachhaltig/technologie.webp', alt: 'Nahaufnahme einer blauen Leiterplatte mit Mikrochips',
+    intro: [
+      'Technologische Innovationen verändern Wirtschaft und Gesellschaft. Künstliche Intelligenz, Halbleiter, Robotik und intelligente Infrastruktur schaffen neue Anwendungsmöglichkeiten in zahlreichen Branchen.',
+      'Börsennotierte Technologieunternehmen ermöglichen Anlegern, sich an diesen Entwicklungen zu beteiligen.',
+      'Dabei sollten neben wirtschaftlichen Perspektiven auch Unternehmensbewertungen, Risiken und nachvollziehbare Nachhaltigkeitsmerkmale berücksichtigt werden.',
+    ],
+    items: [
+      ['A. Künstliche Intelligenz', 'KI-Anwendungen · Energieeffiziente Rechenleistung · Industrielle KI · Automatisierte Datenanalyse'],
+      ['B. Halbleiter & Mikrochips', 'Halbleiterproduktion · Leistungselektronik · Chips für Elektromobilität · Industrielle Steuerungstechnik'],
+      ['C. Robotik & Automatisierung', 'Industrieroboter · Automatisierte Produktionsanlagen · Intelligente Fertigung · Effiziente Produktionsprozesse'],
+      ['D. Energieeffiziente Technologien', 'Intelligente Stromsteuerung · Effiziente Rechenzentren · Energiemanagement · Optimierung industrieller Anlagen'],
+      ['E. Digitalisierung & Infrastruktur', 'Industrielle Software · Intelligente Netzwerke · Digitale Infrastruktur · Vernetzte Produktionssysteme'],
+    ],
+    how: 'Investitionen in Technologieunternehmen können mit erheblichen Kursschwankungen verbunden sein. Technologische Entwicklungen, Wettbewerb, Bewertungen und regulatorische Veränderungen können die Geschäftsentwicklung beeinflussen. Ein Bezug zu Zukunftstechnologien bedeutet nicht automatisch, dass ein Unternehmen nachhaltig wirtschaftet.',
+  },
 ];
 
 export const ELEMENTS = [
@@ -90,7 +106,7 @@ export const COMPANIES = [
     desc: 'US-Hersteller von Photovoltaikmodulen.', focus: 'Dünnschicht-Solarmodule auf Basis von Cadmiumtellurid, Fertigung u. a. in den USA.',
     esg: 'Kerngeschäft ist die Produktion von Solarmodulen; das Unternehmen betreibt ein Rücknahme- und Recyclingprogramm für Module.',
     risk: 'Hohe Abhängigkeit von US-Förder- und Handelspolitik, Preisdruck durch Wettbewerber, Technologierisiko.' },
-  { symbol: 'SU.PA', themes: ['energie'], name: 'Schneider Electric SE', ticker: 'SU', exchange: 'Euronext Paris', sector: 'Energieeffizienz · Stromnetze',
+  { symbol: 'SU.PA', themes: ['energie', 'technologie'], name: 'Schneider Electric SE', ticker: 'SU', exchange: 'Euronext Paris', sector: 'Energieeffizienz · Stromnetze',
     desc: 'Französischer Konzern für Energiemanagement und Automatisierung.', focus: 'Elektrische Verteilung, Gebäude- und Industrieautomation, Software für Energiemanagement.',
     esg: 'Produkte und Software zur Steuerung und Senkung des Energieverbrauchs in Gebäuden, Rechenzentren und Industrie.',
     risk: 'Konjunkturabhängigkeit von Bau und Industrie, hohe Bewertung, Wechselkurs- und Integrationsrisiken bei Zukäufen.' },
@@ -126,15 +142,50 @@ export const COMPANIES = [
     desc: 'Spanischer Energieversorger.', focus: 'Stromerzeugung aus Wind, Sonne und Wasserkraft, Stromnetze in Europa und Amerika.',
     esg: 'Großer Anteil erneuerbarer Erzeugung und Netzgeschäft; betreibt daneben auch konventionelle Kraftwerke.',
     risk: 'Zins- und Regulierungsrisiken, hoher Investitionsbedarf, politische Eingriffe in Strompreise.' },
+  { symbol: 'NVDA', themes: ['technologie'], cur: 'USD', name: 'NVIDIA Corporation', ticker: 'NVDA', exchange: 'Nasdaq (USA)', sector: 'Technologie · KI-Chips',
+    desc: 'US-Entwickler von Grafikprozessoren und KI-Beschleunigern.', focus: 'GPUs und Recheninfrastruktur für Rechenzentren, KI-Software, Netzwerktechnik.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Das Unternehmen stellt die Energieeffizienz seiner Chips je Rechenleistung in den Vordergrund; der Gesamtstrombedarf von KI-Rechenzentren steigt jedoch deutlich.',
+    chance: 'Starke Nachfrage nach Recheninfrastruktur für künstliche Intelligenz.',
+    risk: 'Sehr hohe Bewertung, Abhängigkeit von wenigen Großkunden und Auftragsfertigern, Exportbeschränkungen.' },
+  { symbol: 'ASML.AS', themes: ['technologie'], cur: 'EUR', name: 'ASML Holding N.V.', ticker: 'ASML', exchange: 'Euronext Amsterdam', sector: 'Technologie · Halbleiterausrüstung',
+    desc: 'Niederländischer Hersteller von Lithografiesystemen für die Chipproduktion.', focus: 'EUV- und DUV-Lithografieanlagen, Mess- und Inspektionssysteme, Service.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Lithografie ermöglicht kleinere, sparsamere Chips; die Anlagen selbst haben einen hohen Energiebedarf.',
+    chance: 'Schlüsselstellung in der Fertigung modernster Halbleiter.',
+    risk: 'Zyklische Investitionen der Chipindustrie, Exportkontrollen, Abhängigkeit von wenigen Kunden.' },
+  { symbol: 'IFX.DE', themes: ['technologie'], cur: 'EUR', name: 'Infineon Technologies AG', ticker: 'IFX', exchange: 'Xetra (Frankfurt)', sector: 'Technologie · Leistungshalbleiter',
+    desc: 'Deutscher Halbleiterhersteller mit Sitz in Neubiberg.', focus: 'Leistungshalbleiter, Mikrocontroller und Sensoren für Automobil, Industrie und Energietechnik.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Leistungshalbleiter werden u. a. in Elektrofahrzeugen, Solar- und Windanlagen zur effizienten Stromwandlung eingesetzt.',
+    chance: 'Nachfrage aus Elektromobilität, erneuerbaren Energien und Rechenzentren.',
+    risk: 'Zyklische Halbleiternachfrage, Abhängigkeit von der Autoindustrie, Lagerbestandszyklen.' },
+  { symbol: 'SIE.DE', themes: ['technologie'], cur: 'EUR', name: 'Siemens AG', ticker: 'SIE', exchange: 'Xetra (Frankfurt)', sector: 'Technologie · Automatisierung',
+    desc: 'Deutscher Technologiekonzern mit Sitz in München.', focus: 'Industrieautomatisierung und -software, intelligente Infrastruktur, Mobilität.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Automatisierungs-, Gebäude- und Netztechnik kann den Energie- und Materialeinsatz in Industrie und Gebäuden senken.',
+    chance: 'Digitalisierung und Automatisierung der Industrie.',
+    risk: 'Konjunkturabhängigkeit, Wettbewerb im Softwaregeschäft, Integrationsrisiken bei Zukäufen.' },
+  { symbol: 'ABBN.SW', themes: ['technologie'], cur: 'CHF', name: 'ABB Ltd', ticker: 'ABBN', exchange: 'SIX Swiss Exchange', sector: 'Technologie · Elektrifizierung & Robotik',
+    desc: 'Schweizerisch-schwedischer Technologiekonzern.', focus: 'Elektrifizierung, Antriebstechnik, Prozessautomation und Robotik.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Effiziente Motoren, Antriebe und Ladetechnik können den Stromverbrauch in Industrie und Verkehr verringern.',
+    chance: 'Nachfrage nach Elektrifizierung und Automatisierung.',
+    risk: 'Konjunktur- und Wechselkursrisiken, Wettbewerb, Veränderungen im Konzernportfolio.' },
+  { symbol: 'AMD', themes: ['technologie'], cur: 'USD', name: 'Advanced Micro Devices, Inc.', ticker: 'AMD', exchange: 'Nasdaq (USA)', sector: 'Technologie · Prozessoren',
+    desc: 'US-Entwickler von Prozessoren und Grafikchips.', focus: 'CPUs und GPUs für PCs, Rechenzentren und KI-Anwendungen, Embedded-Chips.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Bezug zur Ressourceneffizienz: Das Unternehmen veröffentlicht Ziele zur Energieeffizienz seiner Prozessoren; die Fertigung erfolgt bei Auftragsfertigern.',
+    chance: 'Wachsende Nachfrage nach Rechenleistung für Rechenzentren und KI.',
+    risk: 'Intensiver Wettbewerb, hohe Bewertung, Abhängigkeit von Auftragsfertigern, Exportbeschränkungen.' },
+  { symbol: 'TSM', themes: ['technologie'], cur: 'USD', name: 'Taiwan Semiconductor Manufacturing Company Ltd.', ticker: 'TSM', exchange: 'NYSE (USA) · ADR, Heimatbörse Taipeh', sector: 'Technologie · Halbleiterfertigung',
+    desc: 'Weltgrößter Auftragsfertiger von Halbleitern mit Sitz in Taiwan.', focus: 'Fertigung von Chips für Kunden aus Computer-, Smartphone-, Auto- und KI-Branche.',
+    esg: 'Kein automatisch nachhaltiges Unternehmen. Die Chipfertigung benötigt viel Energie und Wasser; das Unternehmen berichtet über Maßnahmen zu Wasserrecycling und erneuerbarem Strom.',
+    chance: 'Führende Fertigungstechnologie für modernste Chips.',
+    risk: 'Geopolitische Risiken, hohe Investitionen, Kundenkonzentration. Kurs bezieht sich auf das US-Hinterlegungszertifikat (ADR).' },
 ];
 
 export const THEME_FILTERS = [
-  ['all', 'Alle'], ['energie', 'Energie'], ['rohstoffe', 'Rohstoffe'], ['batterien', 'Batterien'], ['recycling', 'Recycling'], ['wasser', 'Wasser'],
+  ['all', 'Alle'], ['energie', 'Energie'], ['rohstoffe', 'Rohstoffe'], ['batterien', 'Batterien'], ['recycling', 'Recycling'], ['wasser', 'Wasser'], ['technologie', 'Technologie'],
 ];
 
 export const THEME_INTEREST = {
   all: 'Nachhaltige Einzelaktien', energie: 'Erneuerbare Energien', rohstoffe: 'Seltene Erden & strategische Rohstoffe',
-  batterien: 'Lithium & Batterietechnologie', recycling: 'Recycling & Kreislaufwirtschaft', wasser: 'Wasser & Infrastruktur', etf: 'Nachhaltige ETFs & Fonds',
+  batterien: 'Lithium & Batterietechnologie', recycling: 'Recycling & Kreislaufwirtschaft', wasser: 'Wasser & Infrastruktur', etf: 'Nachhaltige ETFs & Fonds', technologie: 'Technologie & Innovation',
 };
 
 export const CHANCES = [

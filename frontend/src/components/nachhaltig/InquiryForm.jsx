@@ -18,8 +18,13 @@ export default function InquiryForm({ preselect }) {
   const [state, setState] = useState({ sending: false, error: '', done: false });
   useEffect(() => {
     const label = preselect?.label;
+    const note = preselect?.message;
     if (!label || !INTERESTS.includes(label)) return;
-    setForm((f) => (f.interests.includes(label) ? f : { ...f, interests: [...f.interests, label] }));
+    setForm((f) => ({
+      ...f,
+      interests: f.interests.includes(label) ? f.interests : [...f.interests, label],
+      message: !note || f.message.includes(note) ? f.message : (f.message.trim() ? `${f.message.trimEnd()}\n${note}` : note),
+    }));
   }, [preselect]);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const toggle = (i) => setForm((f) => ({ ...f, interests: f.interests.includes(i) ? f.interests.filter((x) => x !== i) : [...f.interests, i] }));
