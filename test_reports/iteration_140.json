@@ -1,0 +1,27 @@
+{
+  "summary": "Frontend-only test of the 19 unified stock cards on /nachhaltige-aktien. Everything passed except one minor text issue. Alle shows 19 cards. Filter counts: Energie 5, Rohstoffe 3, Batterien 2, Recycling 2, Wasser 2, Technologie 8; ETF unchanged. 17 logos load (naturalWidth>0 after scrolling into view). MP and FLNC show the text fallback (company-logo-text-MP 'MP Materials', -FLNC 'Fluence'). Every card has: full name, ticker · exchange, sector, company-quote with EUR price and 1-month change, company-spark, company-fx-note with correct currency plus Datenabruf timestamp, Unternehmensprofil, Geschäftsschwerpunkte, Mögliche Chancen (2 bullets), Wesentliche Risiken (3 bullets), Nachhaltigkeitsbezug, Kursdetails and Interesse buttons. Currency notes: VWS DKK, LYC AUD, ABBN CHF, all USD stocks 'aus USD', the rest 'Kurswährung: EUR'. company-note-TSM ADR note shown. Kursdetails links tested for VWS, LYC, MP, FLNC, UMI, XYL, IBE, NVDA, TSM; all open /aktien/{symbol} and load. Interest buttons (VWS, LYC, FLNC, UMI, XYL, NVDA, SU, MP, ALB, VIE, TSM) scroll to the form and check the right interest: VWS→1, LYC→2, FLNC→3, UMI→4, XYL→5, NVDA→8. SU checks Erneuerbare under Alle and Technologie & Innovation under the Technologie filter. ALB under Batterien checks Lithium; VIE under Wasser checks Wasser. Lines are appended after user-typed text, which is preserved. Re-clicking VWS adds no duplicate. Earlier checks stay. The form shows the name, email and privacy validation errors; nothing was submitted. 390px and 768px: no horizontal overflow, buttons clickable and working. Other page sections (intro, overview, chances-risks, process-steps, csr-strip) and the homepage load with no JS errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "NachhaltigeAktien stockInterest message", "issue": "Names ending in '.' produce a double period: 'Fluence Energy, Inc..', 'Xylem Inc..', 'MP Materials Corp..', 'Taiwan Semiconductor Manufacturing Company Ltd..' (also likely 'Inc..' for FSLR/NVDA/AMD)", "selector": "[data-testid='inquiry-message']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390px", "issues": ["The floating chat button sits over card text and buttons while scrolling (existing global FAB, not a blocker)"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In stockInterest (NachhaltigeAktien.jsx:28), avoid the double period, e.g. `${name}${name.endsWith('.') ? '' : '.'}`"
+  ],
+  "critical_code_review_comments": [
+    "CompanyCard List uses the item text as the React key. This is fine unless a card has duplicate bullets.",
+    "Logos use mixed paths (/logos/enr.svg, /logos/nvda.svg, /logos/ifx.svg, /logos/sie.svg vs /logos/nachhaltig/*). This works, but is inconsistent."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "99%"},
+  "seed_data_creation": "None; no inquiry submitted",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "inquiry-interest-{idx} follows the INTERESTS order: 0 Einzelaktien, 1 Erneuerbare, 2 Rohstoffe, 3 Batterien, 4 Recycling, 5 Wasser, 6 ETFs, 7 Allgemein, 8 Technologie. Logos are lazy-loaded; scroll each card into view first. The popup did not block clicks."
+}
