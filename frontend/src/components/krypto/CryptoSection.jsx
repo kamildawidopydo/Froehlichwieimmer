@@ -19,10 +19,12 @@ export default function CryptoSection() {
       .catch(() => setNews((s) => ({ ...s, loading: false })));
     load();
     const id = setInterval(load, 15 * 60000);
-    return () => clearInterval(id);
+    const t = window.location.hash === '#krypto' ? setTimeout(() => document.getElementById('krypto')?.scrollIntoView({ block: 'start' }), 600) : null;
+    return () => { clearInterval(id); clearTimeout(t); };
   }, []);
-  const left = news.items.slice(0, 5);
-  const mid = news.items.slice(5, 10);
+  const half = Math.ceil(Math.min(news.items.length, 10) / 2);
+  const left = news.items.slice(0, half);
+  const mid = news.items.slice(half, 10);
   return (
     <section id="krypto" className="relative scroll-mt-20 overflow-hidden py-16 sm:py-20" aria-labelledby="krypto-heading" data-testid="crypto-section">
       <SectionWaves />

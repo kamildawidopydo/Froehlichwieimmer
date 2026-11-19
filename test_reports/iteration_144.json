@@ -1,0 +1,36 @@
+{
+  "summary": "Tested the new home page crypto section 'Kryptowährungen im Überblick', its backend endpoints and the detail page. Backend: 13/13 pytest pass (quotes for 8 coins in EUR, charts for 6 ranges with 400 on an invalid range, crypto-news list with no duplicates and crypto titles only, detail 200/404, limit validation 422, image 404). Frontend desktop 1920: the section sits between home-dividenden-blick and home-product-wizard. Heading and subtitle are exact. Three columns (news col1 x=328, col2 x=770, market aside x=1212, 380px). 4 real news items (CoinDesk, Tagesschau, Handelsblatt, EZB), each with an AI symbol image, date, topic, title, summary, 'Quelle: …' and 'Nachricht lesen'. col-2 is empty because only 4 articles exist (expected). Charts BTC/ETH/SOL/XRP show € price, change %, sparkline and timestamps. Each range click (1W/1M/3M/6M/1J/1T) sends exactly one request to /charts?range=X, sets aria-selected and changes the values. The table has 8 rows with green/red 24h change matching the sign, plus the 'letzter Datenabruf' text. The risk notice text is exact. No 'Kaufen' in the section. The detail page shows meta, title, image (naturalWidth 960), Zusammenfassung/Hintergrund labels and a source link (target=_blank). The back button goes to /#krypto. An unknown slug shows crypto-news-detail-missing. Mobile 390: no horizontal overflow (scrollWidth 390); order is news, then charts, table and risk notice, all stacked at 350px width. Regression: home sections and footer render, /login loads, /nachhaltige-aktien renders without the crypto section, no page errors. The 60s auto refresh was checked in code (setInterval 60000 in CryptoTable and CryptoCharts), not by waiting 60s in the browser.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/crypto/charts?range=1d", "issue": "'1T' uses yfinance period=1d (data since the current UTC day start), not a rolling 24h window. The BTC chart showed +1,38 % for 1T while the table's 24h change for the same coin showed -0,47 %. This contradiction can confuse users. Consider period '2d' with the series cut to the last 24h, or reuse the 5d/15m series cut to the last 24h."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "KryptoNewsDetail back button / Home.js", "issue": "'Zurück zur Hauptseite' goes to /#krypto, but the page stays at scrollY=0: the section is about 19600px down on desktop and 44400px down on mobile. Opening /#krypto directly also does not scroll. Home.js only handles hash '#produkt-uberblick' (line 71). Add a scroll to #krypto when location.hash === '#krypto', ideally after the lazy sections have rendered or with a retry.", "selector": "[data-testid='crypto-news-detail-back']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home crypto section (desktop)", "issues": ["With only 4 articles, crypto-news-col-2 is empty, leaving a blank middle column on xl. Expected per brief while the pipeline fills up. Optionally split items evenly (ceil(n/2)) so both columns are used while fewer than 10 exist."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_crypto_section_iter144.py", "/app/test_reports/pytest/iter144_crypto.xml"],
+  "action_items": [
+    "Make /#krypto scroll to the crypto section (Home.js hash handling), so 'Zurück zur Hauptseite' brings the user back to the section",
+    "Optional: align the 1T chart change with the rolling 24h change in the table (or label it 'seit Tagesbeginn')",
+    "Optional: distribute news across both columns when fewer than 10 items exist"
+  ],
+  "critical_code_review_comments": [
+    "crypto_market.py: the in-memory _cache/_locks grow per key but are bounded (8 coins x few ranges). OK.",
+    "crypto_market.py: on yfinance failure with no cache, the item returns available:false. The UI handles this (crypto-chart-missing / crypto-row-missing). Good, no fabricated values.",
+    "CryptoCharts: the loading state is set on every range change; AbortController is used correctly.",
+    "news_crypto.py: the list endpoint calls ensure_image per item on every request. Confirm it is idempotent and non-blocking (it appears to be a background schedule)."
+  ],
+  "updated_files": ["/app/backend/tests/test_crypto_section_iter144.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "95% (1 medium UX issue: /#krypto anchor not scrolled)"},
+  "seed_data_creation": "None. No DB writes.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Bypass the visitor gate with add_init_script, setting localStorage 'kapitalmitte_visitor_profile' ({residence:'DE',role:'privatperson',isUsPerson:false,...}) and 'kapitalmitte_cookie_consent' ({preferences:{...all true}}). Clicking welcome-skip-to-privacy + visitor-accept-btn did not dismiss the gate reliably. Only 4 crypto articles exist at the moment. The system date is Nov 2026."
+}

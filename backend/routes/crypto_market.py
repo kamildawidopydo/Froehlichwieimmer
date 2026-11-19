@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/content/crypto", tags=["crypto-market"])
 COINS = [("BTC", "Bitcoin"), ("ETH", "Ethereum"), ("SOL", "Solana"), ("XRP", "XRP"),
          ("ADA", "Cardano"), ("LTC", "Litecoin"), ("LINK", "Chainlink"), ("AVAX", "Avalanche")]
 CHART_COINS = ["BTC", "ETH", "SOL", "XRP"]
-RANGES = {"1d": ("1d", "5m", 60), "1w": ("7d", "1h", 300), "1mo": ("1mo", "1d", 1800),
+RANGES = {"1d": ("5d", "15m", 60), "1w": ("7d", "1h", 300), "1mo": ("1mo", "1d", 1800),
           "3mo": ("3mo", "1d", 3600), "6mo": ("6mo", "1d", 3600), "1y": ("1y", "1d", 7200)}
 QUOTE_TTL = 60
 _cache: Dict[str, Dict[str, Any]] = {}
@@ -83,6 +83,9 @@ async def crypto_charts(range: str = Query(default="1mo")) -> Dict[str, Any]:
     items = []
     for code, s in zip(CHART_COINS, res):
         pts = (s or {}).get("points") or []
+        if range == "1d" and pts:
+            cut = _ts(pts[-1]) - timedelta(hours=24)
+            pts = [p for p in pts if _ts(p) >= cut]
         if len(pts) < 2:
             items.append({"symbol": code, "name": names[code], "available": False})
             continue
