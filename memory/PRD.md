@@ -778,6 +778,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-19: Login-Seite (/login): Tablet-Vorschau im linken Bereich durch Laptop + Smartphone-Vorschau (wie HomePlatformShowcase) inkl. „Demoansicht mit Beispielwerten“ ersetzt. Formular unverändert.
 - 2026-11-19: Hinweiszeile unter Krypto-Nachrichten (Startseite) entfernt.
 - 2026-11-19: Bildzeile „Symbolbild: KI-generierte Illustration, Fröhlich Vermögensberatung GmbH“ in Startseiten-Marktnachrichten und Artikelseite ausgeblendet (Frontend; Backend-Feld bleibt).
+- 2026-11-19: „Aktien mit Potenzial“ (Startseite) um Nachrichtenspalte rechts erweitert (65/35 ab xl, darunter auf kleineren Breiten). Backend routes/news_potenzial.py (/api/content/potenzial-news[?symbol], /item/{slug} mit LLM-Einordnung „Bedeutung/Branche“ gecacht in potenzial_news_analysis, /image/{aid}); Titel-Matching auf 11 Unternehmen, Filter gegen Schnäppchen-/Marktberichte, Dedupe (Titel + gleicher Tag/Unternehmen). Frontend components/home/PotenzialNews.jsx (Unternehmensfilter, „Weitere Aktien-Nachrichten“), Seite /aktien-nachrichten/:slug. Tabellen-Klick unverändert. Test: iteration_145.
+
 
 
 

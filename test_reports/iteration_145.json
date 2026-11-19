@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the 'Aktien mit Potenzial' news column (PotenzialNews) and the /aktien-nachrichten/:slug detail page from end to end. Backend: 12/12 pytest passed (list, pagination, symbol filter, lowercase symbol, invalid symbol 400, limit bounds 422, item detail, unknown slug 404, webp image, unknown image 404). Frontend: at 1920px the table (11 rows) and news column sit side by side (table 853px, news 459px, about 65/35). At 1024, 768 and 390px the news column stacks below the table with no horizontal overflow. The column shows 5 items, each with a title link, a 'date | company · source' line and a 'Nachricht lesen' link. 'Weitere Aktien-Nachrichten' added items inline (5 -> 10 -> 14) with no navigation and no duplicate ids. The button disappears when has_more is false. Filter: Rheinmetall shows only Rheinmetall items. SAP has no news right now, so the empty text showed correctly. 'Alle Unternehmen' resets to 5. The disclaimer text is correct. The 'Aktien vergleichen' CTA links to /comparison. Clicking a table row still goes to /aktien/RHM. On the detail page the title, meta (company · date · Quelle: Golem), Zusammenfassung and Hintergrund render. The pending analysis text shows first, then the LLM analysis appears through the auto-refetch within 40s. The source link opens externally (_blank). The stock link goes to /aktien/MSFT. The back button goes to /#home-stock-research and scrolls to the section (section top at y≈0). An unknown slug shows potenzial-detail-missing. Regression: crypto-section and the stock section render on home; /login and /nachhaltige-aktien load with no error boundary.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/potenzial-news", "issue": "Same story listed twice on 2026-11-05: 'Rheinmetall senkt Prognose, Hensoldt hebt an' (WiWo) and 'Rheinmetall wächst deutlich, dämpft aber die Erwartungen' (Handelsblatt). The token dedup does not catch reworded titles."},
+      {"endpoint": "/api/content/potenzial-news", "issue": "Some items are general market reports, not company news, but match on the company name, e.g. 'DAX gibt zum Wochenstart nach: ... Apple-Zahlen', 'DAX vor US-Zwischenwahlen unter Druck – Apple-Ausblick ...' and 'KI-Branche zwischen Hoffnung und Zweifel: Anthropic-Prospekt und Google-Zahlen'. Consider down-ranking titles that start with DAX or Börse."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home news column", "issues": ["The thumbnails are generic office or factory 'Symbolbild' scenes, e.g. a factory floor for the Nvidia CEO story. Acceptable, but not specific to the company."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_potenzial_news_iter145.py", "/app/test_reports/pytest/pytest_iter145.xml"],
+  "action_items": [
+    "Optional: tighten dedup for same-day stories about the same company (e.g. compare same symbol + same day + shared key tokens).",
+    "Optional: filter or down-rank general market reports (DAX/Börse) that only mention a company in passing."
+  ],
+  "critical_code_review_comments": [
+    "PotenzialNews.jsx: the 15-minute interval calls load(0,false). This replaces the list and silently drops items a user loaded with 'Weitere'. A race is also possible if the filter changes while a load-more request is still running; there is no abort or stale guard.",
+    "PotenzialNews.jsx: a failed fetch on first load shows the empty-state text 'Aktuell liegen keine neuen Unternehmensmeldungen vor.' instead of an error state.",
+    "news_potenzial.py: the item endpoint does not apply MAX_AGE_DAYS, so old slugs stay reachable. This is probably intended.",
+    "news_potenzial.py: _matching scans up to 400 docs with a regex on every list request and does not cache. That is fine at current volume, but consider a short TTL cache.",
+    "The LLM model is set to 'claude-sonnet-5'. It worked: analysis was generated successfully."
+  ],
+  "updated_files": ["/app/backend/tests/test_potenzial_news_iter145.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only testing. Opening detail pages triggers the app's own async image and analysis generation (potenzial_news_images / potenzial_news_analysis), as designed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Bypass the visitor gate with page.context.add_init_script that sets localStorage 'kapitalmitte_visitor_profile' ({residence:'DE',role:'privatperson',isUsPerson:false,version:'1.0'}) and 'kapitalmitte_cookie_consent' ({preferences:{necessary,preferences,statistics,marketing:true},version:'1.0'}), then page.reload(). There are currently 14 potenzial news items in total (has_more becomes false after 2 load-more clicks). SAP has 0 items, which is useful for testing the empty state. The system date is Nov 2026."
+}

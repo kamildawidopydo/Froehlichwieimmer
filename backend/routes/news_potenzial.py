@@ -40,9 +40,12 @@ _ANY = "|".join(v[1] for v in COMPANIES.values())
 _NOISE = re.compile(r"rabatt|aktionspreis|angebot|deal\b|schnäppchen|prime day|black friday|erhältlich|gutschein|healthineers|siemens energy", re.I)
 
 
+_MARKET = re.compile(r"^(?:DAX|MDAX|Dow|Nasdaq|Wall Street|Börse|Asiens Börsen|Aktienmärkte|Märkte|KI-Branche)\b|\bDAX\b", re.I)
+
+
 def _symbols_of(d: dict) -> List[str]:
     title = d.get("title") or ""
-    if _NOISE.search(title):
+    if _NOISE.search(title) or _MARKET.search(title):
         return []
     return [s for s, rx in _RX.items() if rx.search(title)]
 
@@ -53,7 +56,7 @@ async def _matching(symbol: Optional[str]) -> List[tuple]:
          "title": {"$regex": _ANY, "$options": "i"}}
     proj = {"title": 1, "subtitle": 1, "summary": 1, "slug": 1, "source_names": 1, "source_urls": 1, "published_at": 1}
     docs = await _db.news_articles.find(q, proj).sort("published_at", -1).limit(400).to_list(400)
-    out, seen = [], []
+    out, seen, seen_sym_day = [], [], set()
     for d in docs:
         syms = _symbols_of(d)
         if symbol:
@@ -61,9 +64,10 @@ async def _matching(symbol: Optional[str]) -> List[tuple]:
         if not syms or not d.get("source_urls") or not d.get("slug"):
             continue
         toks, day = _tokens(d.get("title") or ""), (_iso(d.get("published_at")) or "")[:10]
-        if _is_dup(toks, day, seen):
+        if _is_dup(toks, day, seen) or (syms[0], day) in seen_sym_day:
             continue
         seen.append((toks, day))
+        seen_sym_day.add((syms[0], day))
         out.append((d, syms[0]))
     return out
 
