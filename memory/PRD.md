@@ -717,3 +717,8 @@ Siehe `/app/memory/test_credentials.md`
 
 
 
+## 2026-11-19 — Footer-Anpassungen + WWF-Bereich
+- Awards: GfQ/F.A.Z. gelöscht; FOCUS MONEY + kununu in FooterTrustBadges-Reihe (alle Seiten), AwardsSection nicht mehr eingebunden; TLS-1.3-Pill entfernt.
+- WWF: footer/WwfSection.jsx nur auf "/" am Ende von footer-main direkt über rechtlicher Leiste. Kein offizielles WWF-Logo (keine Freigabe) → Text „WWF Deutschland". Panda-Foto Unsplash lokal /images/csr/wwf-panda.webp. Button → https://www.wwf.de/ (neuer Tab). Hinweis „Unabhängige Vorstellung · Keine bezahlte Kooperation".
+
+
