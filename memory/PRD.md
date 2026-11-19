@@ -731,3 +731,6 @@ Siehe `/app/memory/test_credentials.md`
 - Backend POST /api/sustainable-inquiry (contract_submissions.py): Pflichtfelder, EmailStr, Honeypot `website`, Rate-Limit 3/min, Consent-Pflicht, Interessen-Whitelist, speichert in contact_messages (source=nachhaltige-aktien), Mail an _admin_target() via Emergent-Mail; Erfolg nur bei Provider-ID, sonst 502. Real getestet (handed_to_provider), Testdatensatz gelöscht.
 
 
+
+## 2026-11-19 — Projektleiste auf /nachhaltige-aktien
+- Bestehende WwfSection (WWF/UNICEF/Ärzte ohne Grenzen) zusätzlich am Seitenende von NachhaltigeAktien.jsx (hellblau #EAF3FC, testid nachhaltig-csr-strip). Startseite/Footer/Nav unverändert. Desktop-Höhe 181px, mobil untereinander.

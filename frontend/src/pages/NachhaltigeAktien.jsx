@@ -3,6 +3,7 @@ import PageMeta from '@/components/PageMeta';
 import SectionWaves from '@/components/home/SectionWaves';
 import TopicGrid from '@/components/nachhaltig/TopicGrid';
 import InquiryForm from '@/components/nachhaltig/InquiryForm';
+import WwfSection from '@/components/footer/WwfSection';
 import { BASICS } from '@/data/nachhaltigeAktien';
 
 const Eyebrow = ({ children }) => (
@@ -76,6 +77,10 @@ export default function NachhaltigeAktien() {
           </p>
         </div>
       </section>
+
+      <div className="bg-[#EAF3FC] pt-6" data-testid="nachhaltig-csr-strip">
+        <WwfSection />
+      </div>
     </div>
   );
 }
