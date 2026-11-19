@@ -28,6 +28,7 @@ SCENES = {
     "technologie": ["a semiconductor cleanroom with silicon wafers", "a modern data center hall with server racks", "industrial robot arms on an assembly line", "a macro view of a microchip on a wafer", "an automated factory floor with conveyor systems"],
     "recycling": ["a modern recycling plant with sorting lines", "battery cells being dismantled for recycling", "bales of sorted recyclable materials", "recovered metal granulate in an industrial facility"],
     "wasser": ["water treatment basins seen from above", "modern water pumps and pipes in a utility plant", "a membrane filtration facility", "a reservoir with water infrastructure"],
+    "batterien": ["rows of grid battery storage containers", "battery cell production line in a factory", "electric vehicle charging stations in a parking area", "battery modules being assembled"],
     "aktien": ["a modern sustainable office building with green facade", "a calm financial district at morning", "a sober stock exchange trading floor without screens text", "a corporate campus with solar roofs"],
 }
 

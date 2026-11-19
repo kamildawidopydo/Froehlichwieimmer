@@ -1,7 +1,7 @@
 import React from 'react';
 import { getApiBase } from '@/lib/apiBase';
 
-const TOPIC_IMG = { aktien: 'etf', energie: 'energie', rohstoffe: 'rohstoffe', technologie: 'technologie', recycling: 'recycling', wasser: 'wasser' };
+const TOPIC_IMG = { aktien: 'etf', energie: 'energie', rohstoffe: 'rohstoffe', technologie: 'technologie', recycling: 'recycling', wasser: 'wasser', batterien: 'emobilitaet' };
 
 export const fmtNewsDate = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
 

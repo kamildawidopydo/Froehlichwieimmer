@@ -85,12 +85,12 @@ export default function NachhaltigeNewsDetail() {
               </div>
               {n.related.length ? (
                 <div className="mt-8 border-t border-[#0B2D59]/10 pt-6" data-testid="news-detail-related">
-                  <p className="font-display text-[1.2rem] text-[#0B2D59]">Passende Aktie entdecken</p>
+                  <p className="font-display text-[1.2rem] text-[#0B2D59]">Passende Aktie ansehen</p>
                   <ul className="mt-3 space-y-2">
                     {n.related.map((r) => (
                       <li key={r.symbol}>
                         <Link to={`/aktien/${encodeURIComponent(r.symbol)}`} className="group inline-flex items-center gap-1 text-[14px] font-semibold text-[#FF6500] hover:text-[#E85400]" data-testid={`news-related-${r.symbol}`}>
-                          {r.name} – Unternehmensprofil ansehen <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                          {r.name} – Kursdetails ansehen <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                         </Link>
                       </li>
                     ))}

@@ -13,12 +13,12 @@ function LogoMark({ c }) {
   return <img src={c.logo} alt={`Logo ${c.brand}`} onError={() => setFailed(true)} loading="lazy" className="h-7 w-auto max-w-[120px] object-contain object-left" data-testid={`company-logo-${c.ticker}`} />;
 }
 
-function Spark({ closes }) {
+export function Spark({ closes, className = 'h-10 w-full' }) {
   const min = Math.min(...closes); const max = Math.max(...closes); const span = max - min || 1;
   const pts = closes.map((v, i) => `${(i / (closes.length - 1)) * 100},${28 - ((v - min) / span) * 26}`).join(' ');
   const up = closes[closes.length - 1] >= closes[0];
   return (
-    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-10 w-full" aria-hidden data-testid="company-spark">
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className={className} aria-hidden data-testid="company-spark">
       <polyline points={pts} fill="none" stroke={up ? '#137333' : '#C62828'} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
     </svg>
   );

@@ -48,18 +48,42 @@ BRANDS = [
 ]
 _BRANDS = [(re.compile(rx, re.I), s, n) for rx, s, n in BRANDS]
 
+
+def _related(text: str) -> List[Dict[str, str]]:
+    out, seen = [], set()
+    for rx, sym, name in _BRANDS:
+        if sym not in seen and rx.search(text):
+            seen.add(sym)
+            out.append({"symbol": sym, "name": name})
+    return out[:4]
+
+
+def _balanced(matches: List[tuple], n: int) -> List[tuple]:
+    buckets: Dict[str, List[tuple]] = {}
+    for m in matches:
+        buckets.setdefault(m[1], []).append(m)
+    picked: List[tuple] = []
+    while len(picked) < n and any(buckets.values()):
+        for key in list(buckets):
+            if buckets[key] and len(picked) < n:
+                picked.append(buckets[key].pop(0))
+    ids = {id(m) for m in picked}
+    head = sorted(picked, key=lambda m: _iso(m[0].get("published_at")) or "", reverse=True)
+    return head + [m for m in matches if id(m) not in ids]
+
 MAX_AGE_DAYS = 90
 
 TOPICS: Dict[str, str] = {
     "rohstoffe": r"seltene[n]? erden|lithium|kupfer|graphit|kobalt|strategische rohstoff|rohstoffversorgung|rohstoffsicherheit",
     "recycling": r"recycling|kreislaufwirtschaft|wiederverwert|rohstoffrückgewinn",
     "wasser": r"wasserversorg|wassertechn|wasseraufbereit|wasserwirtschaft|wasserknapp|wasserinfrastruktur|abwasser|trinkwasser|umwelttechn|ressourceneffizien",
-    "energie": r"erneuerbar|windkraft|windpark|windenergie|offshore-wind|solar|photovoltaik|stromnetz|netzausbau|energiespeicher|batteriespeicher|wasserstoff|energiewende|ökostrom",
+    "batterien": r"batterie|akku|energiespeicher|zellfertigung|ladeinfrastruktur|ladesäule|ladestation",
+    "energie": r"erneuerbar|windkraft|windpark|windenergie|offshore-wind|solar|photovoltaik|stromnetz|netzausbau|wasserstoff|energiewende|ökostrom",
     "technologie": r"halbleiter|chipfabrik|chipgeschäft|robotik|industrieroboter|energieeffizien|rechenzentr\w*.*(strom|energie|umwelt|ressourc|wasser)|(strom|energie|umwelt|ressourc|wasser)\w*.*rechenzentr",
     "aktien": r"nachhaltige[nr]? (investition|geldanlage|anlage|fonds|aktie|finanz|rohstoff)|\besg\b|klimaneutral|dekarbonis|grüne anleihe|green bond|nachhaltigkeitsbericht|nachhaltigkeitsstrateg",
 }
 TOPIC_LABELS = {
-    "aktien": "Nachhaltige Aktien", "energie": "Erneuerbare Energien", "rohstoffe": "Rohstoffe",
+    "aktien": "Nachhaltige Aktien", "energie": "Erneuerbare Energien", "rohstoffe": "Rohstoffe", "batterien": "Batterien & Speicher",
     "technologie": "Technologie & Innovation", "recycling": "Recycling", "wasser": "Wasser",
 }
 _COMPILED = {k: re.compile(v, re.I) for k, v in TOPICS.items()}
@@ -130,7 +154,11 @@ async def sustainable_news(
     if topic != "all" and topic not in TOPICS:
         raise HTTPException(400, detail="Unbekannte Kategorie")
     matches = await _matching_docs(topic)
+    if topic == "all":
+        matches = _balanced(matches, 12)
     page = matches[offset:offset + limit]
+    texts = {x["_id"]: f"{x.get('title') or ''} {x.get('subtitle') or ''} {x.get('content') or ''}" for x in await _db.news_articles.find(
+        {"_id": {"$in": [d["_id"] for d, _ in page]}}, {"title": 1, "subtitle": 1, "content": 1}).to_list(len(page) or 1)}
     states = await image_states(_IMG, [str(d["_id"]) for d, _ in page])
     items = []
     for d, key in page:
@@ -143,6 +171,7 @@ async def sustainable_news(
             "image": _image_url(aid, states.get(aid)),
             "source_name": names[0] if names else None, "source_url": d["source_urls"][0],
             "published_at": _iso(d.get("published_at")), "topic": key, "topic_label": TOPIC_LABELS[key],
+            "related": _related(texts.get(d["_id"], "")),
         })
     return {"items": items, "has_more": len(matches) > offset + limit}
 
@@ -157,12 +186,7 @@ async def sustainable_news_item(slug: str) -> Dict[str, Any]:
     aid = str(d["_id"])
     state = (await image_states(_IMG, [aid])).get(aid)
     ensure_image(_IMG, d, key, state)
-    text = f"{title} {d.get('subtitle') or ''} {d.get('content') or ''}"
-    related, seen_syms = [], set()
-    for rx, sym, name in _BRANDS:
-        if sym not in seen_syms and rx.search(text):
-            seen_syms.add(sym)
-            related.append({"symbol": sym, "name": name})
+    related = _related(f"{title} {d.get('subtitle') or ''} {d.get('content') or ''}")
     names = d.get("source_names") or []
     urls = d.get("source_urls") or []
     return {
@@ -171,7 +195,7 @@ async def sustainable_news_item(slug: str) -> Dict[str, Any]:
         "published_at": _iso(d.get("published_at")), "topic": key, "topic_label": TOPIC_LABELS[key],
         "image": _image_url(aid, state),
         "sources": [{"name": names[i] if i < len(names) else "Originalquelle", "url": u} for i, u in enumerate(urls)],
-        "related": related[:4],
+        "related": related,
     }
 
 

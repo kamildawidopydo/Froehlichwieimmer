@@ -208,7 +208,7 @@ _PERIODS_PER_YEAR = {"1d": 252, "1wk": 52, "1mo": 12}
 _SUFFIX_CCY = {
     "DE": "EUR", "F": "EUR", "PA": "EUR", "MI": "EUR", "AS": "EUR", "MC": "EUR", "BR": "EUR",
     "VI": "EUR", "HE": "EUR", "LS": "EUR", "IR": "EUR", "ST": "SEK", "L": "GBp", "SW": "CHF",
-    "CO": "DKK", "OL": "NOK", "TO": "CAD", "HK": "HKD", "T": "JPY",
+    "CO": "DKK", "OL": "NOK", "TO": "CAD", "HK": "HKD", "T": "JPY", "AX": "AUD",
 }
 
 

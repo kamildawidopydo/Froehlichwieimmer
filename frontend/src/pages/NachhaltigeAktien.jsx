@@ -6,6 +6,7 @@ import InquiryForm from '@/components/nachhaltig/InquiryForm';
 import WwfSection from '@/components/footer/WwfSection';
 import CompanySection from '@/components/nachhaltig/CompanySection';
 import NewsSection from '@/components/nachhaltig/NewsSection';
+import MarketOverview from '@/components/nachhaltig/MarketOverview';
 import ChancesRisks from '@/components/nachhaltig/ChancesRisks';
 import { BASICS } from '@/data/nachhaltigeAktien';
 import { THEME_INTEREST } from '@/data/nachhaltigeInfo';
@@ -34,6 +35,7 @@ export default function NachhaltigeAktien() {
       <PageMeta title="Nachhaltige Aktien mit Zukunft" description="Informationen zu börsennotierten Unternehmen aus Zukunftsbranchen und nachhaltigkeitsorientierten Anlageformen – mit Chancen, Risiken und unverbindlicher Kontaktmöglichkeit." path="/nachhaltige-aktien" />
 
       <div className="pt-12 sm:pt-16"><NewsSection /></div>
+      <MarketOverview onInquire={() => { setPreselect({ label: THEME_INTEREST.all, n: Date.now() }); scrollToId('nachhaltig-kontakt'); }} />
       <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} onStock={stockInterest} />
       <ChancesRisks />
 

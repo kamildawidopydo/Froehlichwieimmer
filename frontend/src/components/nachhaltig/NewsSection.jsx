@@ -6,8 +6,9 @@ import { SectionHead } from '@/components/nachhaltig/Eyebrow';
 import { getApiBase } from '@/lib/apiBase';
 import { NewsThumb, fmtNewsDate } from '@/components/nachhaltig/NewsThumb';
 
-const FILTERS = [['all', 'Alle'], ['aktien', 'Aktien'], ['energie', 'Energie'], ['rohstoffe', 'Rohstoffe'], ['technologie', 'Technologie'], ['recycling', 'Recycling'], ['wasser', 'Wasser']];
+const FILTERS = [['all', 'Alle'], ['aktien', 'Aktien'], ['energie', 'Energie'], ['rohstoffe', 'Rohstoffe'], ['batterien', 'Batterien'], ['technologie', 'Technologie'], ['recycling', 'Recycling'], ['wasser', 'Wasser']];
 const PAGE = 6;
+const FIRST = 12;
 const STORE = 'nachhaltig-news-state';
 
 function readStore() {
@@ -33,6 +34,11 @@ function NewsItem({ n, onOpen }) {
           <Link to={`/nachhaltige-aktien/nachrichten/${n.slug}`} onClick={onOpen} className="group inline-flex items-center gap-1 text-[13px] font-semibold text-[#FF6500] hover:text-[#E85400]" data-testid="news-read-link">
             Nachricht lesen <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
+          {n.related?.[0] ? (
+            <Link to={`/aktien/${encodeURIComponent(n.related[0].symbol)}`} className="group inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0B2D59] hover:text-[#FF6500]" data-testid={`news-stock-link-${n.related[0].symbol}`}>
+              Passende Aktie ansehen: {n.related[0].name} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          ) : null}
         </div>
       </div>
     </article>
@@ -43,7 +49,7 @@ export default function NewsSection() {
   const saved = readStore();
   const [topic, setTopic] = useState(saved.topic || 'all');
   const [state, setState] = useState({ items: [], hasMore: false, loading: true, error: false });
-  const [initialCount] = useState(saved.count || PAGE);
+  const [initialCount] = useState(Math.max(saved.count || 0, FIRST));
   const [status, setStatus] = useState(null);
   useEffect(() => {
     fetch(`${getApiBase()}/api/content/sustainable-news/status`).then((r) => (r.ok ? r.json() : null)).then(setStatus).catch(() => setStatus(null));
