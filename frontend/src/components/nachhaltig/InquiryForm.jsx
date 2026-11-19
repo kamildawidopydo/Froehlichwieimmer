@@ -78,7 +78,7 @@ export default function InquiryForm() {
       {state.error ? <p className="text-[14px] font-medium text-[#C62828]" role="alert" data-testid="inquiry-error">{state.error}</p> : null}
       <div className="flex justify-center pt-2">
         <button type="submit" disabled={state.sending} className="group inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[linear-gradient(90deg,#FF7A1F_0%,#FF6500_55%,#E85400_100%)] px-8 text-[15px] font-semibold text-[#FFFFFF] transition-[transform,filter] duration-300 hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60" data-testid="inquiry-submit">
-          {state.sending ? 'Wird gesendet…' : 'Beratung anfragen'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          {state.sending ? 'Wird gesendet…' : 'Beratung anfragen'}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </button>
       </div>
       <p className="text-center text-[12px] text-[#0B2D59]/55">* Pflichtfelder · Unverbindliche Anfrage, es werden keine Aufträge oder Verträge ausgelöst.</p>

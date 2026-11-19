@@ -468,6 +468,7 @@ SUSTAINABLE_INTERESTS = {
     "Nachhaltige Aktien", "Erneuerbare Energien", "Seltene Erden & strategische Rohstoffe",
     "Batterien & Elektromobilität", "Recycling & Kreislaufwirtschaft", "Wasser & Infrastruktur",
     "Nachhaltige ETFs & Fonds", "Allgemeine Beratung",
+    "Nachhaltige Einzelaktien", "Lithium & Batterietechnologie", "Allgemeine Informationen",
 }
 
 

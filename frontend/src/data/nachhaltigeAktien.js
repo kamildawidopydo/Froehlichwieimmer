@@ -47,6 +47,6 @@ export const BASICS = [
 ];
 
 export const INTERESTS = [
-  'Nachhaltige Aktien', 'Erneuerbare Energien', 'Seltene Erden & strategische Rohstoffe', 'Batterien & Elektromobilität',
-  'Recycling & Kreislaufwirtschaft', 'Wasser & Infrastruktur', 'Nachhaltige ETFs & Fonds', 'Allgemeine Beratung',
+  'Nachhaltige Einzelaktien', 'Erneuerbare Energien', 'Seltene Erden & strategische Rohstoffe', 'Lithium & Batterietechnologie',
+  'Recycling & Kreislaufwirtschaft', 'Wasser & Infrastruktur', 'Nachhaltige ETFs & Fonds', 'Allgemeine Informationen',
 ];

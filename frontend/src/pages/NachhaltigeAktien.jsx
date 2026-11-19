@@ -4,6 +4,11 @@ import SectionWaves from '@/components/home/SectionWaves';
 import TopicGrid from '@/components/nachhaltig/TopicGrid';
 import InquiryForm from '@/components/nachhaltig/InquiryForm';
 import WwfSection from '@/components/footer/WwfSection';
+import IntroSection from '@/components/nachhaltig/IntroSection';
+import OverviewSection from '@/components/nachhaltig/OverviewSection';
+import CompanySection from '@/components/nachhaltig/CompanySection';
+import ChancesRisks from '@/components/nachhaltig/ChancesRisks';
+import ProcessSteps from '@/components/nachhaltig/ProcessSteps';
 import { BASICS } from '@/data/nachhaltigeAktien';
 
 const Eyebrow = ({ children }) => (
@@ -38,6 +43,8 @@ export default function NachhaltigeAktien() {
         </div>
       </section>
 
+      <IntroSection />
+
       <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="themen-heading">
         <header className="mx-auto max-w-3xl text-center">
           <Eyebrow>Themenbereiche</Eyebrow>
@@ -45,6 +52,10 @@ export default function NachhaltigeAktien() {
         </header>
         <TopicGrid />
       </section>
+
+      <OverviewSection />
+      <CompanySection />
+      <ChancesRisks />
 
       <section className="relative mx-auto max-w-[1100px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="wissen-heading">
         <header className="mx-auto max-w-3xl text-center">
@@ -60,6 +71,8 @@ export default function NachhaltigeAktien() {
           ))}
         </dl>
       </section>
+
+      <ProcessSteps />
 
       <section id="nachhaltig-kontakt" className="relative scroll-mt-24 overflow-hidden py-20" aria-labelledby="kontakt-heading">
         <SectionWaves />
