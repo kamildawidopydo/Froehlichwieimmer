@@ -233,11 +233,13 @@ async def _convert_points_to_eur(points: List[dict], ccy: str, cfg: Dict[str, An
     for p in points:
         ts = datetime.fromisoformat(p["timestamp"])
         i = bisect.bisect_right(fx_ts, ts) - 1
+        if i + 1 < len(fx_ts) and (i < 0 or abs(fx_ts[i + 1] - ts) < abs(ts - fx_ts[i])):
+            i += 1
         if i < 0:
             if (fx_ts[0] - ts) > timedelta(days=4):
                 continue
             i = 0
-        if (ts - fx_ts[i]) > timedelta(days=4):
+        if abs(ts - fx_ts[i]) > timedelta(days=4):
             continue
         rate = fx[i]["c"] * factor
         conv = lambda v: round(v / rate, 4) if v is not None else None  # noqa: E731
@@ -524,6 +526,10 @@ import re
 
 NEWS_ALIASES: Dict[str, List[str]] = {
     "NVDA":  ["NVIDIA", "Nvidia", "NVDA"],
+    "ENR.DE": ["Siemens Energy"], "VWS.CO": ["Vestas"], "FSLR": ["First Solar"], "SU.PA": ["Schneider Electric"],
+    "LYC.AX": ["Lynas"], "MP": ["MP Materials"], "ALB": ["Albemarle"], "FLNC": ["Fluence"], "UMI.BR": ["Umicore"],
+    "VIE.PA": ["Veolia"], "XYL": ["Xylem"], "IBE.MC": ["Iberdrola"], "ASML.AS": ["ASML"], "IFX.DE": ["Infineon"],
+    "SIE.DE": ["Siemens AG"], "ABBN.SW": ["ABB"], "AMD": ["AMD"], "TSM": ["TSMC"],
     "AAPL":  ["Apple", "AAPL"],
     "MSFT":  ["Microsoft", "MSFT"],
     "GOOGL": ["Alphabet", "Google", "GOOGL"],
@@ -619,14 +625,14 @@ async def stock_news(symbol: str, limit: int = Query(default=5, ge=1, le=10)) ->
     if cached and cached.get("expires_at") and cached["expires_at"] > _now():
         return {
             "symbol": sym,
-            "company_label": COMPANY_LABELS[sym],
+            "company_label": COMPANY_LABELS.get(sym, sym),
             "articles": cached.get("articles", []),
             "total": len(cached.get("articles", [])),
             "data_source": cached.get("data_source", "cache"),
             "cached_until": cached["expires_at"].isoformat(),
         }
 
-    pat = _ALIAS_PATTERNS[sym]
+    pat = _ALIAS_PATTERNS.get(sym) or re.compile(r"\b(" + re.escape(sym.split(".")[0]) + r")\b")
     now = _now()
     cutoff = now - timedelta(days=7)
 
@@ -702,7 +708,7 @@ async def stock_news(symbol: str, limit: int = Query(default=5, ge=1, le=10)) ->
     )
     return {
         "symbol": sym,
-        "company_label": COMPANY_LABELS[sym],
+        "company_label": COMPANY_LABELS.get(sym, sym),
         "articles": articles,
         "total": len(articles),
         "data_source": "news_articles",

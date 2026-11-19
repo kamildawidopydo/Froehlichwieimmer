@@ -44,7 +44,7 @@ function Row({ c, q }) {
           <div className="col-span-2 md:col-span-1" data-testid="market-change">
             {q.change_pct != null ? (
               <p className={`text-[13.5px] font-semibold tabular-nums ${up ? 'text-[#137333]' : 'text-[#C62828]'}`}>
-                {sign(q.change_pct)}{num(q.change_pct)} % <span className="font-medium">({sign(q.change_native)}{num(q.change_native)} {q.native_currency})</span>
+                {sign(q.change_pct)}{num(q.change_pct)} % <span className="whitespace-nowrap font-medium">({sign(q.change_native)}{num(q.change_native)} {q.native_currency})</span>
               </p>
             ) : <p className="text-[12.5px] text-[#0B2D59]/55">Tagesveränderung nicht verfügbar</p>}
             <p className="text-[11px] text-[#0B2D59]/55" data-testid="market-asof">Kursstand {stamp(q.as_of)}{q.data_status === 'stale' ? ' · letzter verfügbarer Kurs' : ''}</p>

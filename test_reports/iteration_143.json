@@ -1,0 +1,41 @@
+{
+  "summary": "Tested the /nachhaltige-aktien changes in backend and frontend: the balanced 12-item news list, the Batterien topic, the 'Passende Aktie ansehen' links and the new Börsenüberblick (market-overview). Backend: 13/14 new pytest tests pass (backend/tests/test_sustainable_market_iter143.py). (1) news limit=12 returns 12 items across 7 topics, sorted by date descending. (2) offset=12 returns no duplicates. (3) topic=batterien works and has the label 'Batterien & Speicher'. (4) An invalid topic returns 400. (5) sustainable-market returns 19 available items for 1d/1w/1mo/1y. Native currencies are correct: LYC.AX AUD, VWS DKK, ABBN CHF, US stocks USD. change_pct matches change_native, and an invalid range returns 400. The one failure: 1y returns series=null for VWS.CO, LYC.AX and ABBN.SW. Frontend: 12 news items at first and 18 after 'Weitere' (+6). The filter bar shows the order Alle|Aktien|Energie|Rohstoffe|Batterien|Technologie|Recycling|Wasser, and the update status line is there. The Batterien filter shows only Batterien items. The 'Passende Aktie ansehen: ABB' and 'NVIDIA' links go to /aktien/ABBN.SW and /aktien/NVDA. The detail page block reads 'Passende Aktie ansehen' / 'NVIDIA – Kursdetails ansehen →' and the link works. The market section sits directly below news. It has 19 rows, and the filter counts match the spec: Energie 5, Rohstoffe 3, Batterien 2, Recycling 2, Wasser 2, Technologie 8, Alle 19. The market and company filters do not affect each other, and the company section still shows 19 cards. Range tabs change the spark point counts (NVDA 1mo 23 / 1d 78 / 1w 65 / 1y 53). Rows show EUR, native price + currency, day change % and absolute value in native currency, and Kursstand. market-link-LYC goes to /aktien/LYC.AX. market-inquire-btn scrolls to #nachhaltig-kontakt and checks only 'Nachhaltige Einzelaktien' (form NOT submitted). The company card for LYC shows 'In EUR umgerechnet aus AUD'. At 390 and 768 there is no horizontal overflow, and rows stack on mobile.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/content/sustainable-market?range=1y (root cause in /api/stocks/{sym}/history?range=1y, stock_public._convert_points_to_eur)", "issue": "VWS.CO, LYC.AX and ABBN.SW return series=null for 1y, so the UI shows 'Kein Verlauf verfügbar'; /api/stocks/VWS.CO/history?range=1y has data_status 'unavailable' with 0 points. RCA: 1y uses weekly bars (1wk). The Yahoo weekly bars for CET/AEST exchanges carry timestamps before the FX bar of the same week: VWS.CO 2026-11-15T23:00Z and LYC.AX 2026-11-15T13:00Z versus EURDKK=X/EURAUD=X 2026-11-16T00:00Z. bisect_right therefore picks the previous week's FX bar, which is 7 days old and fails the >4 day check, so every point is dropped. USD stocks (05:00Z) and EUR stocks are fine. Fix: also take the next FX bar (i+1) when it is within a few hours, or match on the nearest FX bar within 4 days in either direction. This also fixes the 1y chart on /aktien/VWS.CO, /aktien/LYC.AX and /aktien/ABBN.SW."},
+      {"endpoint": "GET /api/stocks/{symbol}/news", "issue": "Returns 500 KeyError (stock_public.py line 629, _ALIAS_PATTERNS[sym]) for 18 of the 19 sustainable symbols. Only NVDA returns 200. NEWS_ALIASES has no entries for ENR.DE, VWS.CO, ABBN.SW, LYC.AX and the others. The /aktien/{symbol} pages that the new market links and news links lead to call this endpoint and get 500 (seen in the browser for ABBN.SW). This bug existed before this change, but it is now reached through the new links. Fix: use _ALIAS_PATTERNS.get(sym) with a fallback pattern built from COMPANY_LABELS, or add aliases for all 19."},
+      {"endpoint": "GET /api/content/sustainable-market (cold cache)", "issue": "Parallel cold requests (4 ranges at once at the start of the pytest run) once returned a 502 from Cloudflare/ingress. Warm calls take 0.1–0.7s. This is because 38 history fetches run per cold call. Consider pre-warming or caching the aggregated response."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MarketOverview Row 1y", "issue": "'Kein Verlauf verfügbar' for Vestas, Lynas and ABB in 1 Jahr (backend cause above)", "selector": "[data-testid='market-row-VWS']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Market/news link -> /aktien/ABBN.SW", "issue": "The page loads but the news widget call /api/stocks/ABBN.SW/news returns 500 (same for 17 other symbols)", "affected_selectors": ["[data-testid='market-link-ABBN']", "[data-testid='news-stock-link-ABBN.SW']"]}
+    ],
+    "design_issues": [
+      {"screen": "Market overview 768px", "issues": ["The change text '+2,71 % (+3,44 EUR)' wraps mid-value onto 2 lines. Consider whitespace-nowrap on the absolute part."]},
+      {"screen": "Day change consistency", "issues": ["The market row for ABB shows +2,24 % (+1,52 CHF, versus the previous day's close in native currency). The /aktien/ABBN.SW header shows +0,06 EUR · +0,08 % (a different method). A user who clicks through sees conflicting numbers."]},
+      {"screen": "News Batterien", "issues": ["The first 3 Batterien items use the same AI image (charging plug)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_sustainable_market_iter143.py", "/app/test_reports/pytest/pytest_iter143.xml"],
+  "action_items": [
+    "Fix the weekly FX alignment in stock_public._convert_points_to_eur so 1y works for DKK/AUD/CHF (VWS.CO, LYC.AX, ABBN.SW)",
+    "Fix the KeyError in /api/stocks/{symbol}/news for symbols missing from NEWS_ALIASES (18 of the 19 sustainable symbols return 500)",
+    "Optional: whitespace-nowrap for the market change text on tablet; make the day change match between the market overview and the stock page header"
+  ],
+  "critical_code_review_comments": [
+    "MarketOverview reuses Spark from CompanyCard, which has data-testid='company-spark', so market sparklines carry a company testid. Add a testid prop or use 'market-spark'.",
+    "sustainable_market._one makes 2 stock_history calls per symbol × 19 symbols on every cold request. Add a short-TTL cache for the aggregated response.",
+    "Only 2 of the first 30 news items have related stocks (ABB, NVIDIA). This depends on the data, but the 'Passende Aktie' link is rare. Nothing shows in the initial 12 'Alle' items."
+  ],
+  "updated_files": ["/app/backend/tests/test_sustainable_market_iter143.py"],
+  "success_rate": {"backend": "93% (13/14)", "frontend": "95%"},
+  "seed_data_creation": "None. The inquiry form was not submitted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with the default xdist. Market tests cache per worker. After the FX fix, the test_range[1y] series for VWS.CO, LYC.AX and ABBN.SW should pass. Set the localStorage keys from the review request to skip the welcome modal. Avoid paging through all the news (AI image generation)."
+}

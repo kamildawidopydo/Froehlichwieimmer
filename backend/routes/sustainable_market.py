@@ -14,6 +14,7 @@ router = APIRouter(prefix="/api/content", tags=["sustainable-market"])
 SYMBOLS = ["ENR.DE", "VWS.CO", "FSLR", "SU.PA", "LYC.AX", "MP", "ALB", "FLNC", "UMI.BR", "VIE.PA", "XYL", "IBE.MC",
            "NVDA", "ASML.AS", "IFX.DE", "SIE.DE", "ABBN.SW", "AMD", "TSM"]
 RANGES = {"1d": "1d", "1w": "5d", "1mo": "1mo", "1y": "1y"}
+_SEM = asyncio.Semaphore(6)
 
 
 def _closes(points: List[dict]) -> List[float] | None:
@@ -23,7 +24,8 @@ def _closes(points: List[dict]) -> List[float] | None:
 
 async def _one(sym: str, rk: str) -> Dict[str, Any]:
     try:
-        day, series = await asyncio.gather(stock_history(sym, "5d"), stock_history(sym, RANGES[rk]))
+        async with _SEM:
+            day, series = await asyncio.gather(stock_history(sym, "5d"), stock_history(sym, RANGES[rk]))
     except HTTPException:
         return {"symbol": sym, "available": False}
     pts = day.get("points") or []

@@ -761,3 +761,8 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Titelbereich + Zukunftsfelder gelöscht
 - Hero (H1/Untertitel) und „Sieben Zukunftsfelder“ (TopicGrid.jsx gelöscht) entfernt; Seite beginnt mit Nachrichtenbereich. Aktien, Filter, Formular unverändert.
+
+## 2026-11-19 — 12 Nachrichten + Börsenüberblick
+- News: erste Seite 12, ausgewogen über 7 Themen (_balanced), neues Thema batterien, Filter „Batterien“, related-Link „Passende Aktie ansehen“ in Liste/Detail.
+- Neu: routes/sustainable_market.py GET /api/content/sustainable-market?range=1d|1w|1mo|1y (nutzt stock_history; Tagesveränderung in Kurswährung aus native_close) + MarketOverview.jsx unter News (eigener Filter, Zeiträume, Kursstand, Beratungsbutton).
+- Fixes in stock_public.py: AX→AUD (Lynas vorher fälschlich USD), FX-Zuordnung nächster Kurs ±4 Tage (1J-Charts VWS/LYC/ABBN), NEWS_ALIASES für 18 Symbole (vorher 500 auf /aktien/*). iteration_143.
