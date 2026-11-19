@@ -42,9 +42,6 @@ export default function CryptoSection() {
             </div>
             {news.loading && !news.items.length ? <p className="py-6 text-[13px] text-[#0B2D59]/50">Nachrichten werden geladen …</p> : null}
             {!news.loading && !news.items.length ? <p className="py-6 text-[13px] text-[#0B2D59]/60" data-testid="crypto-news-empty">Aktuell sind keine Krypto-Nachrichten verfügbar.</p> : null}
-            <p className="mt-4 text-[11px] leading-relaxed text-[#0B2D59]/50" data-testid="crypto-news-note">
-              Eigene redaktionelle Zusammenfassungen auf Basis der genannten Originalquellen, Prüfung auf neue Meldungen alle 15 Minuten. Bilder: Symbolbilder.
-            </p>
           </div>
           <aside className="min-w-0 space-y-8 md:col-span-2 xl:col-span-1 xl:border-l xl:border-[#0B2D59]/10 xl:pl-8" data-testid="crypto-market">
             <CryptoCharts />
