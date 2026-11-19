@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import WwfSection from '@/components/footer/WwfSection';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -113,7 +112,6 @@ const FooterContactBand = () => (
 
 const Footer = () => {
   const year = new Date().getFullYear();
-  const { pathname } = useLocation();
 
   return (
     <footer id="footer" data-hide-sticky-cta className="relative isolate">
@@ -241,7 +239,6 @@ const Footer = () => {
             </div>
           </div>
         </div>
-        {pathname === '/' ? <WwfSection /> : null}
       </div>
 
       <div className="border-t border-bank-border bg-white text-bank-text-muted">

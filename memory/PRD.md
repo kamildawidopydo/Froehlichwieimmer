@@ -772,5 +772,7 @@ Siehe `/app/memory/test_credentials.md`
 
 - 2026-11-19: Footer-Vorteilsleiste (Individuelle Betreuung / Unverbindlicher Vergleich / TÜV / Digitale Abwicklung) nur auf /nachhaltige-aktien ausgeblendet (Footer.js, pathname-Check). Andere Seiten unverändert.
 - 2026-11-19: Footer-Vorteilsleiste auf Kundenwunsch komplett von allen Seiten entfernt (FooterBenefitsBand nicht mehr in Footer.js eingebunden).
+- 2026-11-19: Projektleiste (WWF/UNICEF/Ärzte ohne Grenzen) aus dem Footer der Startseite entfernt; nur noch auf /nachhaltige-aktien sichtbar.
+
 
 
