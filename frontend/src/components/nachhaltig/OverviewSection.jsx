@@ -1,9 +1,10 @@
 import React from 'react';
 import { SectionHead, Reveal } from '@/components/nachhaltig/Eyebrow';
 import RawMaterials from '@/components/nachhaltig/RawMaterials';
+import PickButton from '@/components/nachhaltig/PickButton';
 import { OVERVIEW } from '@/data/nachhaltigeInfo';
 
-function Theme({ t, i }) {
+function Theme({ t, i, onPick }) {
   return (
     <Reveal className={`grid grid-cols-1 gap-6 border-t border-[#0B2D59]/10 pt-10 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[1fr_300px]' : 'lg:grid-cols-[300px_1fr]'}`}>
       <div className={i % 2 ? 'lg:order-2' : ''}>
@@ -26,17 +27,18 @@ function Theme({ t, i }) {
             </>
           )}
         </div>
+        {onPick ? <div className="mt-4"><PickButton onClick={() => onPick(t.id)} testid={`overview-pick-${t.id}`} /></div> : null}
       </div>
     </Reveal>
   );
 }
 
-export default function OverviewSection() {
+export default function OverviewSection({ onPick }) {
   return (
     <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="overview-heading" data-testid="overview-section">
       <SectionHead eyebrow="Im Detail" id="overview-heading">Investmentmöglichkeiten <span className="text-[#FF6500]">im Überblick</span></SectionHead>
       <div className="mt-12 space-y-10">
-        {OVERVIEW.map((t, i) => <Theme key={t.id} t={t} i={i} />)}
+        {OVERVIEW.map((t, i) => <Theme key={t.id} t={t} i={i} onPick={onPick} />)}
       </div>
     </section>
   );

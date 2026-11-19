@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { apiUrl } from '@/lib/apiBase';
@@ -13,9 +13,14 @@ const Field = ({ label, children }) => (
   <label className="block"><span className={labelCls}>{label}</span>{children}</label>
 );
 
-export default function InquiryForm() {
+export default function InquiryForm({ preselect }) {
   const [form, setForm] = useState(EMPTY);
   const [state, setState] = useState({ sending: false, error: '', done: false });
+  useEffect(() => {
+    const label = preselect?.label;
+    if (!label || !INTERESTS.includes(label)) return;
+    setForm((f) => (f.interests.includes(label) ? f : { ...f, interests: [...f.interests, label] }));
+  }, [preselect]);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const toggle = (i) => setForm((f) => ({ ...f, interests: f.interests.includes(i) ? f.interests.filter((x) => x !== i) : [...f.interests, i] }));
 

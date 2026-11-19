@@ -737,3 +737,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Nachhaltige Aktien inhaltlich erweitert
 - Neue Sektionen (components/nachhaltig/*, data/nachhaltigeInfo.js): Intro, Investmentmöglichkeiten A–F (inkl. Rohstoffe Nd/Pr/Dy/Li/Cu/Graphit), 12 Beispielunternehmen mit echten Schlusskursen + 1M-Sparkline via /api/stocks/sparklines und Link /aktien/{symbol}, Chancen/Risiken, 4-Schritte-Ablauf. Formular-Interessen auf 8 neue Labels (Backend akzeptiert alte+neue). Getestet iteration_138 (100%), Testdatensatz gelöscht.
+
+## 2026-11-19 — Themen mit Aktien verknüpft
+- PickButton „Passende Aktien entdecken“ in TopicGrid + Overview → setzt Filter und scrollt zu #unternehmen. FilterBar (Alle/Energie/Rohstoffe/Batterien/Recycling/Wasser), ETF → Info-Hinweis. Button „Interesse an diesem Investmentbereich? Beratung anfragen“ scrollt zum Formular und hakt passendes Interesse vor (InquiryForm prop preselect; Versand unverändert). Selbst getestet (Screenshot-Skript).

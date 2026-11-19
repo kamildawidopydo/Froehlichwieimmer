@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronUp } from 'lucide-react';
 import { TOPICS } from '@/data/nachhaltigeAktien';
+import PickButton from '@/components/nachhaltig/PickButton';
 
-function TopicCard({ t }) {
+const THEME_OF = { emobilitaet: 'batterien' };
+
+function TopicCard({ t, onPick }) {
   const [open, setOpen] = useState(false);
   return (
     <article className="flex flex-col" data-testid={`topic-${t.id}`}>
@@ -26,14 +29,15 @@ function TopicCard({ t }) {
       >
         {open ? <>Weniger anzeigen <ChevronUp className="h-4 w-4" aria-hidden /></> : <>Mehr erfahren <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></>}
       </button>
+      {onPick ? <PickButton onClick={() => onPick(THEME_OF[t.id] || t.id)} testid={`topic-pick-${t.id}`} /> : null}
     </article>
   );
 }
 
-export default function TopicGrid() {
+export default function TopicGrid({ onPick }) {
   return (
     <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-testid="topic-grid">
-      {TOPICS.map((t) => <TopicCard key={t.id} t={t} />)}
+      {TOPICS.map((t) => <TopicCard key={t.id} t={t} onPick={onPick} />)}
     </div>
   );
 }

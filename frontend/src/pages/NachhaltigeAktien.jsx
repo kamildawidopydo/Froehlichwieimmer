@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageMeta from '@/components/PageMeta';
 import SectionWaves from '@/components/home/SectionWaves';
 import TopicGrid from '@/components/nachhaltig/TopicGrid';
@@ -10,6 +10,9 @@ import CompanySection from '@/components/nachhaltig/CompanySection';
 import ChancesRisks from '@/components/nachhaltig/ChancesRisks';
 import ProcessSteps from '@/components/nachhaltig/ProcessSteps';
 import { BASICS } from '@/data/nachhaltigeAktien';
+import { THEME_INTEREST } from '@/data/nachhaltigeInfo';
+
+const scrollToId = (id) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
 const Eyebrow = ({ children }) => (
   <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
@@ -18,6 +21,10 @@ const Eyebrow = ({ children }) => (
 );
 
 export default function NachhaltigeAktien() {
+  const [theme, setTheme] = useState('all');
+  const [preselect, setPreselect] = useState(null);
+  const pickTheme = (t) => { setTheme(t); scrollToId('unternehmen'); };
+  const inquire = () => { setPreselect({ label: THEME_INTEREST[theme], n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   return (
     <div className="relative overflow-x-hidden bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_40%,#EFF9FF_100%)]" data-testid="nachhaltige-aktien-page">
       <PageMeta title="Nachhaltige Aktien mit Zukunft" description="Informationen zu börsennotierten Unternehmen aus Zukunftsbranchen und nachhaltigkeitsorientierten Anlageformen – mit Chancen, Risiken und unverbindlicher Kontaktmöglichkeit." path="/nachhaltige-aktien" />
@@ -50,11 +57,11 @@ export default function NachhaltigeAktien() {
           <Eyebrow>Themenbereiche</Eyebrow>
           <h2 id="themen-heading" className="mt-4 font-display text-[2rem] leading-tight text-[#0B2D59] sm:text-[2.5rem]">Sechs <span className="text-[#FF6500]">Zukunftsfelder</span></h2>
         </header>
-        <TopicGrid />
+        <TopicGrid onPick={pickTheme} />
       </section>
 
-      <OverviewSection />
-      <CompanySection />
+      <OverviewSection onPick={pickTheme} />
+      <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} />
       <ChancesRisks />
 
       <section className="relative mx-auto max-w-[1100px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="wissen-heading">
@@ -84,7 +91,7 @@ export default function NachhaltigeAktien() {
               Sie interessieren sich für nachhaltige Aktien, strategische Rohstoffe oder weitere Zukunftsbranchen? Teilen Sie uns Ihre Interessen mit. Wir melden uns persönlich bei Ihnen, um Ihre Fragen zu besprechen.
             </p>
           </header>
-          <InquiryForm />
+          <InquiryForm preselect={preselect} />
           <p className="mx-auto mt-14 max-w-[52rem] text-center text-[12px] leading-relaxed text-[#0B2D59]/60" data-testid="risk-notice">
             Die dargestellten Informationen dienen der allgemeinen Information und stellen keine individuelle Anlageempfehlung dar. Investitionen in Wertpapiere sind mit Risiken bis hin zum vollständigen Verlust des eingesetzten Kapitals verbunden. Die Nachhaltigkeit einzelner Anlagen hängt von den jeweils zugrunde gelegten Kriterien ab.
           </p>
