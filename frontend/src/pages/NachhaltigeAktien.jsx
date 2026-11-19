@@ -4,11 +4,8 @@ import SectionWaves from '@/components/home/SectionWaves';
 import TopicGrid from '@/components/nachhaltig/TopicGrid';
 import InquiryForm from '@/components/nachhaltig/InquiryForm';
 import WwfSection from '@/components/footer/WwfSection';
-import IntroSection from '@/components/nachhaltig/IntroSection';
-import OverviewSection from '@/components/nachhaltig/OverviewSection';
 import CompanySection from '@/components/nachhaltig/CompanySection';
 import ChancesRisks from '@/components/nachhaltig/ChancesRisks';
-import ProcessSteps from '@/components/nachhaltig/ProcessSteps';
 import { BASICS } from '@/data/nachhaltigeAktien';
 import { THEME_INTEREST } from '@/data/nachhaltigeInfo';
 
@@ -32,9 +29,9 @@ export default function NachhaltigeAktien() {
 
       <section className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
         <SectionWaves />
-        <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:px-12">
-          <div className="text-center lg:text-left">
-            <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59] lg:justify-start">
+        <div className="relative mx-auto max-w-[900px] px-5 sm:px-8">
+          <div className="text-center">
+            <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
               <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />Zukunftsinvestments
             </p>
             <h1 className="mt-5 font-display text-4xl font-normal leading-[1.08] tracking-tight text-[#0B2D59] sm:text-5xl lg:text-6xl">
@@ -43,15 +40,9 @@ export default function NachhaltigeAktien() {
             <p className="mt-6 text-[16px] leading-relaxed text-[#0B2D59]/75 sm:text-[17px]">
               Entdecken Sie börsennotierte Unternehmen aus Zukunftsbranchen und informieren Sie sich über Investmentmöglichkeiten, die wirtschaftliche Perspektiven mit ausgewählten Nachhaltigkeitskriterien verbinden.
             </p>
-            <a href="#nachhaltig-kontakt" className="mt-8 inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[linear-gradient(90deg,#FF7A1F_0%,#FF6500_55%,#E85400_100%)] px-7 text-[15px] font-semibold text-[#FFFFFF] transition-[transform,filter] duration-300 hover:-translate-y-0.5 hover:brightness-105" data-testid="hero-contact-cta">
-              Unverbindlich anfragen →
-            </a>
           </div>
-          <img src="/images/nachhaltig/hero.webp" alt="Windrad über einem Dach mit Solarmodulen" width={1200} height={700} className="aspect-[12/7] w-full rounded-[28px] object-cover" />
         </div>
       </section>
-
-      <IntroSection />
 
       <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="themen-heading">
         <header className="mx-auto max-w-3xl text-center">
@@ -61,7 +52,6 @@ export default function NachhaltigeAktien() {
         <TopicGrid onPick={pickTheme} />
       </section>
 
-      <OverviewSection onPick={pickTheme} />
       <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} onStock={stockInterest} />
       <ChancesRisks />
 
@@ -79,8 +69,6 @@ export default function NachhaltigeAktien() {
           ))}
         </dl>
       </section>
-
-      <ProcessSteps />
 
       <section id="nachhaltig-kontakt" className="relative scroll-mt-24 overflow-hidden py-20" aria-labelledby="kontakt-heading">
         <SectionWaves />

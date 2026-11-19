@@ -746,3 +746,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — 19 Aktienprofile vereinheitlicht
 - Neue Datei data/nachhaltigeProfile.js (alle 19 inkl. cur, logo, brand, chances[], risks[], note) + components/nachhaltig/CompanyCard.jsx. Logos lokal /logos/nachhaltig/*.svg (Wikimedia Commons) + vorhandene enr/ifx/sie/nvda; MP & FLNC ohne Logo (Textname). Währungs-Hinweis + Datenabruf-Zeit, „Interesse an dieser Aktie“ für alle 19 (Thema = aktiver Filter oder erstes Thema). iteration_140 99% (Doppelpunkt behoben).
+
+## 2026-11-19 — Bereiche gelöscht
+- Entfernt: Hero-Bild + Hero-Button, IntroSection, OverviewSection (A–G inkl. Rohstoffe/Technologie-Detail), ProcessSteps. Titel + Untertitel bleiben zentriert. Topic-Grid-Buttons, Filter, Aktien, Formular unverändert.
