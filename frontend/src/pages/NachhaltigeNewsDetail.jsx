@@ -7,12 +7,27 @@ import { getApiBase } from '@/lib/apiBase';
 import { NewsThumb, fmtNewsDate } from '@/components/nachhaltig/NewsThumb';
 
 function Body({ text }) {
-  const blocks = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const clean = (s) => s.replace(/\*\*/g, '');
+  const blocks = [];
+  text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).forEach((b) => {
+    let rest = b;
+    if (rest.startsWith('#')) {
+      const [head, ...tail] = rest.split('\n');
+      blocks.push({ type: 'h', text: head.replace(/^#+\s*/, '') });
+      rest = tail.join('\n').trim();
+    }
+    if (!rest) return;
+    const lines = rest.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (lines.every((l) => /^[-*•]\s+/.test(l))) blocks.push({ type: 'ul', items: lines.map((l) => l.replace(/^[-*•]\s+/, '')) });
+    else blocks.push({ type: 'p', text: lines.join(' ') });
+  });
   return (
     <div className="space-y-4 text-[16px] leading-[1.75] text-[#0B2D59]/85" data-testid="news-detail-body">
-      {blocks.map((b, i) => (b.startsWith('#')
-        ? <h2 key={i} className="pt-4 font-display text-[1.45rem] leading-tight text-[#0B2D59]">{b.replace(/^#+\s*/, '')}</h2>
-        : <p key={i}>{b.replace(/\*\*/g, '')}</p>))}
+      {blocks.map((b, i) => {
+        if (b.type === 'h') return <h2 key={i} className="pt-4 font-display text-[1.45rem] leading-tight text-[#0B2D59]">{clean(b.text)}</h2>;
+        if (b.type === 'ul') return <ul key={i} className="list-disc space-y-1 pl-5">{b.items.map((t, j) => <li key={j}>{clean(t)}</li>)}</ul>;
+        return <p key={i}>{clean(b.text)}</p>;
+      })}
     </div>
   );
 }

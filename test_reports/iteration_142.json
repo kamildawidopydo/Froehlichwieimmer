@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the reworked news section 'Aktuelles aus der nachhaltigen Wirtschaft' and the new internal detail page /nachhaltige-aktien/nachrichten/:slug, backend and frontend. Backend: 14/14 pytest passed. That is 9 new tests covering the list fields (slug, image, source_name, published_at, topic), topic+offset, invalid topic 400, detail content/sources/related, ABB related ABBN.SW, unknown slug 404, image is real WEBP, images distinct per item, unknown image 404, plus the earlier regression file. Frontend: 6 items load, desktop thumbnails are exactly 160x100 (120x75 on mobile), all 6 have the AI image (news-thumb-ai) with the label 'Symbolbild / KI-generiert', and all 6 image srcs are distinct. news-read-link is internal with no target. Detail page: meta, title, 'Zusammenfassung' label, body, source link (_blank, noopener) and the 'Passende Aktie entdecken' ABB link to /aktien/ABBN.SW (opens the ABB Ltd page) all work. The back, top-back and more buttons go to #nachrichten and scroll to the news section. Energie + 'Weitere' (12 items) → open → back keeps Energie selected with 12 items, and the browser back button does the same. A reload resets to 6. The contact button scrolls to #nachhaltig-kontakt. An unknown slug shows news-detail-missing. With the API blocked, the fallback text shows. No horizontal overflow at 390 or 768. 19 company cards and 19 quotes are unchanged, and form validation works (not submitted). One real rendering bug was found and fixed in the detail body.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "NachhaltigeNewsDetail Body", "issue": "FIXED by testing agent. Content blocks have the form '## Heading\\nParagraph' (5 of the first 30 articles, e.g. the ABB article: 5 h2 and 0 p), so whole paragraphs were rendered as big h2 headings. In addition, '- ' bullet lists in every article were merged into one run-on <p>. The parser now splits the heading line from the following text and renders bullet blocks as a ul/li list. Verified: ABB article now has 5 h2, 4 p and 4 li.", "selector": "[data-testid='news-detail-body']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390 list/detail", "issues": ["The floating chat bubble at the bottom left covers the 'Symbolbild / KI-generiert' label of the thumbnail at the bottom of the viewport. Minor."]},
+      {"screen": "News list Energie", "issues": ["The AI images are distinct files, but the Energie images look very similar to each other (wind turbines + solar fields). Consider varying the scene prompts."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_sustainable_news_detail.py", "/app/backend/tests/test_nachhaltige_info_iter.py", "/app/test_reports/pytest/pytest_results_142.xml"],
+  "action_items": [
+    "Review the Body parser fix in NachhaltigeNewsDetail.jsx (heading+paragraph split, bullet lists)",
+    "Minor: in NewsSection, the restored initialCount (e.g. 12) is reused on every later topic change, because the effect depends on initialCount and always loads min(60, initialCount). After returning from a detail page, switching the filter loads 12 items instead of 6. Use PAGE for user-initiated topic changes.",
+    "Minor: the Wasser filter currently returns only 1 item (content/regex coverage)"
+  ],
+  "critical_code_review_comments": [
+    "news_images.ensure_image uses a fire-and-forget asyncio.create_task without keeping a reference. The task could in theory be garbage-collected; store tasks in a set.",
+    "The /item/{slug} endpoint does not apply the MAX_AGE_DAYS or source_urls filters used by the list, so old articles stay reachable by URL (probably fine for permalinks).",
+    "Images (~webp bytes) are stored in Mongo docs. This is fine at 960x600, but there is no cap on how many get generated: every list or detail request for a new item triggers generation."
+  ],
+  "updated_files": ["/app/frontend/src/pages/NachhaltigeNewsDetail.jsx", "/app/backend/tests/test_sustainable_news_detail.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% after fix (1 rendering bug fixed)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Skip modals via the localStorage keys in the request. The news state is restored through sessionStorage 'nachhaltig-news-state'. Detail testids: news-detail-title/meta/summary-label/body/source-link/back/back-top/more/contact/missing and news-related-{SYMBOL}. Python urllib gets a 403 from the ingress; use requests. Use wait_until='domcontentloaded' on detail pages (networkidle can time out). Current env date is Nov 2026."
+}

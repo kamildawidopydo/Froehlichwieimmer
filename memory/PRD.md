@@ -752,3 +752,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Nachrichtenbereich
 - GET /api/content/sustainable-news (routes/news_sustainable.py): filtert bestehende news_articles (eigener RSS-Synthesizer, laufend aktualisiert) per Titel-Keywords in 6 Themen, max 90 Tage, neueste zuerst, Duplikat-Filter, Ausschlussliste. NewsSection.jsx nach Zukunftsfeldern: 6 Items, Filter, „Weitere Nachrichten“, Fallback-Text, Hinweis; Thumbnails = lokale Themen-Symbolbilder. iteration_141 (Backend 100%), danach Relevanz verschärft.
+
+## 2026-11-19 — Nachrichten-Magazin
+- Interne Detailseite /nachhaltige-aktien/nachrichten/:slug (NachhaltigeNewsDetail.jsx) zeigt eigene Zusammenfassung (news_articles.content), Quellen, „Passende Aktie entdecken“ (BRANDS in news_sustainable.py), 3 Buttons. KI-Bilder pro Nachricht: news_images.py (gemini-3.1-flash-image-preview, EMERGENT_LLM_KEY), gespeichert in Mongo sustainable_news_images, Endpoint /api/content/sustainable-news/image/{id}; Fallback Themenbild. Filter/Anzahl via sessionStorage bei Rückkehr. iteration_142 100%.

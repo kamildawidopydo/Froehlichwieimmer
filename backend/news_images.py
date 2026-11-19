@@ -23,20 +23,25 @@ _sem = asyncio.Semaphore(2)
 _inflight: set = set()
 
 SCENES = {
-    "energie": "renewable energy infrastructure such as wind farms, solar parks, power grid substations or battery storage containers",
-    "rohstoffe": "raw material processing, mining equipment, industrial metals like copper or rare earth mineral samples",
-    "technologie": "semiconductor cleanroom production, microchip wafers, data center halls or industrial robots",
-    "recycling": "a modern recycling plant, battery recycling or industrial material recovery",
-    "wasser": "water treatment basins, modern water technology or utility pipe infrastructure",
-    "aktien": "a modern sustainable corporate building, financial district or a sober trading environment",
+    "energie": ["an offshore wind farm at sea", "a large solar park seen from above", "a high-voltage grid substation", "rows of battery storage containers next to a substation", "power transmission lines across a landscape at dusk", "technicians inspecting a wind turbine nacelle"],
+    "rohstoffe": ["an open-pit copper mine", "rare earth mineral samples in a laboratory", "copper cathodes stacked in a warehouse", "a metal processing plant interior", "lithium brine evaporation ponds"],
+    "technologie": ["a semiconductor cleanroom with silicon wafers", "a modern data center hall with server racks", "industrial robot arms on an assembly line", "a macro view of a microchip on a wafer", "an automated factory floor with conveyor systems"],
+    "recycling": ["a modern recycling plant with sorting lines", "battery cells being dismantled for recycling", "bales of sorted recyclable materials", "recovered metal granulate in an industrial facility"],
+    "wasser": ["water treatment basins seen from above", "modern water pumps and pipes in a utility plant", "a membrane filtration facility", "a reservoir with water infrastructure"],
+    "aktien": ["a modern sustainable office building with green facade", "a calm financial district at morning", "a sober stock exchange trading floor without screens text", "a corporate campus with solar roofs"],
 }
+
+
+def _scene(topic: str, title: str) -> str:
+    options = SCENES.get(topic, SCENES["aktien"])
+    return options[sum(map(ord, title)) % len(options)]
 
 
 def _prompt(title: str, subtitle: str, topic: str) -> str:
     return (
         "Photorealistic editorial photograph for a German business news article. "
         f"Headline: \"{title}\". Context: \"{subtitle[:240]}\". "
-        f"Show a realistic, calm scene of {SCENES.get(topic, SCENES['aktien'])} that fits the headline. "
+        f"Show a realistic, calm scene of {_scene(topic, title)} that fits the headline. "
         "Natural light, professional magazine quality, landscape format. "
         "Strictly no text, no letters, no logos, no brand names, no charts, no recognisable real people, "
         "and do not depict the specific real event; it must read as a generic illustrative symbol image."
