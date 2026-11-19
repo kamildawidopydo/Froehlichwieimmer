@@ -5557,6 +5557,8 @@ from routes import crypto_market as _crypto_market_routes  # noqa: E402
 app.include_router(_crypto_market_routes.router)
 from routes import news_crypto as _news_crypto_routes  # noqa: E402
 app.include_router(_news_crypto_routes.router)
+from routes import news_potenzial as _news_potenzial_routes  # noqa: E402
+app.include_router(_news_potenzial_routes.router)
 
 from routes import market_news as _market_news_routes  # noqa: E402
 app.include_router(_market_news_routes.router)

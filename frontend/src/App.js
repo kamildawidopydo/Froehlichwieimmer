@@ -239,6 +239,7 @@ const CareerHome = lazy(() => import('@/pages/careers/CareerHome'));
 const NachhaltigeAktien = lazy(() => import('@/pages/NachhaltigeAktien'));
 const NachhaltigeNewsDetail = lazy(() => import('@/pages/NachhaltigeNewsDetail'));
 const KryptoNewsDetail = lazy(() => import('@/pages/KryptoNewsDetail'));
+const PotenzialNewsDetail = lazy(() => import('@/pages/PotenzialNewsDetail'));
 const CareerJobs = lazy(() => import('@/pages/careers/CareerJobs'));
 const CareerJobDetail = lazy(() => import('@/pages/careers/CareerJobDetail'));
 const CareerPathPage = lazy(() => import('@/pages/careers/CareerPathPage'));
@@ -299,6 +300,7 @@ function App() {
                   <Route path="/nachhaltige-aktien" element={<NachhaltigeAktien />} />
                   <Route path="/nachhaltige-aktien/nachrichten/:slug" element={<NachhaltigeNewsDetail />} />
                   <Route path="/krypto/nachrichten/:slug" element={<KryptoNewsDetail />} />
+                  <Route path="/aktien-nachrichten/:slug" element={<PotenzialNewsDetail />} />
                   <Route path="/sparangebote" element={<Navigate to="/comparison" replace />} />
                   <Route path="/datenschutz" element={<Navigate to="/legal/privacy" replace />} />
                   <Route path="/aktien" element={<Navigate to="/news/aktien" replace />} />

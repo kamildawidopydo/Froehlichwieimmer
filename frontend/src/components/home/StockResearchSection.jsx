@@ -7,6 +7,7 @@ import { ArrowRight, Info, LineChart } from 'lucide-react';
 import { LUCIDE_STROKE } from '@/lib/lucideStroke';
 import { cn } from '@/lib/utils';
 import StockResearchDashboard from '@/components/home/StockResearchDashboard';
+import PotenzialNews from '@/components/home/PotenzialNews';
 
 const EASE = [0.22, 1, 0.36, 1];
 const API_BASE = getApiBase();
@@ -240,6 +241,12 @@ const StockResearchSection = ({ rows: rowsProp }) => {
     }
   }, [rows]);
 
+  useEffect(() => {
+    if (window.location.hash !== '#home-stock-research') { return undefined; }
+    const t = setTimeout(() => document.getElementById('home-stock-research')?.scrollIntoView({ block: 'start' }), 700);
+    return () => clearTimeout(t);
+  }, []);
+
   const reveal = (i = 0) => ({
     initial: { opacity: 0, y: 18 },
     whileInView: { opacity: 1, y: 0 },
@@ -261,7 +268,7 @@ const StockResearchSection = ({ rows: rowsProp }) => {
         <path d="M0 60 C 260 10, 520 96, 760 56 S 1220 16, 1440 64 L1440 96 L0 96 Z" fill="#DCEFFC" fillOpacity="0.7" />
         <polyline points="0,80 180,70 360,74 540,58 720,64 900,48 1080,54 1260,40 1440,46" fill="none" stroke="#0B2D59" strokeOpacity="0.06" strokeWidth="2" />
       </svg>
-      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+      <div className={cn('relative mx-auto px-5 sm:px-8 lg:px-12', hasData ? 'max-w-[1440px]' : 'max-w-[1200px]')}>
         {/* Header */}
         <motion.header {...reveal(0)} className="mx-auto max-w-3xl text-center">
           <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
@@ -311,8 +318,9 @@ const StockResearchSection = ({ rows: rowsProp }) => {
         </motion.header>
 
         {/* Research table or empty state */}
-        <motion.div {...reveal(1)} className="mt-14 sm:mt-16" data-testid="stock-research-container">
+        <motion.div {...reveal(1)} className={cn('mt-14 sm:mt-16', hasData && 'grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] xl:items-start')} data-testid="stock-research-container">
           {hasData ? <StockResearchDashboard rows={rows} /> : <EmptyState />}
+          {hasData ? <PotenzialNews /> : null}
         </motion.div>
 
         {/* Data provenance line (only with real data) */}

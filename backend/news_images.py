@@ -36,6 +36,17 @@ SCENES = {
     "krypto_etf": ["a stock exchange trading floor with traders, screens unreadable", "a financial district skyline at dusk", "a portfolio manager's desk with multiple monitors, charts unreadable"],
     "krypto_markt": ["a trader's desk with blurred market screens", "a calm financial district at morning", "a smartphone on a desk showing a blurred trading app"],
     "aktien": ["a modern sustainable office building with green facade", "a calm financial district at morning", "a sober stock exchange trading floor without screens text", "a corporate campus with solar roofs"],
+    "potenzial_RHM": ["a large industrial production hall with heavy machinery", "armored vehicle chassis on an assembly line in a factory", "engineers inspecting metal components in a defense manufacturing plant"],
+    "potenzial_IFX": ["a semiconductor cleanroom with silicon wafers", "a macro view of a power microchip on a circuit board", "a wafer handling robot in a chip fab"],
+    "potenzial_DBK": ["a modern bank headquarters tower in Frankfurt style at dusk", "a quiet bank trading floor with blurred screens", "a financial district skyline with glass towers"],
+    "potenzial_ALV": ["an insurance office meeting with documents on a desk, faces not visible", "a modern insurance headquarters building", "a family home under a stormy sky symbolising insurance"],
+    "potenzial_SIE": ["industrial automation robots on a production line", "a high-speed train in a modern station", "a gas turbine in an energy technology factory"],
+    "potenzial_SAP": ["a modern office with enterprise software dashboards on monitors, content unreadable", "a server room with blue lights", "a team workspace with laptops in a software company"],
+    "potenzial_AMZN": ["a large logistics warehouse with shelving and conveyor belts", "parcel delivery vans at a distribution center", "a cloud data center hall with server racks"],
+    "potenzial_GOOGL": ["a modern data center hall with colorful cables", "a smartphone showing a blurred search screen on a desk", "a tech campus with modern architecture"],
+    "potenzial_MSFT": ["a cloud data center with server racks and cool lighting", "a modern office with laptops and collaboration screens, content unreadable", "a developer workstation seen from behind, code unreadable"],
+    "potenzial_AAPL": ["a sleek unbranded smartphone and laptop on a minimal desk", "a close-up of electronic components inside a device", "a minimalist electronics retail interior without logos"],
+    "potenzial_NVDA": ["a close-up of a high-performance GPU board in a server", "an AI data center with rows of GPU servers", "a macro view of a microchip on a wafer"],
 }
 
 
