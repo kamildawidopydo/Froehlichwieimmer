@@ -107,13 +107,6 @@ const FooterContactBand = () => (
 
     <div className="flex flex-col items-center justify-center gap-5 border-t border-bank-ink/10 pt-10 sm:flex-row sm:flex-wrap sm:gap-x-8 xl:col-span-2 xl:mt-4" data-testid="footer-trust-area">
       <FooterTrustBadges className="justify-center" />
-      <span aria-hidden className="hidden h-12 w-px bg-bank-ink/15 lg:block" />
-      <div className="inline-flex w-fit max-w-full items-center gap-2.5 rounded-full bg-white/70 px-4 py-2 shadow-[0_4px_14px_rgba(15,35,65,0.06)]">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-bank-primary" strokeWidth={1.5} />
-        <span className="min-w-0 text-center text-[10.5px] font-medium uppercase tracking-[0.16em] text-bank-primary-strong">
-          {footerCopy.securityBadge}
-        </span>
-      </div>
     </div>
   </div>
 );
