@@ -722,3 +722,7 @@ Siehe `/app/memory/test_credentials.md`
 - WWF: footer/WwfSection.jsx nur auf "/" am Ende von footer-main direkt über rechtlicher Leiste. Kein offizielles WWF-Logo (keine Freigabe) → Text „WWF Deutschland". Panda-Foto Unsplash lokal /images/csr/wwf-panda.webp. Button → https://www.wwf.de/ (neuer Tab). Hinweis „Unabhängige Vorstellung · Keine bezahlte Kooperation".
 
 
+## 2026-11-19 — Kompakte Projektleiste statt großem WWF-Bereich
+- footer/WwfSection.jsx ersetzt durch schmale Leiste (Desktop ~157px): „Projekte, die wir schätzen" (statt „unterstützen", da keine Förderung) + WWF / UNICEF / Ärzte ohne Grenzen mit 110×75-Bildern (Unsplash, lokal /images/csr/*.webp), Text statt Logos, externe Links neuer Tab, Hinweis „Unabhängige Vorstellung · Keine bezahlte Kooperation". Nur auf "/".
+
+
