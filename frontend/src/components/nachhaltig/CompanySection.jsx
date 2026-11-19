@@ -56,7 +56,7 @@ function Company({ c, q, currency }) {
 }
 
 export default function CompanySection() {
-  const [data, setData] = useState({ items: {}, currency: 'EUR', asOf: null });
+  const [data, setData] = useState({ items: {}, currency: 'EUR' });
   useEffect(() => {
     const ctrl = new AbortController();
     const syms = COMPANIES.map((c) => c.symbol).join(',');
@@ -64,8 +64,7 @@ export default function CompanySection() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d?.items) return;
-        const asOf = Object.values(d.items).map((v) => v?.as_of).filter(Boolean).sort().pop() || null;
-        setData({ items: d.items, currency: d.currency || 'EUR', asOf });
+        setData({ items: d.items, currency: d.currency || 'EUR' });
       })
       .catch(() => {});
     return () => ctrl.abort();
@@ -83,7 +82,7 @@ export default function CompanySection() {
           {COMPANIES.map((c) => <Company key={c.symbol} c={c} q={data.items[c.symbol]} currency={data.currency} />)}
         </Reveal>
         <p className="mt-10 text-center text-[11.5px] leading-relaxed text-[#0B2D59]/55" data-testid="company-data-note">
-          Kurse: letzte verfügbare Schlusskurse, in Euro umgerechnet, Veränderung über einen Monat{data.asOf ? ` · Stand ${new Date(data.asOf).toLocaleDateString('de-DE')}` : ''}. Vergangene Entwicklungen sind kein verlässlicher Indikator für künftige Ergebnisse.
+          Kurse: letzte verfügbare Schlusskurse, in Euro umgerechnet, Veränderung über einen Monat. Aktuelle Kurse finden Sie unter „Kursdetails“. Vergangene Entwicklungen sind kein verlässlicher Indikator für künftige Ergebnisse.
         </p>
       </div>
     </section>

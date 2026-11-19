@@ -1,0 +1,28 @@
+{
+  "summary": "Tested the extended /nachhaltige-aktien page (backend + frontend). Everything requested passed. Sections appear in order: hero > intro > topic-grid > overview > companies > chances/risks > basics > process steps > inquiry > risk-notice > csr strip. All 6 topic toggles work. Overview A-F alternates image left/right; at 1920px the text column is 756px wide and the image 300px, so nothing is squeezed (rohstoffe text is on the left, image on the right). All 6 element tiles (Nd/Pr/Dy/Li/Cu/C) are present, along with the note that Lithium/Kupfer/Graphit are not rare earths, Gewinnung/Verarbeitung/Recycling and the 'nicht automatisch nachhaltig' warning. All 12 company cards render with real EUR prices and 1-month sparklines from /api/stocks/sparklines (every symbol returned 23-24 closes). All 12 detail pages /aktien/{symbol} load with the correct company name. Chances and risks lists match the data (4 chances, 7 risks). Steps 1-4 present. Form: the 8 new interest labels are correct and multi-select works. All 3 validation errors show the expected German messages. The button reads 'Beratung anfragen' with an arrow icon. One real submission returned 200 handed_to_provider, the success state showed, and the 4 new interest labels were stored. That record was then deleted by its _id. Mobile 390px: scrollWidth 390, no elements overflow, sections stack. The csr strip testid appears only on /nachhaltige-aktien (it was absent on /, /aktien/MP and /kontakt); the homepage still shows its WWF content. No page errors.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/sustainable-inquiry", "issue": "Unknown interest labels are dropped silently, with no 422. This is acceptable but undocumented. The old labels (e.g. 'Allgemeine Beratung') are still accepted for backward compatibility."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Company card price vs detail page", "issue": "The card shows the last sparkline close (MP 32,70 EUR), while /aktien/MP shows the live quote (32,73 EUR). The small mismatch is expected given the 'letzte Schlusskurse' note. The 'Stand' date in company-data-note comes from the cache timestamp, not the market data date.", "affected_selectors": ["[data-testid=company-quote]", "[data-testid=company-data-note]"]}
+    ],
+    "design_issues": [
+      {"screen": "/aktien/{symbol} opened from the nachhaltig page", "issues": ["The back link says 'Zurück zu Aktien mit Potenzial' rather than returning to /nachhaltige-aktien. Minor UX point; the other page was intentionally left unchanged."]},
+      {"screen": "Mobile", "issues": ["The 'Aktien im Fokus' promo popup covers about 35% of the viewport until it is closed. This is pre-existing, not part of this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_nachhaltige_info_iter.py", "/app/test_reports/pytest/pytest_nachhaltige_info.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CompanySection fetch swallows errors with catch(() => {}). Cards fall back to 'Kursdaten derzeit nicht verfügbar', which is fine, but there is no loading state: the fallback text shows briefly before the data arrives.",
+    "NachhaltigeAktien.jsx still defines a local Eyebrow while components/nachhaltig/Eyebrow.jsx exists. Small DRY violation."
+  ],
+  "updated_files": ["/app/backend/tests/test_nachhaltige_info_iter.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "One real inquiry (name 'TEST_ Nachhaltig', email test_nachhaltig@example.com) was created and then deleted from contact_messages by _id. One notification email was sent.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The inquiry endpoint is rate limited to 3/min, and the pytest file uses 3 calls (2 validation calls plus the honeypot). The stored record has a 'name' field (first + last name), not 'first_name'. The sparklines range param is '1mo'."
+}
