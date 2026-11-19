@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import PageMeta from '@/components/PageMeta';
 import SectionWaves from '@/components/home/SectionWaves';
-import TopicGrid from '@/components/nachhaltig/TopicGrid';
 import InquiryForm from '@/components/nachhaltig/InquiryForm';
 import WwfSection from '@/components/footer/WwfSection';
 import CompanySection from '@/components/nachhaltig/CompanySection';
@@ -28,39 +27,13 @@ export default function NachhaltigeAktien() {
     const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
     return () => clearTimeout(t);
   }, [hash]);
-  const pickTheme = (t) => { setTheme(t); scrollToId('unternehmen'); };
   const inquire = () => { setPreselect({ label: THEME_INTEREST[theme], n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   const stockInterest = (name, key) => { setPreselect({ label: THEME_INTEREST[key], message: `Ich interessiere mich für Informationen zur Aktie von ${name.replace(/\.$/, '')}.`, n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   return (
     <div className="relative overflow-x-hidden bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_40%,#EFF9FF_100%)]" data-testid="nachhaltige-aktien-page">
       <PageMeta title="Nachhaltige Aktien mit Zukunft" description="Informationen zu börsennotierten Unternehmen aus Zukunftsbranchen und nachhaltigkeitsorientierten Anlageformen – mit Chancen, Risiken und unverbindlicher Kontaktmöglichkeit." path="/nachhaltige-aktien" />
 
-      <section className="relative overflow-hidden pb-16 pt-28 sm:pt-32">
-        <SectionWaves />
-        <div className="relative mx-auto max-w-[900px] px-5 sm:px-8">
-          <div className="text-center">
-            <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
-              <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />Zukunftsinvestments
-            </p>
-            <h1 className="mt-5 font-display text-4xl font-normal leading-[1.08] tracking-tight text-[#0B2D59] sm:text-5xl lg:text-6xl">
-              Nachhaltige Aktien mit <span className="text-[#FF6500]">Zukunft</span>
-            </h1>
-            <p className="mt-6 text-[16px] leading-relaxed text-[#0B2D59]/75 sm:text-[17px]">
-              Entdecken Sie börsennotierte Unternehmen aus Zukunftsbranchen und informieren Sie sich über Investmentmöglichkeiten, die wirtschaftliche Perspektiven mit ausgewählten Nachhaltigkeitskriterien verbinden.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:px-12" aria-labelledby="themen-heading">
-        <header className="mx-auto max-w-3xl text-center">
-          <Eyebrow>Themenbereiche</Eyebrow>
-          <h2 id="themen-heading" className="mt-4 font-display text-[2rem] leading-tight text-[#0B2D59] sm:text-[2.5rem]">Sieben <span className="text-[#FF6500]">Zukunftsfelder</span></h2>
-        </header>
-        <TopicGrid onPick={pickTheme} />
-      </section>
-
-      <NewsSection />
+      <div className="pt-12 sm:pt-16"><NewsSection /></div>
       <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} onStock={stockInterest} />
       <ChancesRisks />
 

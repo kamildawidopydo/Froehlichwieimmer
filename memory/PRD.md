@@ -758,3 +758,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — News-Aktualisierung 15 Min
 - crons.yml: news-fetch-feeds */15, news-synthesize 5,20,35,50 (vorher stündlich :00/:10). Synth-Überlappungsschutz (_NEWS_SYNTH_RUNNING). Status in news_update_status, GET /api/content/sustainable-news/status; last_success_at nur wenn Fetch (fetched>0) und Synth erfolgreich. Hinweis unter Überschrift. Hinweis: crons.yml hat 8 Einträge, Plattform plant nur die ersten 5.
+
+## 2026-11-19 — Titelbereich + Zukunftsfelder gelöscht
+- Hero (H1/Untertitel) und „Sieben Zukunftsfelder“ (TopicGrid.jsx gelöscht) entfernt; Seite beginnt mit Nachrichtenbereich. Aktien, Filter, Formular unverändert.
