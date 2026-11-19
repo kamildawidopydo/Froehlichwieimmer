@@ -11,7 +11,7 @@ export function NewsThumb({ n, className = '' }) {
     <span className={`relative block overflow-hidden rounded-xl bg-[#DCEAF5] ${className}`}>
       <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" data-testid={n.image ? 'news-thumb-ai' : 'news-thumb-fallback'} />
       <span className="absolute bottom-1 left-1 rounded bg-[#0B2D59]/70 px-1.5 py-[1px] text-[9px] font-medium text-[#FFFFFF]">
-        {n.image ? 'Symbolbild / KI-generiert' : 'Symbolbild'}
+        Symbolbild
       </span>
     </span>
   );
