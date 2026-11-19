@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import AwardsSection from '@/components/home/AwardsSection';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -121,12 +120,10 @@ const FooterContactBand = () => (
 
 const Footer = () => {
   const year = new Date().getFullYear();
-  const { pathname } = useLocation();
 
   return (
     <footer id="footer" data-hide-sticky-cta className="relative isolate">
       <FooterBenefitsBand />
-      {pathname === '/' ? <AwardsSection /> : null}
 
       <div className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#F3F9FD_0%,#E6F2FA_55%,#DCEDF8_100%)] text-bank-text" data-testid="footer-main">
         <img

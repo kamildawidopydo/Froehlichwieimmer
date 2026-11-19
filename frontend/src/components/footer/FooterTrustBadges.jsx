@@ -16,6 +16,16 @@ const TRUST_BADGES = [
     alt: 'TÜV Saarland — Geprüfter Datenschutz, Systemprüfung',
     className: 'h-[2.75rem] w-auto max-w-[11rem] sm:h-[3rem] sm:max-w-[12.5rem]',
   },
+  {
+    src: '/awards/focus-money-2025.webp',
+    alt: 'FOCUS MONEY – Herausragende Vermögensverwaltung, Ausgabe 49/2025, ntv',
+    className: 'h-[4.5rem] w-auto sm:h-[5rem]',
+  },
+  {
+    src: '/awards/kununu-top-company-2025.webp',
+    alt: 'kununu – Top Company 2025',
+    className: 'h-[4.5rem] w-auto sm:h-[5rem]',
+  },
 ];
 
 export default function FooterTrustBadges({ className }) {
