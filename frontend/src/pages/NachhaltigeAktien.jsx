@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import PageMeta from '@/components/PageMeta';
 import SectionWaves from '@/components/home/SectionWaves';
 import TopicGrid from '@/components/nachhaltig/TopicGrid';
@@ -21,6 +22,12 @@ const Eyebrow = ({ children }) => (
 export default function NachhaltigeAktien() {
   const [theme, setTheme] = useState('all');
   const [preselect, setPreselect] = useState(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { return undefined; }
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
+    return () => clearTimeout(t);
+  }, [hash]);
   const pickTheme = (t) => { setTheme(t); scrollToId('unternehmen'); };
   const inquire = () => { setPreselect({ label: THEME_INTEREST[theme], n: Date.now() }); scrollToId('nachhaltig-kontakt'); };
   const stockInterest = (name, key) => { setPreselect({ label: THEME_INTEREST[key], message: `Ich interessiere mich für Informationen zur Aktie von ${name.replace(/\.$/, '')}.`, n: Date.now() }); scrollToId('nachhaltig-kontakt'); };

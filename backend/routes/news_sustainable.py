@@ -7,12 +7,26 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from motor.motor_asyncio import AsyncIOMotorClient
+
+from news_images import ensure_image, image_states
 
 _db = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)[os.environ["DB_NAME"]]
 
 router = APIRouter(prefix="/api/content", tags=["news-sustainable"])
+_IMG = _db.sustainable_news_images
+
+BRANDS = [
+    (r"siemens energy", "ENR.DE", "Siemens Energy"), (r"vestas", "VWS.CO", "Vestas"), (r"first solar", "FSLR", "First Solar"),
+    (r"schneider electric", "SU.PA", "Schneider Electric"), (r"lynas", "LYC.AX", "Lynas"), (r"mp materials", "MP", "MP Materials"),
+    (r"albemarle", "ALB", "Albemarle"), (r"fluence", "FLNC", "Fluence"), (r"umicore", "UMI.BR", "Umicore"),
+    (r"veolia", "VIE.PA", "Veolia"), (r"xylem", "XYL", "Xylem"), (r"iberdrola", "IBE.MC", "Iberdrola"),
+    (r"nvidia", "NVDA", "NVIDIA"), (r"\basml\b", "ASML.AS", "ASML"), (r"infineon", "IFX.DE", "Infineon Technologies"),
+    (r"siemens(?! energy| healthineers)", "SIE.DE", "Siemens"), (r"\babb\b", "ABBN.SW", "ABB"), (r"\bamd\b", "AMD", "AMD"),
+    (r"\btsmc\b", "TSM", "TSMC"),
+]
+_BRANDS = [(re.compile(rx, re.I), s, n) for rx, s, n in BRANDS]
 
 MAX_AGE_DAYS = 90
 
@@ -56,32 +70,20 @@ def _iso(dt: Any) -> str | None:
     return dt.isoformat() if isinstance(dt, datetime) else (dt if isinstance(dt, str) else None)
 
 
-@router.get("/sustainable-news")
-async def sustainable_news(
-    topic: str = Query(default="all"),
-    limit: int = Query(default=6, ge=1, le=24),
-    offset: int = Query(default=0, ge=0, le=500),
-) -> Dict[str, Any]:
-    if topic != "all" and topic not in TOPICS:
-        raise HTTPException(400, detail="Unbekannte Kategorie")
+async def _matching_docs(topic: str) -> List[tuple]:
     pattern = TOPICS[topic] if topic != "all" else "|".join(TOPICS.values())
     since = datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)
     q = {
         "is_published": True, "status": "published", "published_at": {"$gte": since},
         "title": {"$regex": pattern, "$options": "i"},
     }
-    proj = {"title": 1, "subtitle": 1, "summary": 1, "image_url": 1, "image_attribution": 1,
-            "source_names": 1, "source_urls": 1, "published_at": 1}
+    proj = {"title": 1, "subtitle": 1, "summary": 1, "slug": 1, "source_names": 1, "source_urls": 1, "published_at": 1}
     docs = await _db.news_articles.find(q, proj).sort("published_at", -1).limit(800).to_list(800)
-
-    items: List[Dict[str, Any]] = []
+    out: List[tuple] = []
     seen: List[tuple] = []
     for d in docs:
-        urls = d.get("source_urls") or []
-        if not urls:
-            continue
         title = d.get("title") or ""
-        if _EXCLUDE.search(title):
+        if not d.get("source_urls") or not d.get("slug") or _EXCLUDE.search(title):
             continue
         key = _topic_of(title)
         if not key or (topic != "all" and key != topic):
@@ -91,19 +93,71 @@ async def sustainable_news(
         if _is_dup(toks, day, seen):
             continue
         seen.append((toks, day))
-        summary = (d.get("subtitle") or d.get("summary") or "").strip()
+        out.append((d, key))
+    return out
+
+
+def _image_url(aid: str, state: Dict[str, Any] | None) -> str | None:
+    return f"/api/content/sustainable-news/image/{aid}" if state and state.get("status") == "ok" else None
+
+
+@router.get("/sustainable-news")
+async def sustainable_news(
+    topic: str = Query(default="all"),
+    limit: int = Query(default=6, ge=1, le=60),
+    offset: int = Query(default=0, ge=0, le=500),
+) -> Dict[str, Any]:
+    if topic != "all" and topic not in TOPICS:
+        raise HTTPException(400, detail="Unbekannte Kategorie")
+    matches = await _matching_docs(topic)
+    page = matches[offset:offset + limit]
+    states = await image_states(_IMG, [str(d["_id"]) for d, _ in page])
+    items = []
+    for d, key in page:
+        aid = str(d["_id"])
+        ensure_image(_IMG, d, key, states.get(aid))
         names = d.get("source_names") or []
         items.append({
-            "id": str(d["_id"]),
-            "title": title,
-            "summary": summary[:240],
-            "image_url": d.get("image_url"),
-            "image_attribution": d.get("image_attribution"),
-            "source_name": names[0] if names else None,
-            "source_url": urls[0],
-            "published_at": _iso(d.get("published_at")),
-            "topic": key,
-            "topic_label": TOPIC_LABELS[key],
+            "id": aid, "slug": d["slug"], "title": d.get("title") or "",
+            "summary": (d.get("subtitle") or d.get("summary") or "").strip()[:240],
+            "image": _image_url(aid, states.get(aid)),
+            "source_name": names[0] if names else None, "source_url": d["source_urls"][0],
+            "published_at": _iso(d.get("published_at")), "topic": key, "topic_label": TOPIC_LABELS[key],
         })
-    page = items[offset:offset + limit]
-    return {"items": page, "has_more": len(items) > offset + limit}
+    return {"items": items, "has_more": len(matches) > offset + limit}
+
+
+@router.get("/sustainable-news/item/{slug}")
+async def sustainable_news_item(slug: str) -> Dict[str, Any]:
+    d = await _db.news_articles.find_one({"slug": slug, "is_published": True, "status": "published"})
+    title = (d or {}).get("title") or ""
+    key = _topic_of(title) if d else None
+    if not d or not key or _EXCLUDE.search(title):
+        raise HTTPException(404, detail="Nachricht nicht gefunden")
+    aid = str(d["_id"])
+    state = (await image_states(_IMG, [aid])).get(aid)
+    ensure_image(_IMG, d, key, state)
+    text = f"{title} {d.get('subtitle') or ''} {d.get('content') or ''}"
+    related, seen_syms = [], set()
+    for rx, sym, name in _BRANDS:
+        if sym not in seen_syms and rx.search(text):
+            seen_syms.add(sym)
+            related.append({"symbol": sym, "name": name})
+    names = d.get("source_names") or []
+    urls = d.get("source_urls") or []
+    return {
+        "id": aid, "slug": slug, "title": title, "subtitle": d.get("subtitle") or "",
+        "content": d.get("content") or d.get("summary") or "",
+        "published_at": _iso(d.get("published_at")), "topic": key, "topic_label": TOPIC_LABELS[key],
+        "image": _image_url(aid, state),
+        "sources": [{"name": names[i] if i < len(names) else "Originalquelle", "url": u} for i, u in enumerate(urls)],
+        "related": related[:4],
+    }
+
+
+@router.get("/sustainable-news/image/{aid}")
+async def sustainable_news_image(aid: str) -> Response:
+    doc = await _IMG.find_one({"_id": aid, "status": "ok"}, {"data": 1})
+    if not doc:
+        raise HTTPException(404, detail="Bild nicht verfügbar")
+    return Response(content=bytes(doc["data"]), media_type="image/webp", headers={"Cache-Control": "public, max-age=604800"})
