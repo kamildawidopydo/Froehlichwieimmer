@@ -236,6 +236,7 @@ const KnabFestgeldBedingungen = lazy(() => import('@/pages/knab/KnabFestgeldBedi
 const KnabFestgeldProduktinfo = lazy(() => import('@/pages/knab/KnabFestgeldProduktinfo'));
 const CareerLayout = lazy(() => import('@/components/careers/CareerLayout'));
 const CareerHome = lazy(() => import('@/pages/careers/CareerHome'));
+const NachhaltigeAktien = lazy(() => import('@/pages/NachhaltigeAktien'));
 const CareerJobs = lazy(() => import('@/pages/careers/CareerJobs'));
 const CareerJobDetail = lazy(() => import('@/pages/careers/CareerJobDetail'));
 const CareerPathPage = lazy(() => import('@/pages/careers/CareerPathPage'));
@@ -293,6 +294,7 @@ function App() {
                   {/* Public */}
                   <Route path="/" element={<Home />} />
                   <Route path="/comparison" element={<SavingsComparison />} />
+                  <Route path="/nachhaltige-aktien" element={<NachhaltigeAktien />} />
                   <Route path="/sparangebote" element={<Navigate to="/comparison" replace />} />
                   <Route path="/datenschutz" element={<Navigate to="/legal/privacy" replace />} />
                   <Route path="/aktien" element={<Navigate to="/news/aktien" replace />} />

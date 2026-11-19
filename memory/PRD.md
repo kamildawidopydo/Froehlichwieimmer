@@ -726,3 +726,8 @@ Siehe `/app/memory/test_credentials.md`
 - footer/WwfSection.jsx ersetzt durch schmale Leiste (Desktop ~157px): „Projekte, die wir schätzen" (statt „unterstützen", da keine Förderung) + WWF / UNICEF / Ärzte ohne Grenzen mit 110×75-Bildern (Unsplash, lokal /images/csr/*.webp), Text statt Logos, externe Links neuer Tab, Hinweis „Unabhängige Vorstellung · Keine bezahlte Kooperation". Nur auf "/".
 
 
+## 2026-11-19 — Neue Seite „Nachhaltige Aktien" (/nachhaltige-aktien)
+- Nav-Eintrag (Desktop + mobil, Leaf-Icon) vor „Karriere". Seite pages/NachhaltigeAktien.jsx + data/nachhaltigeAktien.js + components/nachhaltig/{TopicGrid,InquiryForm}.jsx. 6 Themen mit Unsplash-Bildern (lokal /images/nachhaltig/), „Mehr erfahren" klappt Details auf, 6 Grundlagen-Fragen, Risiko-Hinweis.
+- Backend POST /api/sustainable-inquiry (contract_submissions.py): Pflichtfelder, EmailStr, Honeypot `website`, Rate-Limit 3/min, Consent-Pflicht, Interessen-Whitelist, speichert in contact_messages (source=nachhaltige-aktien), Mail an _admin_target() via Emergent-Mail; Erfolg nur bei Provider-ID, sonst 502. Real getestet (handed_to_provider), Testdatensatz gelöscht.
+
+

@@ -464,6 +464,67 @@ async def submit_contact_message(request: Request, body: ContactFormPayload = Bo
     return {"accepted": True, "status": status}
 
 
+SUSTAINABLE_INTERESTS = {
+    "Nachhaltige Aktien", "Erneuerbare Energien", "Seltene Erden & strategische Rohstoffe",
+    "Batterien & Elektromobilität", "Recycling & Kreislaufwirtschaft", "Wasser & Infrastruktur",
+    "Nachhaltige ETFs & Fonds", "Allgemeine Beratung",
+}
+
+
+class SustainableInquiryPayload(BaseModel):
+    first_name: str = Field(..., min_length=1, max_length=80)
+    last_name: str = Field(..., min_length=1, max_length=80)
+    email: EmailStr
+    phone: Optional[str] = Field(None, max_length=40)
+    interests: List[str] = Field(default_factory=list, max_length=8)
+    message: Optional[str] = Field(None, max_length=3000)
+    privacy_consent: bool
+    website: Optional[str] = Field(None, max_length=200)
+    model_config = {"extra": "forbid"}
+
+
+@router.post("/sustainable-inquiry")
+async def submit_sustainable_inquiry(request: Request, body: SustainableInquiryPayload = Body(...)) -> Dict[str, Any]:
+    _rate_limit(request, bucket="sustainable", limit_per_min=3)
+    if body.website:
+        return {"accepted": True, "status": "ignored"}
+    if not body.privacy_consent:
+        raise HTTPException(status_code=422, detail="Bitte bestätigen Sie die Datenschutzhinweise.")
+    interests = [i for i in body.interests if i in SUSTAINABLE_INTERESTS]
+    from server import _send_email_via_emergent  # type: ignore
+    esc = _html_mod.escape
+    now = datetime.now(timezone.utc)
+    rec = await _db.contact_messages.insert_one({
+        "source": "nachhaltige-aktien",
+        "name": f"{body.first_name.strip()} {body.last_name.strip()}", "email": str(body.email).lower(),
+        "phone": (body.phone or "").strip() or None, "subject": "Anfrage Nachhaltige Aktien",
+        "interests": interests, "message": (body.message or "").strip(),
+        "privacy_consent_at": now, "status": "received", "created_at": now,
+    })
+    html = (
+        "<h2>Neue Anfrage: Nachhaltige Aktien</h2>"
+        f"<p><strong>Name:</strong> {esc(body.first_name)} {esc(body.last_name)}</p>"
+        f"<p><strong>E-Mail:</strong> {esc(str(body.email))}</p>"
+        f"<p><strong>Telefon:</strong> {esc(body.phone or '—')}</p>"
+        f"<p><strong>Interessengebiete:</strong> {esc(', '.join(interests) or '—')}</p>"
+        f"<p><strong>Nachricht:</strong><br/>{esc(body.message or '—').replace(chr(10), '<br/>')}</p>"
+        "<p><em>Datenschutzhinweise bestätigt.</em></p>"
+    )
+    provider_id = None
+    try:
+        provider_id = await _send_email_via_emergent(
+            to=_admin_target(), subject="Neue Anfrage: Nachhaltige Aktien", html=html)
+    except Exception as exc:
+        logger.warning("sustainable-inquiry send failed: %s", exc)
+    status = "handed_to_provider" if provider_id else "send_failed"
+    await _db.contact_messages.update_one({"_id": rec.inserted_id}, {"$set": {
+        "status": status, "provider_message_id": provider_id, "updated_at": datetime.now(timezone.utc)}})
+    if not provider_id:
+        raise HTTPException(status_code=502, detail="Ihre Anfrage konnte derzeit nicht übermittelt werden. Bitte versuchen Sie es später erneut.")
+    return {"accepted": True, "status": status}
+
+
+
 @router.post("/send-email")
 async def send_contact_email(request: Request, body: ContactMessagePayload = Body(...)) -> Dict[str, Any]:
     _rate_limit(request, bucket="contact", limit_per_min=5)

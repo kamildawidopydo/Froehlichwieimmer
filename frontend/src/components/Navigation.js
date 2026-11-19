@@ -395,6 +395,11 @@ const Navigation = () => {
                 {newsLink.name}
                 <ActiveBar show={isNavLinkActive(newsLink)} />
               </Link>
+              <Link to="/nachhaltige-aktien" data-testid="nav-nachhaltige-aktien" className={topItemCls(location.pathname.startsWith('/nachhaltige-aktien'))}>
+                <TopIcon icon={Leaf} compact={scrolled} />
+                Nachhaltige Aktien
+                <ActiveBar show={location.pathname.startsWith('/nachhaltige-aktien')} />
+              </Link>
               {careerVisible && (
                 <Link to="/karriere" data-testid="nav-karriere" className={topItemCls(location.pathname.startsWith('/karriere'))}>
                   <TopIcon icon={Briefcase} compact={scrolled} />
@@ -624,6 +629,13 @@ const Navigation = () => {
                         <Newspaper className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
                         <span><span className="block text-[15px] font-medium leading-tight">{newsLink.name}</span>
                         <span className="mt-0.5 block text-[12px] text-bank-text-muted">{newsLink.desc}</span></span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/nachhaltige-aktien" data-testid="nav-nachhaltige-aktien-mobile" className={cn('flex min-h-[48px] items-start gap-3 rounded-xl px-3 py-2.5 transition-colors', location.pathname.startsWith('/nachhaltige-aktien') ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-ink hover:bg-[#EAF7FF]')}>
+                        <Leaf className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
+                        <span><span className="block text-[15px] font-medium leading-tight">Nachhaltige Aktien</span>
+                        <span className="mt-0.5 block text-[12px] text-bank-text-muted">Zukunftsbranchen &amp; Anfrage</span></span>
                       </Link>
                     </li>
                     {careerVisible && (
