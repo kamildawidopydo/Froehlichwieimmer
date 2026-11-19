@@ -4,8 +4,6 @@ import SectionWaves from '@/components/home/SectionWaves';
 const AWARDS = [
   { src: '/awards/focus-money-2025.webp', w: 261, h: 298, alt: 'FOCUS MONEY – Herausragende Vermögensverwaltung, Ausgabe 49/2025, ntv' },
   { src: '/awards/kununu-top-company-2025.webp', w: 194, h: 268, alt: 'kununu – Top Company 2025' },
-  { src: '/awards/gfq-private-banking-2025.webp', w: 231, h: 298, alt: 'Gesellschaft für Qualitätsprüfung – Private Banking Test 2025, Exzellente Qualität, Digital Champion' },
-  { src: '/awards/faz-institut-2025.webp', w: 230, h: 298, alt: 'F.A.Z. Institut – Deutschlands meist empfohlene Vermögensverwalter, Basis: Anbieterreputation 10/2025' },
 ];
 
 export default function AwardsSection() {
@@ -29,7 +27,7 @@ export default function AwardsSection() {
             Qualität, Vertrauen und unabhängige Anerkennung.
           </p>
         </header>
-        <ul className="mx-auto mt-12 grid max-w-[900px] grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-8" data-testid="awards-list">
+        <ul className="mx-auto mt-12 grid max-w-[480px] grid-cols-2 items-center justify-items-center gap-x-8 gap-y-8" data-testid="awards-list">
           {AWARDS.map((a, i) => (
             <li key={a.src} className="flex w-full justify-center">
               <img
