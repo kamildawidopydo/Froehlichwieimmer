@@ -5533,6 +5533,8 @@ app.include_router(_news_routes.router)
 # videos, search-suggestions, public feed.
 from routes import news_public as _news_public_routes  # noqa: E402
 app.include_router(_news_public_routes.router)
+from routes import news_sustainable as _news_sustainable_routes  # noqa: E402
+app.include_router(_news_sustainable_routes.router)
 
 from routes import market_news as _market_news_routes  # noqa: E402
 app.include_router(_market_news_routes.router)

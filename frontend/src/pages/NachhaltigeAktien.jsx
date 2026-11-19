@@ -5,6 +5,7 @@ import TopicGrid from '@/components/nachhaltig/TopicGrid';
 import InquiryForm from '@/components/nachhaltig/InquiryForm';
 import WwfSection from '@/components/footer/WwfSection';
 import CompanySection from '@/components/nachhaltig/CompanySection';
+import NewsSection from '@/components/nachhaltig/NewsSection';
 import ChancesRisks from '@/components/nachhaltig/ChancesRisks';
 import { BASICS } from '@/data/nachhaltigeAktien';
 import { THEME_INTEREST } from '@/data/nachhaltigeInfo';
@@ -52,6 +53,7 @@ export default function NachhaltigeAktien() {
         <TopicGrid onPick={pickTheme} />
       </section>
 
+      <NewsSection />
       <CompanySection theme={theme} setTheme={setTheme} onInquire={inquire} onStock={stockInterest} />
       <ChancesRisks />
 
