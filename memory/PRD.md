@@ -749,3 +749,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Bereiche gelöscht
 - Entfernt: Hero-Bild + Hero-Button, IntroSection, OverviewSection (A–G inkl. Rohstoffe/Technologie-Detail), ProcessSteps. Titel + Untertitel bleiben zentriert. Topic-Grid-Buttons, Filter, Aktien, Formular unverändert.
+
+## 2026-11-19 — Nachrichtenbereich
+- GET /api/content/sustainable-news (routes/news_sustainable.py): filtert bestehende news_articles (eigener RSS-Synthesizer, laufend aktualisiert) per Titel-Keywords in 6 Themen, max 90 Tage, neueste zuerst, Duplikat-Filter, Ausschlussliste. NewsSection.jsx nach Zukunftsfeldern: 6 Items, Filter, „Weitere Nachrichten“, Fallback-Text, Hinweis; Thumbnails = lokale Themen-Symbolbilder. iteration_141 (Backend 100%), danach Relevanz verschärft.

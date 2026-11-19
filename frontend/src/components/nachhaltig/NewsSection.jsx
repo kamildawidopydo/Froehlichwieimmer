@@ -7,13 +7,12 @@ import { getApiBase } from '@/lib/apiBase';
 const FILTERS = [['all', 'Alle'], ['aktien', 'Aktien'], ['energie', 'Energie'], ['rohstoffe', 'Rohstoffe'], ['technologie', 'Technologie'], ['recycling', 'Recycling'], ['wasser', 'Wasser']];
 const PAGE = 6;
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
+const TOPIC_IMG = { aktien: 'etf', energie: 'energie', rohstoffe: 'rohstoffe', technologie: 'technologie', recycling: 'recycling', wasser: 'wasser' };
 
 function NewsItem({ n }) {
   return (
     <article className="flex gap-4 border-t border-[#0B2D59]/10 py-5" data-testid={`news-item-${n.id}`}>
-      {n.image_url ? (
-        <img src={n.image_url} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-32" title={n.image_attribution || undefined} />
-      ) : null}
+      <img src={`/images/nachhaltig/${TOPIC_IMG[n.topic]}.webp`} alt="" loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:h-24 sm:w-32" data-testid="news-thumb" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF6500]">
           {n.topic_label} <span className="font-medium normal-case tracking-normal text-[#0B2D59]/55">· {fmtDate(n.published_at)}</span>
@@ -57,7 +56,7 @@ export default function NewsSection() {
         <div className="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Nachrichten filtern" data-testid="news-filter-bar">
           {FILTERS.map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={topic === k} onClick={() => setTopic(k)}
-              className={`rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition-[background-color,color] duration-200 ${topic === k ? 'bg-[#0B2D59] text-[#FFFFFF]' : 'bg-[#FFFFFF]/70 text-[#0B2D59] hover:text-[#FF6500]'}`}
+              className={`rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition-[background-color,color] duration-200 ${topic === k ? 'bg-[#0B2D59] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#0B2D59] ring-1 ring-[#0B2D59]/12 hover:text-[#FF6500]'}`}
               data-testid={`news-filter-${k}`}>{l}</button>
           ))}
         </div>
@@ -76,7 +75,7 @@ export default function NewsSection() {
           </div>
         ) : null}
         <p className="mt-8 text-center text-[11.5px] leading-relaxed text-[#0B2D59]/55" data-testid="news-disclaimer">
-          Kurzfassungen der Redaktion auf Basis der genannten Originalquellen; „Artikel lesen“ öffnet die externe Website der Quelle in einem neuen Fenster. Bilder: Unsplash. Die dargestellten Nachrichten dienen ausschließlich der allgemeinen Information und stellen keine individuelle Anlageempfehlung dar.
+          Kurzfassungen der Redaktion auf Basis der genannten Originalquellen; „Artikel lesen“ öffnet die externe Website der Quelle in einem neuen Fenster. Symbolbilder je Themenbereich. Die dargestellten Nachrichten dienen ausschließlich der allgemeinen Information und stellen keine individuelle Anlageempfehlung dar.
         </p>
       </div>
     </section>

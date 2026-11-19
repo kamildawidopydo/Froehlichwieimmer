@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the news section 'Aktuelles aus der nachhaltigen Wirtschaft' on /nachhaltige-aktien (backend endpoint and UI). Backend: 11/11 pytest passed. Covered sort order, the 90-day limit, required fields, all 6 topic filters, invalid topic 400, limit validation 422, paging with has_more, and no duplicate ids or titles across pages (93 items in total for 'all'). Frontend: the section sits between the Sieben Zukunftsfelder section and company-section. It shows 6 items under Alle, and every news filter works and only returns its own topic. News filters and company filters do not affect each other. 'Weitere Nachrichten anzeigen' adds 6 items per click and the button disappears at the end (15 clicks, 93 items). The read link has target=_blank, rel='noopener noreferrer' and an external href. Source and disclaimer text are present. With the API blocked by route interception, news-empty shows and all 19 company cards with 19 quotes still load. Hero, the 7 topic cards and the 19 stock cards are unchanged. There is no horizontal overflow at 390px or 768px. Problems found are about content quality and images, not function.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/sustainable-news", "issue": "Title keyword matching lets in off-topic or junk items. Examples: 'Keine wirtschafts- oder marktrelevante Nachricht: Produktanzeige für Saugroboter' (a Golem product ad, filed as technologie), 'Ukrainischer Drohnenangriff beschädigt russisches Finanzamts-Rechenzentrum', 'US-Zwischenwahlen: Gold und Öl ziehen an...' and 'EU-Kommission ... nachhaltigen Tourismus' (filed as Aktien). The technologie topic is mostly 'Rechenzentr' matches, which also take over the 'Alle' view (5 of the first 6 items are about data centres or robots)."},
+      {"endpoint": "/api/content/sustainable-news", "issue": "Topic assignment depends on the order of the regex checks. 'Rechenzentren: Viele Betreiber verweigern Transparenz beim Ressourcenverbrauch' is labelled WASSER only because 'ressourcenverbrauch' is in the wasser regex."},
+      {"endpoint": "/api/content/sustainable-news", "issue": "has_more and the total depend on a hard cap of 300 fetched docs (limit(300)) and offset<=200. Fine for now, but paging stops silently once there are more matching docs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "NewsSection NewsItem image", "issue": "The image of the 4th item is broken: https://images.unsplash.com/photo-1587330979470-3016b6702d89 returns 404. There is no onError fallback, so an empty bordered box with a broken-image icon is shown.", "selector": "[data-testid^='news-item-'] img", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "News section", "issues": ["The same Unsplash warehouse image (photo-1587293852726) is used for 3 of the first 6 items and has nothing to do with them (data centres, chips)", "Inactive filter pills (bg-white/70 on a light background) are hard to tell apart from the background"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_sustainable_news.py", "/app/test_reports/pytest/pytest_sustainable_news.xml"],
+  "action_items": [
+    "Add an onError handler on the news image: hide it or show a placeholder (the 404 Unsplash image is visible today)",
+    "Filter out junk or off-topic titles, e.g. exclude 'Keine wirtschafts- oder marktrelevante Nachricht' or 'Anzeige', and tighten the 'rechenzentr', 'roboter' and 'nachhaltig' matches so the section is really about the sustainable economy",
+    "Optional: use more varied and relevant images; ignore stale responses in NewsSection.load when the user switches filters quickly (no AbortController or topic check, so an older response can overwrite a newer one)"
+  ],
+  "critical_code_review_comments": [
+    "NewsSection.load has no AbortController and does not check the topic, so switching filters quickly can show items from the previous topic",
+    "If 'load more' fails it gives no feedback: the button silently disappears (hasMore=false)",
+    "Backend router creates its own AsyncIOMotorClient instead of reusing the shared db client (acceptable, but an extra connection pool)",
+    "Topic classification uses the first matching regex in dict order, which leads to wrong labels"
+  ],
+  "updated_files": ["/app/backend/tests/test_sustainable_news.py"],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "seed_data_creation": "None. Read-only; the inquiry form was not submitted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest without -p no:xdist (pytest.ini already uses xdist). Company cards selector: [data-testid='company-section'] article[data-testid^='company-'] (19). Company quotes: data-testid='company-quote'. News filters are role=tab with aria-selected. For the fallback test, route-abort **/api/content/sustainable-news**."
+}

@@ -19,16 +19,17 @@ MAX_AGE_DAYS = 90
 TOPICS: Dict[str, str] = {
     "rohstoffe": r"seltene[n]? erden|lithium|kupfer|graphit|kobalt|strategische rohstoff|rohstoffversorgung|rohstoffsicherheit",
     "recycling": r"recycling|kreislaufwirtschaft|wiederverwert|rohstoffrückgewinn",
-    "wasser": r"wasserversorg|wassertechn|wasseraufbereit|wasserwirtschaft|wasserknapp|wasserinfrastruktur|abwasser|trinkwasser|umwelttechn|ressourceneffizien|ressourcenverbrauch",
+    "wasser": r"wasserversorg|wassertechn|wasseraufbereit|wasserwirtschaft|wasserknapp|wasserinfrastruktur|abwasser|trinkwasser|umwelttechn|ressourceneffizien",
     "energie": r"erneuerbar|windkraft|windpark|windenergie|offshore-wind|solar|photovoltaik|stromnetz|netzausbau|energiespeicher|batteriespeicher|wasserstoff|energiewende|ökostrom",
-    "technologie": r"halbleiter|chipfabrik|chipgeschäft|robotik|roboter|energieeffizien|rechenzentr",
-    "aktien": r"nachhaltig|\besg\b|klimaneutral|dekarbonis|grüne anleihe|green bond",
+    "technologie": r"halbleiter|chipfabrik|chipgeschäft|robotik|industrieroboter|energieeffizien|rechenzentr\w*.*(strom|energie|umwelt|ressourc|wasser)|(strom|energie|umwelt|ressourc|wasser)\w*.*rechenzentr",
+    "aktien": r"nachhaltige[nr]? (investition|geldanlage|anlage|fonds|aktie|finanz|rohstoff)|\besg\b|klimaneutral|dekarbonis|grüne anleihe|green bond|nachhaltigkeitsbericht|nachhaltigkeitsstrateg",
 }
 TOPIC_LABELS = {
     "aktien": "Nachhaltige Aktien", "energie": "Erneuerbare Energien", "rohstoffe": "Rohstoffe",
     "technologie": "Technologie & Innovation", "recycling": "Recycling", "wasser": "Wasser",
 }
 _COMPILED = {k: re.compile(v, re.I) for k, v in TOPICS.items()}
+_EXCLUDE = re.compile(r"^keine wirtschafts|produktanzeige|drohnen|angriff", re.I)
 _WORD = re.compile(r"[a-zäöüß0-9]{4,}", re.I)
 
 
@@ -59,7 +60,7 @@ def _iso(dt: Any) -> str | None:
 async def sustainable_news(
     topic: str = Query(default="all"),
     limit: int = Query(default=6, ge=1, le=24),
-    offset: int = Query(default=0, ge=0, le=200),
+    offset: int = Query(default=0, ge=0, le=500),
 ) -> Dict[str, Any]:
     if topic != "all" and topic not in TOPICS:
         raise HTTPException(400, detail="Unbekannte Kategorie")
@@ -71,7 +72,7 @@ async def sustainable_news(
     }
     proj = {"title": 1, "subtitle": 1, "summary": 1, "image_url": 1, "image_attribution": 1,
             "source_names": 1, "source_urls": 1, "published_at": 1}
-    docs = await _db.news_articles.find(q, proj).sort("published_at", -1).limit(300).to_list(300)
+    docs = await _db.news_articles.find(q, proj).sort("published_at", -1).limit(800).to_list(800)
 
     items: List[Dict[str, Any]] = []
     seen: List[tuple] = []
@@ -80,6 +81,8 @@ async def sustainable_news(
         if not urls:
             continue
         title = d.get("title") or ""
+        if _EXCLUDE.search(title):
+            continue
         key = _topic_of(title)
         if not key or (topic != "all" and key != topic):
             continue
