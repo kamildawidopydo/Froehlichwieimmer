@@ -4817,6 +4817,7 @@ def _verify_cron_bearer(auth_header: Optional[str]) -> None:
 
 async def _cron_news_fetch_feeds(request: Request):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    from routes.news_sustainable import record_news_run as _record_news_run
     _verify_cron_bearer(request.headers.get("authorization"))
     run_id = _secrets.token_hex(8)
     started = datetime.now(timezone.utc).isoformat()
@@ -4825,33 +4826,48 @@ async def _cron_news_fetch_feeds(request: Request):
         try:
             stats = await _news_fetch_feeds(db, trigger_source="hourly_cron")
             logger.info("cron_news_fetch_feeds ok run_id=%s stats=%s", run_id, stats)
+            await _record_news_run("fetch", bool((stats or {}).get("fetched")))
             try:
                 await _news_evaluate_alert(db, _send_email_via_emergent)
             except Exception:  # noqa: BLE001
                 logger.exception("news_alert evaluate failed (cron fetch)")
         except Exception:  # noqa: BLE001
             logger.exception("cron_news_fetch_feeds failed run_id=%s", run_id)
+            await _record_news_run("fetch", False)
 
     asyncio.create_task(_job())
     return {"accepted": True, "run_id": run_id, "job": "news-fetch-feeds", "started_at": started}
 
 
+_NEWS_SYNTH_RUNNING = False
+
+
 async def _cron_news_synthesize(request: Request):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    from routes.news_sustainable import record_news_run as _record_news_run
     _verify_cron_bearer(request.headers.get("authorization"))
     run_id = _secrets.token_hex(8)
     started = datetime.now(timezone.utc).isoformat()
 
     async def _job() -> None:
+        global _NEWS_SYNTH_RUNNING
+        if _NEWS_SYNTH_RUNNING:
+            logger.info("cron_news_synthesize skipped run_id=%s (previous run still active)", run_id)
+            return
+        _NEWS_SYNTH_RUNNING = True
         try:
             stats = await _news_synthesize(db, max_articles=25)
             logger.info("cron_news_synthesize ok run_id=%s stats=%s", run_id, stats)
+            await _record_news_run("synth", True)
             try:
                 await _news_evaluate_alert(db, _send_email_via_emergent)
             except Exception:  # noqa: BLE001
                 logger.exception("news_alert evaluate failed (cron synth)")
         except Exception:  # noqa: BLE001
             logger.exception("cron_news_synthesize failed run_id=%s", run_id)
+            await _record_news_run("synth", False)
+        finally:
+            _NEWS_SYNTH_RUNNING = False
 
     asyncio.create_task(_job())
     return {"accepted": True, "run_id": run_id, "job": "news-synthesize", "started_at": started}

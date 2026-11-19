@@ -44,6 +44,10 @@ export default function NewsSection() {
   const [topic, setTopic] = useState(saved.topic || 'all');
   const [state, setState] = useState({ items: [], hasMore: false, loading: true, error: false });
   const [initialCount] = useState(saved.count || PAGE);
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    fetch(`${getApiBase()}/api/content/sustainable-news/status`).then((r) => (r.ok ? r.json() : null)).then(setStatus).catch(() => setStatus(null));
+  }, []);
 
   const load = (t, offset, append, limit = PAGE) => {
     setState((s) => ({ ...s, loading: true }));
@@ -65,6 +69,10 @@ export default function NewsSection() {
         <SectionHead eyebrow="Nachrichten" id="news-heading">Aktuelles aus der <span className="text-[#FF6500]">nachhaltigen Wirtschaft</span></SectionHead>
         <p className="mx-auto mt-4 max-w-[44rem] text-center text-[14.5px] leading-relaxed text-[#0B2D59]/75">
           Entdecken Sie aktuelle Entwicklungen rund um nachhaltige Aktien, erneuerbare Energien, strategische Rohstoffe und innovative Zukunftstechnologien.
+        </p>
+        <p className="mt-3 text-center text-[11.5px] text-[#0B2D59]/55" data-testid="news-update-status">
+          Nachrichten werden regelmäßig aktualisiert · Letzte erfolgreiche Aktualisierung: {status?.last_success_at ? new Date(status.last_success_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr' : 'derzeit nicht verfügbar'}
+          {status?.last_attempt_failed ? ' · Der letzte Abruf ist fehlgeschlagen' : ''}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Nachrichten filtern" data-testid="news-filter-bar">
           {FILTERS.map(([k, l]) => (

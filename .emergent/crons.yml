@@ -1,19 +1,18 @@
 crons:
-  # Stündlicher RSS-Fetch (Roh-Items nach news_raw). Endpoint acked 2xx sofort
+  # RSS-Fetch alle 15 Min (Roh-Items nach news_raw). Endpoint acked 2xx sofort
   # und feuert die Arbeit via asyncio.create_task (Bearer via WEBHOOK_CRON_SECRET).
   - name: news-fetch-feeds
-    description: "Stündlich RSS-Feeds abrufen und in news_raw speichern"
-    cron: "0 * * * *"
+    description: "Alle 15 Minuten RSS-Feeds abrufen und in news_raw speichern"
+    cron: "*/15 * * * *"
     endpoint: "{{BASE_URL}}/api/cron/news-fetch-feeds"
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
 
-  # Stündliche News-Synthese via Claude Sonnet 5. Läuft 10 Min nach dem Fetch,
-  # damit alle Feeds persistiert sind. Long-running (~5-10 Min) — daher als
-  # Background-Task, damit die ~5s Cron-Ack-Deadline eingehalten wird.
+  # News-Synthese alle 15 Min, jeweils 5 Min nach dem Fetch.
+  # Long-running — daher als Background-Task (~5s Cron-Ack-Deadline).
   - name: news-synthesize
-    description: "Stündlich bis zu 25 konsolidierte Artikel synthetisieren (background)"
-    cron: "10 * * * *"
+    description: "Alle 15 Minuten neue Meldungen zu Artikeln zusammenfassen (background)"
+    cron: "5,20,35,50 * * * *"
     endpoint: "{{BASE_URL}}/api/cron/news-synthesize"
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.

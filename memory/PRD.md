@@ -755,3 +755,6 @@ Siehe `/app/memory/test_credentials.md`
 
 ## 2026-11-19 — Nachrichten-Magazin
 - Interne Detailseite /nachhaltige-aktien/nachrichten/:slug (NachhaltigeNewsDetail.jsx) zeigt eigene Zusammenfassung (news_articles.content), Quellen, „Passende Aktie entdecken“ (BRANDS in news_sustainable.py), 3 Buttons. KI-Bilder pro Nachricht: news_images.py (gemini-3.1-flash-image-preview, EMERGENT_LLM_KEY), gespeichert in Mongo sustainable_news_images, Endpoint /api/content/sustainable-news/image/{id}; Fallback Themenbild. Filter/Anzahl via sessionStorage bei Rückkehr. iteration_142 100%.
+
+## 2026-11-19 — News-Aktualisierung 15 Min
+- crons.yml: news-fetch-feeds */15, news-synthesize 5,20,35,50 (vorher stündlich :00/:10). Synth-Überlappungsschutz (_NEWS_SYNTH_RUNNING). Status in news_update_status, GET /api/content/sustainable-news/status; last_success_at nur wenn Fetch (fetched>0) und Synth erfolgreich. Hinweis unter Überschrift. Hinweis: crons.yml hat 8 Einträge, Plattform plant nur die ersten 5.

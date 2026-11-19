@@ -16,6 +16,26 @@ _db = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)[os.environ["DB_
 
 router = APIRouter(prefix="/api/content", tags=["news-sustainable"])
 _IMG = _db.sustainable_news_images
+_STATUS = _db.news_update_status
+
+
+async def record_news_run(kind: str, ok: bool) -> None:
+    now = datetime.now(timezone.utc)
+    if kind == "fetch":
+        await _STATUS.update_one({"_id": "news"}, {"$set": {"fetch_ok": ok, "fetch_at": now}}, upsert=True)
+        return
+    st = await _STATUS.find_one({"_id": "news"}) or {}
+    upd = {"synth_at": now, "synth_ok": ok}
+    if ok and st.get("fetch_ok"):
+        upd["last_success_at"] = now
+    await _STATUS.update_one({"_id": "news"}, {"$set": upd}, upsert=True)
+
+
+@router.get("/sustainable-news/status")
+async def sustainable_news_status() -> Dict[str, Any]:
+    st = await _STATUS.find_one({"_id": "news"}) or {}
+    failed = st.get("fetch_ok") is False or st.get("synth_ok") is False
+    return {"last_success_at": _iso(st.get("last_success_at")), "last_attempt_failed": failed, "interval_minutes": 15}
 
 BRANDS = [
     (r"siemens energy", "ENR.DE", "Siemens Energy"), (r"vestas", "VWS.CO", "Vestas"), (r"first solar", "FSLR", "First Solar"),
