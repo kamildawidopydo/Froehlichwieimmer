@@ -17,6 +17,7 @@ import StockResearchSection from '@/components/home/StockResearchSection';
 import MarktMonitor from '@/components/home/MarktMonitor';
 import DeutschlandFokus from '@/components/home/DeutschlandFokus';
 import DividendenBlick from '@/components/home/DividendenBlick';
+import CryptoSection from '@/components/krypto/CryptoSection';
 import HomeProductWizardSection from '@/components/home/HomeProductWizardSection';
 import HomeFinanceNews from '@/components/home/HomeFinanceNews';
 import NewsletterSignup from '@/components/home/NewsletterSignup';
@@ -218,6 +219,8 @@ const Home = () => {
 
       {/* ── Dividenden im Blick — Investment Cockpit Phase 3 (Session 80.99) ── */}
       <DividendenBlick />
+
+      <CryptoSection />
 
       {/* ── Große Inline-Produkt-Section (Session 72) ─────────────────── */}
       <HomeProductWizardSection onOpenWizard={openProductInquiry} />

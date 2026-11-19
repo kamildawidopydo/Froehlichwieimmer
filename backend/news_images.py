@@ -29,6 +29,12 @@ SCENES = {
     "recycling": ["a modern recycling plant with sorting lines", "battery cells being dismantled for recycling", "bales of sorted recyclable materials", "recovered metal granulate in an industrial facility"],
     "wasser": ["water treatment basins seen from above", "modern water pumps and pipes in a utility plant", "a membrane filtration facility", "a reservoir with water infrastructure"],
     "batterien": ["rows of grid battery storage containers", "battery cell production line in a factory", "electric vehicle charging stations in a parking area", "battery modules being assembled"],
+    "krypto_bitcoin": ["a physical golden coin with an abstract circuit pattern on a dark desk", "rows of cryptocurrency mining rigs in a dim industrial hall", "a hardware wallet device lying next to a notebook", "a close-up of glowing network cables in a server rack"],
+    "krypto_ethereum": ["an abstract network of glowing connected nodes over a city at night", "a developer workstation with code on monitors seen from behind, code unreadable", "a modern fintech office with laptops and soft blue light"],
+    "krypto_regulierung": ["the facade of a classical government building with columns", "a parliament chamber with empty seats", "a judge's gavel on a wooden desk next to documents", "European flags in front of a modern institutional building"],
+    "krypto_blockchain": ["a modern data center hall with server racks", "a macro view of glowing fiber-optic cables", "an abstract digital infrastructure with interconnected server lights"],
+    "krypto_etf": ["a stock exchange trading floor with traders, screens unreadable", "a financial district skyline at dusk", "a portfolio manager's desk with multiple monitors, charts unreadable"],
+    "krypto_markt": ["a trader's desk with blurred market screens", "a calm financial district at morning", "a smartphone on a desk showing a blurred trading app"],
     "aktien": ["a modern sustainable office building with green facade", "a calm financial district at morning", "a sober stock exchange trading floor without screens text", "a corporate campus with solar roofs"],
 }
 

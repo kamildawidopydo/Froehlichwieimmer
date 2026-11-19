@@ -5553,6 +5553,10 @@ from routes import news_sustainable as _news_sustainable_routes  # noqa: E402
 app.include_router(_news_sustainable_routes.router)
 from routes import sustainable_market as _sustainable_market_routes  # noqa: E402
 app.include_router(_sustainable_market_routes.router)
+from routes import crypto_market as _crypto_market_routes  # noqa: E402
+app.include_router(_crypto_market_routes.router)
+from routes import news_crypto as _news_crypto_routes  # noqa: E402
+app.include_router(_news_crypto_routes.router)
 
 from routes import market_news as _market_news_routes  # noqa: E402
 app.include_router(_market_news_routes.router)

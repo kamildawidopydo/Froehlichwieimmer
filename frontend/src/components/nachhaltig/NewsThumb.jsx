@@ -5,8 +5,8 @@ const TOPIC_IMG = { aktien: 'etf', energie: 'energie', rohstoffe: 'rohstoffe', t
 
 export const fmtNewsDate = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
 
-export function NewsThumb({ n, className = '' }) {
-  const src = n.image ? `${getApiBase()}${n.image}` : `/images/nachhaltig/${TOPIC_IMG[n.topic]}.webp`;
+export function NewsThumb({ n, className = '', fallback }) {
+  const src = n.image ? `${getApiBase()}${n.image}` : (fallback || `/images/nachhaltig/${TOPIC_IMG[n.topic]}.webp`);
   return (
     <span className={`relative block overflow-hidden rounded-xl bg-[#DCEAF5] ${className}`}>
       <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" data-testid={n.image ? 'news-thumb-ai' : 'news-thumb-fallback'} />

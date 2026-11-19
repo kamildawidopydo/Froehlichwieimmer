@@ -138,6 +138,9 @@ FEEDS = [
     {"name": "Handelszeitung",      "url": "https://www.handelszeitung.ch/rss.xml",                                       "weight": 0.9, "primary": False, "default_category": "wirtschaft"},
     {"name": "heise Wirtschaft",    "url": "https://www.heise.de/wirtschaft/rss/wirtschaft-atom.xml",                     "weight": 0.9, "primary": False, "default_category": "technologie"},
     {"name": "Golem",               "url": "https://rss.golem.de/rss.php?feed=RSS2.0",                                    "weight": 0.8, "primary": False, "default_category": "technologie"},
+    # --- Krypto-Fachquellen ---------------------------------------------
+    {"name": "BTC-ECHO",            "url": "https://www.btc-echo.de/feed/",                                              "weight": 0.7, "primary": False, "default_category": "maerkte"},
+    {"name": "CoinDesk",            "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",                            "weight": 0.7, "primary": False, "default_category": "maerkte"},
 ]
 
 # ---------------------------------------------------------------------------
@@ -168,6 +171,8 @@ RELEVANT_KEYWORDS = [
     # Technologie / Innovation
     "künstliche intelligenz", " ki ", "ki-", "chip", "halbleiter", "cloud",
     "cyber", "digital", "software", "innovation", "startup",
+    # Kryptowährungen
+    "bitcoin", "krypto", "crypto", "ethereum", "blockchain", "stablecoin", "mica",
     # Energie / Klima
     "erneuerbar", "windkraft", "solar", "photovoltaik", "wasserstoff",
     "co2", "klima", "emission", "energiewende", "netzausbau", "stromnetz",

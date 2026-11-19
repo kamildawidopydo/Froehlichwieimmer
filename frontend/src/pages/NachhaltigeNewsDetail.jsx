@@ -6,7 +6,7 @@ import SectionWaves from '@/components/home/SectionWaves';
 import { getApiBase } from '@/lib/apiBase';
 import { NewsThumb, fmtNewsDate } from '@/components/nachhaltig/NewsThumb';
 
-function Body({ text }) {
+export function Body({ text }) {
   const clean = (s) => s.replace(/\*\*/g, '');
   const blocks = [];
   text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).forEach((b) => {
