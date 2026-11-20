@@ -223,7 +223,15 @@ export default function GroessereVermoegen() {
         className="relative overflow-hidden border-b border-bank-border bg-bank-ink text-white"
         aria-labelledby="gv-hero-title"
       >
-        <div className="topo-pattern absolute inset-0 opacity-[0.055]" aria-hidden />
+        <img
+          src="/images/groessere-vermoegen/hero-familie.webp"
+          alt="Familie mit Kindern bei einem Picknick auf einer sonnigen Wiese"
+          className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+          fetchpriority="high"
+          decoding="async"
+          data-testid="gv-hero-image"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(13_37_80/0.92)_0%,rgb(13_37_80/0.78)_45%,rgb(13_37_80/0.35)_100%)]" aria-hidden />
         <div className="relative mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
           <p className="font-mono text-[10.5px] uppercase tracking-[0.28em] text-bank-gold">
             Größere Vermögen · Editorial
