@@ -278,8 +278,9 @@ const CreditLeadPage = () => {
                 <div className="relative overflow-hidden rounded-2xl border border-bank-border/80 bg-bank-surface shadow-editorial-md ring-1 ring-black/[0.03] dark:ring-white/[0.06]">
                   <img
                     src={KREDIT_HERO_IMAGE_SRC}
-                    alt="Fröhlich lachender Mann, zugewandt und positiv"
-                    className="aspect-[4/3] h-auto w-full object-cover object-[50%_28%] sm:aspect-[5/4] sm:object-[50%_32%]"
+                    alt="Familie mit zwei Kindern und Hund vor ihrem Einfamilienhaus"
+                    className="aspect-[4/3] h-auto w-full object-cover object-center sm:aspect-[5/4]"
+                    data-testid="credit-hero-image"
                     loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer-when-downgrade"

@@ -790,6 +790,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-20: Produktüberblick: die drei orangefarbenen Symbol-Kästchen über den Kartenüberschriften entfernt.
 - 2026-11-20: /groessere-vermoegen Hero: Sekundär-Button „Vermögen strukturieren“ entfernt; „Vermögensgespräch vereinbaren“ bleibt.
 - 2026-11-20: /groessere-vermoegen Hero: blaue Fläche mit Familienfoto (Pexels 19510865, lokal /images/groessere-vermoegen/hero-familie.webp) + dunkelblauer Verlauf für Lesbarkeit.
+- 2026-11-20: Kreditvergleich-Seite Hero-Bild ersetzt: KI-generiertes Foto Familie + 2 Kinder + Hund vor Haus (/images/kredit/familie-haus-hund.webp, siteImages.credit.hero).
+
 
 
 

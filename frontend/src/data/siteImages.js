@@ -83,8 +83,8 @@ export const siteImages = {
   },
 
   credit: {
-    hero: '/assets/kredit-hero.png',
-    heroAlt: 'Paar betritt neue Wohnung — Finanzierung und Aufbruch',
+    hero: '/images/kredit/familie-haus-hund.webp',
+    heroAlt: 'Familie mit zwei Kindern und Hund vor ihrem Einfamilienhaus',
   },
 
   comparison: {
