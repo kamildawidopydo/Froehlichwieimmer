@@ -1697,6 +1697,7 @@ def _review_to_public(d: dict) -> dict:
         "customer_since": d.get("customer_since") or None,
         "is_featured": bool(d.get("is_featured", False)),
         "is_demo": bool(d.get("is_demo", False)),
+        "held_for_review": bool(d.get("held_for_review", False)),
         "admin_response": d.get("admin_response") or None,
         "responded_at": responded.isoformat() if isinstance(responded, datetime) else (str(responded) if responded else None),
         "topics": [t for t in (d.get("topics") or []) if t in REVIEW_TOPIC_SLUGS],
@@ -1858,6 +1859,8 @@ async def list_public_reviews(
     query: dict = {"status": "approved"}
     if not include_demo:
         query["is_demo"] = {"$ne": True}
+    else:
+        query = {"$and": [{"$or": [{"status": "approved"}, {"held_for_review": True}]}]}
     if rating and 1 <= rating <= 5:
         query["rating"] = rating
     if featured:
@@ -1904,6 +1907,8 @@ async def list_review_topics(request: Request, include_demo: bool = False):
     match: dict = {"status": "approved"}
     if not include_demo:
         match["is_demo"] = {"$ne": True}
+    else:
+        match = {"$or": [{"status": "approved"}, {"held_for_review": True}]}
     union = [{"$unionWith": {"coll": "reviews_demo_preview", "pipeline": [{"$match": match}]}}] if include_demo else []
     pipeline = [
         {"$match": match},

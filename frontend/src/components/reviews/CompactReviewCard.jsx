@@ -80,6 +80,11 @@ const CompactReviewCard = ({ review }) => {
             Demo – nicht veröffentlicht
           </span>
         )}
+        {review.held_for_review && (
+          <span className="ml-auto rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-slate-700" data-testid="compact-review-held-badge" title="Vorlage/Testdaten – zur Prüfung zurückgehalten, nicht öffentlich">
+            Testdaten – zurückgehalten
+          </span>
+        )}
       </div>
       {headline && (
         <h3 className="mt-3 font-serif text-[16px] font-medium leading-snug text-bank-text">
