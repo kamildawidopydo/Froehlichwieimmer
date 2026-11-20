@@ -306,6 +306,11 @@ const Kundenstimmen = () => {
           </p>
         ) : (
           <>
+            {items.some((r) => r.held_for_review) ? (
+              <p className="mt-8 rounded-2xl border border-bank-border bg-neutral-50 px-5 py-3.5 text-[14px] font-medium text-bank-text" data-testid="kundenstimmen-examples-notice">
+                Die folgenden Einträge sind Beispiele und keine echten Kundenbewertungen.
+              </p>
+            ) : null}
             <div
               className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
               data-testid="kundenstimmen-grid"
