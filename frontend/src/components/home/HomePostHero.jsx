@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check, LineChart, ScrollText, Scale } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { LUCIDE_STROKE } from '@/lib/lucideStroke';
 import { cn } from '@/lib/utils';
 import siteCopy from '@/data/siteCopy';
@@ -9,7 +9,6 @@ import { resolveAccent } from '@/design-system/accents';
 const EASE = [0.22, 1, 0.36, 1];
 const { home } = siteCopy;
 const productTiles = home.productTiles;
-const TILE_ICONS = { anleihen: ScrollText, aktien: LineChart, weitere: Scale };
 
 /**
  * Homepage blocks directly under hero — editorial product tile grid.
@@ -55,8 +54,6 @@ const HomePostHero = () => {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
             {productTiles.map((p, idx) => {
-              const Icon = TILE_ICONS[p.slug] ?? Check;
-
               return (
                 <motion.article
                   key={p.slug}
@@ -68,14 +65,7 @@ const HomePostHero = () => {
                   data-testid={p.testId}
                 >
                   <div className="flex flex-1 flex-col p-6 sm:p-7 lg:p-8">
-                    <span
-                      aria-hidden
-                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-bank-coral-border/70 bg-bank-coral-tint text-bank-coral-strong"
-                    >
-                      <Icon className="h-5 w-5" strokeWidth={LUCIDE_STROKE} />
-                    </span>
-
-                    <h3 className="mt-5 break-words text-xl font-semibold text-bank-ink [hyphens:auto] sm:text-[1.35rem]">
+                    <h3 className="break-words text-xl font-semibold text-bank-ink [hyphens:auto] sm:text-[1.35rem]">
                       {p.title}
                     </h3>
 
