@@ -52,13 +52,13 @@ const CompactReviewCard = ({ review }) => {
   const seit = kundeSeit(review);
   const showToggle = (body || '').length > 260;
   // Nur zeigen, wenn Backend explizit is_verified=true liefert — niemals fabrizieren.
-  const verified = review.is_verified === true;
+  const verified = review.is_verified === true && !review.held_for_review;
   return (
     <article
       className="flex h-full flex-col border border-bank-border bg-white p-5 transition-shadow hover:shadow-editorial-sm"
       data-testid={`compact-review-${review.id}`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div
           aria-hidden
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 font-mono text-[11.5px] font-medium tracking-wide text-bank-primary"
@@ -66,6 +66,9 @@ const CompactReviewCard = ({ review }) => {
           {initials}
         </div>
         <Stars rating={Number(review.rating) || 5} />
+        {review.held_for_review && (
+          <span className="text-[10px] italic text-bank-text-muted" data-testid="compact-review-example-stars">Beispielwerte</span>
+        )}
         {verified && (
           <span
             className="ml-auto inline-flex items-center gap-1 text-[10.5px] uppercase tracking-[0.14em] text-emerald-700"
@@ -81,8 +84,8 @@ const CompactReviewCard = ({ review }) => {
           </span>
         )}
         {review.held_for_review && (
-          <span className="ml-auto rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-slate-700" data-testid="compact-review-held-badge" title="Vorlage/Testdaten – zur Prüfung zurückgehalten, nicht öffentlich">
-            Testdaten – zurückgehalten
+          <span className="basis-full rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-center text-[9.5px] font-medium uppercase tracking-[0.16em] text-slate-700 sm:basis-auto" data-testid="compact-review-held-badge" title="Beispiel – keine echte Kundenbewertung">
+            Beispiel – keine echte Kundenbewertung
           </span>
         )}
       </div>

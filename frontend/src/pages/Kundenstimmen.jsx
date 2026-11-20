@@ -47,11 +47,11 @@ const Kundenstimmen = () => {
   const [topicCounts, setTopicCounts] = useState({ topics: [], total_approved: 0 });
 
   useEffect(() => {
-    reviewsApi.topics({ include_demo: previewDemo }).then(setTopicCounts).catch(() => {});
+    reviewsApi.topics({ include_demo: previewDemo, examples: true }).then(setTopicCounts).catch(() => {});
   }, [previewDemo]);
 
   const filterParams = useMemo(() => {
-    const params = { limit: POOL_SIZE, sort };
+    const params = { limit: POOL_SIZE, sort, examples: true };
     if (topic) params.topic = topic;
     if (rating) params.rating = rating;
     if (responseFilter) params.response_filter = responseFilter;
@@ -360,7 +360,7 @@ const Kundenstimmen = () => {
           <ReviewSubmitForm
             variant="testimonial"
             onSubmitted={() => {
-              reviewsApi.topics({ include_demo: previewDemo }).then(setTopicCounts).catch(() => {});
+              reviewsApi.topics({ include_demo: previewDemo, examples: true }).then(setTopicCounts).catch(() => {});
             }}
           />
         </div>

@@ -1854,11 +1854,14 @@ async def list_public_reviews(
     include_demo: bool = False,
     response_filter: Optional[str] = None,
     q: Optional[str] = None,
+    examples: bool = False,
 ):
     include_demo = include_demo and await _is_admin_request(request)
     query: dict = {"status": "approved"}
     if not include_demo:
         query["is_demo"] = {"$ne": True}
+        if examples:
+            query = {"$and": [{"$or": [{"status": "approved", "is_demo": {"$ne": True}}, {"held_for_review": True}]}]}
     else:
         query = {"$and": [{"$or": [{"status": "approved"}, {"held_for_review": True}]}]}
     if rating and 1 <= rating <= 5:
@@ -1902,11 +1905,13 @@ async def list_public_reviews(
 
 
 @api.get("/reviews/topics")
-async def list_review_topics(request: Request, include_demo: bool = False):
+async def list_review_topics(request: Request, include_demo: bool = False, examples: bool = False):
     include_demo = include_demo and await _is_admin_request(request)
     match: dict = {"status": "approved"}
     if not include_demo:
         match["is_demo"] = {"$ne": True}
+        if examples:
+            match = {"$or": [{"status": "approved", "is_demo": {"$ne": True}}, {"held_for_review": True}]}
     else:
         match = {"$or": [{"status": "approved"}, {"held_for_review": True}]}
     union = [{"$unionWith": {"coll": "reviews_demo_preview", "pipeline": [{"$match": match}]}}] if include_demo else []

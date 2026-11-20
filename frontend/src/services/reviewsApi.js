@@ -14,7 +14,7 @@ export const reviewsApi = {
   list: (params = {}) => api.get('/reviews/public', { params }).then(unwrap),
   stats: () => api.get('/reviews/stats').then(unwrap),
   topics: (opts = {}) => api.get('/reviews/topics', {
-    params: opts.include_demo ? { include_demo: true } : undefined,
+    params: { ...(opts.include_demo ? { include_demo: true } : {}), ...(opts.examples ? { examples: true } : {}) },
   }).then(unwrap),
   adminList: (status, opts = {}) => api.get('/reviews/admin', {
     params: {
