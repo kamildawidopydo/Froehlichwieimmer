@@ -1,0 +1,42 @@
+{
+  "summary": "Tested the admin-only demo preview (200 new Musterkommentare + 100 earlier ones + 218 older demo entries = 518) and the hold-back of the 262 unverified reviews, via backend tests and Playwright UI checks. Read-only, except one call to the idempotent seed endpoint. Anonymous gating works: include_demo is ignored for anonymous users on /public and /topics, and /kundenstimmen shows the empty state with no badge. Admin preview works: 518 found, 300 for 'Musterkommentar', and the 3-star, topic, with-answer and sort filters all work. Seeding is idempotent ({inserted:0, existing:200}), unknown batch returns 400, and anonymous calls to seed/hold return 401/403. The DB shows 262 entries held_for_review, 218 is_demo, 300 in reviews_demo_preview and 0 approved real reviews. Main bug: the page loads at most 200 reviews, so the admin preview cannot get past 200 of the 518 and then says 'Alle 200 Kundenstimmen sind geladen' while the count says '518 Kundenstimmen gefunden'. Also, GET /api/reviews/stats is overridden by a different route.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/reviews/stats", "issue": "Route collision. routes/reviews.py public_router (prefix /api/reviews, included at server.py:5765) registers /stats for offer_reviews before app.include_router(api) at line 5967. Every request returns {review_count, average_rating}, so server.py review_stats (with the include_demo gate) never runs and the frontend useReviewStats/ReviewsStats (expects total/average/distribution) gets the wrong data. No demo data leaks, but the Kundenstimmen stats are broken. Was there before this change."},
+      {"endpoint": "GET /api/reviews/stats?include_demo=true (server.py)", "issue": "Even if reached, admin stats do not $unionWith reviews_demo_preview, so they would count only the 218 older demo entries and not all 518. This is inconsistent with /public and /topics."},
+      {"endpoint": "GET /api/reviews/admin", "issue": "_review_to_admin does not return held_for_review, hold_reason, previous_status or held_at. The pending tab shows the 262 reviews as plain 'Ausstehend' with no hold reason, so admins cannot tell held reviews from new submissions."},
+      {"endpoint": "POST /api/reviews/admin/hold-unverified", "issue": "The third $or clause ({content_origin missing, user_id None, invited != true}) also matches genuine reviews from the public form, which never set content_origin or user_id. If an admin runs this again after approving real reviews, those reviews would be silently unpublished. Add an explicit marker (for example verified_origin) or a cutoff date."},
+      {"endpoint": "GET /api/reviews/admin", "issue": "demo_count (218) and the 'Demo-Daten anzeigen' toggle ignore the 300 entries in reviews_demo_preview. This is informational."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Kundenstimmen load-more (admin preview)", "issue": "POOL_SIZE=200 and a single request with offset 0 mean only 200 of the 518 are ever loaded. Load-more stops at '200 von 200 Kundenstimmen angezeigt' / 'Alle 200 Kundenstimmen sind geladen.' while the count says 518. Fetch the next server page (offset) when the local pool runs out and has_more is true.", "selector": "[data-testid='kundenstimmen-loadmore-btn'], [data-testid='kundenstimmen-all-loaded']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/kundenstimmen?admin_preview=1 (anonymous)", "issues": ["The preview-mode-banner is shown to anonymous visitors because it depends only on the URL param. No data leaks, but the banner should require an admin role.", "The banner text says 'DEMO'-Kennzeichnung while the badge reads 'Demo – nicht veröffentlicht'. Minor wording mismatch."]},
+      {"screen": "Mobile 390px admin preview", "issues": ["Renders fine with no horizontal overflow. The demo badge wraps onto 2 lines, and demo cards show 'Kunde seit 2026', which is misleading for demo data (cosmetic)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_reviews_demo_preview_iter146.py", "/app/test_reports/pytest/pytest_iter146.xml"],
+  "action_items": [
+    "Kundenstimmen.jsx: support loading beyond 200 (server pagination with offset/has_more) so the admin preview can reach all 518.",
+    "Fix the /api/reviews/stats route collision (rename the offer-review stats route, for example /api/reviews/offer-stats, and update lib/offerReviews.js, or reorder the routers). Also add the reviews_demo_preview union to the admin include_demo stats.",
+    "Return held_for_review/hold_reason in _review_to_admin and show it in the AdminReviews pending tab.",
+    "Make hold-unverified safe to run again (do not match real form submissions).",
+    "Show the preview-mode banner only to admins."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 6000+ lines; move the review endpoints into a module.",
+    "The hold-unverified selector is too broad (see backend minor issues).",
+    "list_public_reviews with include_demo runs the full $unionWith pipeline twice (once for count, once for the page). Acceptable at 518 entries; consider $facet."
+  ],
+  "updated_files": ["/app/backend/tests/test_reviews_demo_preview_iter146.py"],
+  "success_rate": {"backend": "90% (19/21; the 2 failures are the stats route collision; the held_for_review flag is missing from the admin API)", "frontend": "90% (all flows work except load-more beyond 200)"},
+  "seed_data_creation": "None. The only write was the idempotent POST /api/reviews/admin/demo-preview/seed?batch=preview_200, which inserted 0. No DELETE, approve or create calls.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Bypass the visitor gate with an init script that sets localStorage kapitalmitte_visitor_profile and kapitalmitte_cookie_consent. Admin login: qa.admin@kapital-direkt24.de. Expected counts: anonymous public/topics = 0; admin include_demo = 518; q=Musterkommentar = 300; rating 3 = 61; topic vertrauen = 61; with answer = 217; admin pending = 262. /api/reviews/stats is served by routes/reviews.py (offer reviews)."
+}

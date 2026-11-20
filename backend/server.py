@@ -1731,6 +1731,8 @@ def _review_to_admin(d: dict) -> dict:
         "moderated_at": moderated.isoformat() if isinstance(moderated, datetime) else (str(moderated) if moderated else None),
         "moderated_by": d.get("moderated_by"),
         "admin_note": d.get("admin_note", ""),
+        "held_for_review": bool(d.get("held_for_review", False)),
+        "hold_reason": d.get("hold_reason"),
     }
 
 
@@ -2548,7 +2550,8 @@ async def hold_unverified_reviews(user: dict = Depends(require_admin)):
     q = {"is_demo": {"$ne": True}, "status": "approved", "$or": [
         {"content_origin": {"$in": ["template_generated", "preview_test_v1", "preview_test_v2", "preview_test_v3", "preview_test_v4", "preview_test_v5"]}},
         {"email": {"$regex": r"@example\.(com|de|org)$", "$options": "i"}},
-        {"content_origin": {"$exists": False}, "user_id": None, "invited": {"$ne": True}},
+        {"content_origin": {"$exists": False}, "user_id": None, "invited": {"$ne": True},
+         "created_at": {"$lt": datetime(2026, 11, 20, tzinfo=timezone.utc)}},
     ]}
     r = await db.reviews.update_many(q, {"$set": {"status": "pending", "previous_status": "approved", "held_for_review": True,
                                                   "hold_reason": "Herkunft nicht als echte Kundenbewertung nachweisbar (Vorlage/Testdaten)",

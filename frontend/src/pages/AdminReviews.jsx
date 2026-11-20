@@ -494,6 +494,11 @@ const AdminReviews = () => {
                     <p className="mt-1 text-[12.5px] text-bank-text-muted">
                       {r.first_name} {r.last_name} · <span className="font-mono">{r.email}</span> · {formatReviewDate(r.created_at)}
                     </p>
+                    {r.held_for_review ? (
+                      <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900" data-testid="admin-review-hold-reason">
+                        Zur Prüfung zurückgehalten: {r.hold_reason}
+                      </p>
+                    ) : null}
                     <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed text-bank-text">{stripOuterQuotes(r.text)}</p>
                     {r.admin_response && (
                       <div className="mt-3 rounded-xl border-l-2 border-bank-gold bg-bank-gold/[0.04] px-3 py-2" data-testid={`admin-review-response-${r.id}`}>

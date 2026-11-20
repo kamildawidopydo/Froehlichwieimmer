@@ -88,9 +88,15 @@ const Kundenstimmen = () => {
 
   // Session 80.12: Load-More Pattern statt Seiten-Pagination.
   const visibleItems = items.slice(0, visibleCount);
-  const remaining    = Math.max(0, items.length - visibleCount);
+  const loadedTotal  = Math.max(total, items.length);
+  const remaining    = Math.max(0, loadedTotal - visibleCount);
   const loadMore = () => {
-    setVisibleCount((c) => Math.min(c + PAGE_SIZE, items.length));
+    if (visibleCount + PAGE_SIZE > items.length && items.length < total) {
+      reviewsApi.list({ ...filterParams, offset: items.length })
+        .then((data) => setItems((prev) => [...prev, ...(data.items || [])]))
+        .catch(() => {});
+    }
+    setVisibleCount((c) => Math.min(c + PAGE_SIZE, loadedTotal));
     setFadeKey((k) => k + 1);
   };
 
@@ -311,7 +317,7 @@ const Kundenstimmen = () => {
             {/* Load-More Steuerung */}
             <div className="mt-10 flex flex-col items-center gap-3" data-testid="kundenstimmen-loadmore-wrap">
               <p className="text-[12.5px] text-bank-text-muted" data-testid="kundenstimmen-visible-count">
-                {`${visibleItems.length} von ${items.length} Kundenstimmen angezeigt`}
+                {`${visibleItems.length} von ${loadedTotal} Kundenstimmen angezeigt`}
               </p>
               {remaining > 0 ? (
                 <button
@@ -326,7 +332,7 @@ const Kundenstimmen = () => {
               ) : (
                 items.length > PAGE_SIZE && (
                   <p className="text-[12.5px] italic text-bank-text-muted" data-testid="kundenstimmen-all-loaded">
-                    Alle {items.length} Kundenstimmen sind geladen.
+                    Alle {loadedTotal} Kundenstimmen sind geladen.
                   </p>
                 )
               )}
