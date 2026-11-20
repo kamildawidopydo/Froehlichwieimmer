@@ -6,6 +6,7 @@ import PageMeta from '@/components/PageMeta';
 import { StarsDisplay } from '@/components/reviews/RatingStars';
 import { reviewsApi, formatReviewDate } from '@/services/reviewsApi';
 import stripOuterQuotes from '@/lib/stripOuterQuotes';
+import { ReviewImportDialog } from '@/components/reviews/ReviewImportDialog';
 
 const TABS = [
   { key: 'pending', label: 'Neu' },
@@ -290,6 +291,7 @@ const AdminReviews = () => {
   const [responding, setResponding] = useState(null);
   const [inviting, setInviting] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -383,6 +385,10 @@ const AdminReviews = () => {
             <Mail className="mr-2 h-4 w-4" strokeWidth={1.5} />
             Erfahrung einladen
           </Button>
+          <Button variant="outline" onClick={() => setImporting(true)} className="rounded-full" data-testid="admin-import-btn">
+            Bewertungen importieren
+          </Button>
+          {importing ? <ReviewImportDialog onClose={() => setImporting(false)} onDone={load} /> : null}
         </div>
       </header>
 

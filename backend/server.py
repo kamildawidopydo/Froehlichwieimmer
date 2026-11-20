@@ -1952,6 +1952,79 @@ async def list_admin_reviews(
     }
 
 
+class ReviewImportRow(BaseModel):
+    name: str
+    rating: int
+    date: str
+    text: str
+    topics: List[str] = []
+    response: Optional[str] = None
+    response_date: Optional[str] = None
+
+
+class ReviewImportInput(BaseModel):
+    source: str = "Import"
+    rows: List[ReviewImportRow]
+
+
+def _parse_import_date(raw: Optional[str]) -> Optional[datetime]:
+    s = (raw or "").strip()
+    for fmt in ("%d.%m.%Y", "%Y-%m-%d", "%d.%m.%Y %H:%M", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def _review_key(text: str) -> str:
+    return hashlib.sha256(re.sub(r"\W+", " ", (text or "").lower()).strip().encode()).hexdigest()
+
+
+@api.post("/reviews/admin/import")
+async def import_reviews(payload: ReviewImportInput, user: dict = Depends(require_admin)):
+    if len(payload.rows) > 500:
+        raise HTTPException(status_code=400, detail="Maximal 500 Bewertungen pro Import.")
+    label_to_slug = {label.lower(): slug for slug, label in REVIEW_TOPICS}
+    existing = {_review_key(d.get("text", "")) async for d in db.reviews.find({}, {"text": 1})}
+    now = datetime.now(timezone.utc)
+    docs, errors, duplicates = [], [], 0
+    for i, r in enumerate(payload.rows, start=1):
+        text = _sanitize_text(r.text)
+        created = _parse_import_date(r.date)
+        name = (r.name or "").strip()[:60]
+        if not text or not name or not created or not 1 <= r.rating <= 5:
+            errors.append({"row": i, "reason": "Name, Text, Datum (TT.MM.JJJJ) und Sterne 1–5 sind Pflicht."})
+            continue
+        key = _review_key(text)
+        if key in existing:
+            duplicates += 1
+            continue
+        existing.add(key)
+        topics = []
+        for t in r.topics:
+            t = t.strip()
+            slug = t if t in REVIEW_TOPIC_SLUGS else label_to_slug.get(t.lower())
+            if slug and slug not in topics:
+                topics.append(slug)
+        resp = _sanitize_text(r.response or "")
+        doc = {
+            "first_name": name, "last_name": "", "email": "", "display_name": name, "rating": int(r.rating),
+            "text": text, "status": "approved", "is_verified": False, "is_featured": False, "is_demo": False,
+            "invited": False, "topics": topics, "created_at": created, "moderated_at": now,
+            "moderated_by": user.get("email"), "admin_note": f"Import: {payload.source[:80]}",
+            "content_origin": "import", "import_source": payload.source[:80], "admin_response": resp or None,
+        }
+        if resp:
+            doc["responded_at"] = _parse_import_date(r.response_date) or created
+            doc["responded_by"] = user.get("email")
+        docs.append(doc)
+    if docs:
+        await db.reviews.insert_many(docs)
+    return {"imported": len(docs), "duplicates": duplicates, "errors": errors}
+
+
+
 @api.put("/reviews/{review_id}", response_model=None)
 async def moderate_review(review_id: str, payload: ReviewModerationInput, user: dict = Depends(require_admin)):
     if not ObjectId.is_valid(review_id):
