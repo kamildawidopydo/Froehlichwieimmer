@@ -786,6 +786,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-20: Auf Kundenwunsch (Option B) öffentliche Demonstrationsansicht: /kundenstimmen lädt mit `examples=true` zusätzlich die 262 held_for_review-Einträge (DB-Status unverändert pending). Karte: Badge „Beispiel – keine echte Kundenbewertung“, „Beispielwerte“ neben Sternen, kein „Verifiziert“. Nur Kundenstimmen-Seite (Bewertungen.jsx/Startseite unverändert). Keine Statistik zählt Beispiele. Regel: Status-/Sichtbarkeitsänderungen nur nach ausdrücklicher Freigabe.
 - 2026-11-20: Startseite: FAQ-Bereich „Die wichtigsten Antworten – kompakt & klar“ (HomeSavingsFaqSection) nach unten verschoben – jetzt nach Newsletter, direkt vor dem Bonus-CTA. Inhalt unverändert.
 - 2026-11-20: Kundenstimmen: Karten-Badge „Beispiel – keine echte Kundenbewertung“ und „Beispielwerte“ entfernt; stattdessen einmaliger Hinweis über der Liste (data-testid kundenstimmen-examples-notice), sichtbar sobald Beispiel-Einträge geladen sind. „Verifiziert“ bleibt bei Beispielen ausgeblendet.
+- 2026-11-20: Startseite „Produktüberblick“ (HomePostHero): die drei Produktkarten transparent – GLASS-Hintergrund, Rahmen, Schatten und Hover-Schatten entfernt; Inhalte/Buttons unverändert.
+
 
 
 
