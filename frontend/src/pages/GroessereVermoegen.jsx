@@ -250,14 +250,6 @@ export default function GroessereVermoegen() {
               Vermögensgespräch vereinbaren
               <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
             </Link>
-            <a
-              href="#vermoegen-strukturieren"
-              data-testid="gv-hero-secondary-cta"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-3 text-[14px] font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bank-ink"
-            >
-              Vermögen strukturieren
-              <ArrowUpRight size={16} strokeWidth={1.8} aria-hidden />
-            </a>
           </div>
         </div>
       </section>

@@ -788,6 +788,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-20: Kundenstimmen: Karten-Badge „Beispiel – keine echte Kundenbewertung“ und „Beispielwerte“ entfernt; stattdessen einmaliger Hinweis über der Liste (data-testid kundenstimmen-examples-notice), sichtbar sobald Beispiel-Einträge geladen sind. „Verifiziert“ bleibt bei Beispielen ausgeblendet.
 - 2026-11-20: Startseite „Produktüberblick“ (HomePostHero): die drei Produktkarten transparent – GLASS-Hintergrund, Rahmen, Schatten und Hover-Schatten entfernt; Inhalte/Buttons unverändert.
 - 2026-11-20: Produktüberblick: die drei orangefarbenen Symbol-Kästchen über den Kartenüberschriften entfernt.
+- 2026-11-20: /groessere-vermoegen Hero: Sekundär-Button „Vermögen strukturieren“ entfernt; „Vermögensgespräch vereinbaren“ bleibt.
+
 
 
 
