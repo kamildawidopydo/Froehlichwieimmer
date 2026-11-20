@@ -2521,12 +2521,17 @@ async def seed_demo_reviews(_user: dict = Depends(require_admin), count: int = 2
 
 
 @api.post("/reviews/admin/demo-preview/seed")
-async def seed_demo_preview(_user: dict = Depends(require_admin)):
+async def seed_demo_preview(batch: str = "preview_100", _user: dict = Depends(require_admin)):
     from review_demo_preview import generate
-    existing = await db.reviews_demo_preview.count_documents({})
+    batches = {"preview_100": (10, 20261120), "preview_200": (20, 20261121)}
+    if batch not in batches:
+        raise HTTPException(status_code=400, detail="Unbekannter Demo-Satz")
+    existing = await db.reviews_demo_preview.count_documents({"demo_batch": batch})
     if existing:
         return {"inserted": 0, "existing": existing}
-    docs = generate()
+    avoid = {d["text"] async for d in db.reviews_demo_preview.find({}, {"text": 1})}
+    per_theme, seed = batches[batch]
+    docs = generate(batch, per_theme, seed, avoid)
     await db.reviews_demo_preview.insert_many(docs)
     return {"inserted": len(docs), "existing": 0}
 
@@ -2535,6 +2540,20 @@ async def seed_demo_preview(_user: dict = Depends(require_admin)):
 async def delete_demo_preview(_user: dict = Depends(require_admin)):
     r = await db.reviews_demo_preview.delete_many({})
     return {"deleted": r.deleted_count}
+
+
+@api.post("/reviews/admin/hold-unverified")
+async def hold_unverified_reviews(user: dict = Depends(require_admin)):
+    """Nicht nachweisbar echte Bewertungen zur Prüfung zurückhalten (Status pending), nichts löschen."""
+    q = {"is_demo": {"$ne": True}, "status": "approved", "$or": [
+        {"content_origin": {"$in": ["template_generated", "preview_test_v1", "preview_test_v2", "preview_test_v3", "preview_test_v4", "preview_test_v5"]}},
+        {"email": {"$regex": r"@example\.(com|de|org)$", "$options": "i"}},
+        {"content_origin": {"$exists": False}, "user_id": None, "invited": {"$ne": True}},
+    ]}
+    r = await db.reviews.update_many(q, {"$set": {"status": "pending", "previous_status": "approved", "held_for_review": True,
+                                                  "hold_reason": "Herkunft nicht als echte Kundenbewertung nachweisbar (Vorlage/Testdaten)",
+                                                  "held_at": datetime.now(timezone.utc), "held_by": user.get("email")}})
+    return {"held": r.modified_count}
 
 
 @api.delete("/reviews/admin/demo")

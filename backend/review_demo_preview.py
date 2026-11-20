@@ -52,7 +52,7 @@ THEMES: Dict[str, tuple] = {
         "Die Erklärungen waren klar und ohne Fachchinesisch.",
         "Komplexe Themen wurden anschaulich mit Beispielen erläutert.",
     ]),
-    "Investment-Übersicht": (["investmentuebersicht"], [
+    "Investmentinformationen": (["investmentuebersicht"], [
         "Die Depotübersicht ist klar und gut lesbar.",
         "Ich sehe jederzeit, wie sich meine Anlagen entwickeln.",
         "Die regelmäßigen Auswertungen helfen mir bei Entscheidungen.",
@@ -71,26 +71,29 @@ THEMES: Dict[str, tuple] = {
         "Die Online-Abwicklung hat mir viele Wege erspart.",
     ]),
 }
-OPENERS = ["", "Kurz gesagt: ", "Insgesamt positiv. ", "Ich bin zufrieden. ", "Rückblickend: ", "Mein Eindruck: "]
+OPENERS = ["", "Kurz gesagt: ", "Insgesamt positiv. ", "Ich bin zufrieden. ", "Rückblickend: ", "Mein Eindruck: ",
+           "Nach mehreren Terminen kann ich sagen: ", "Ehrliche Rückmeldung: ", "Was mir aufgefallen ist: "]
 CLOSERS = ["", " Gerne wieder.", " Klare Empfehlung.", " An einer Stelle hätte ich mir etwas mehr Tempo gewünscht.",
-           " Insgesamt stimmig.", " Ich fühle mich gut beraten."]
+           " Insgesamt stimmig.", " Ich fühle mich gut beraten.", " Die Terminfindung hat einmal etwas länger gedauert, sonst alles bestens.",
+           " Für mich genau das, was ich von einer Beratung erwarte."]
 RESPONSES = ["[Demo-Antwort] Vielen Dank für Ihre Rückmeldung.", "[Demo-Antwort] Danke für Ihr Vertrauen.", None, None]
 
 
-def generate() -> List[Dict[str, Any]]:
-    rnd = random.Random(20261120)
+def generate(batch: str = BATCH, per_theme: int = 10, seed: int = 20261120, avoid: set | None = None) -> List[Dict[str, Any]]:
+    rnd = random.Random(seed)
     names = list(THEMES)
     now = datetime.now(timezone.utc)
-    seen, docs = set(), []
-    while len(docs) < 100:
+    seen, docs = set(avoid or ()), []
+    total = per_theme * len(names)
+    while len(docs) < total:
         main = names[len(docs) % len(names)]
         second = rnd.choice([n for n in names if n != main]) if rnd.random() < 0.45 else None
         topics, pool = THEMES[main]
-        parts = rnd.sample(pool, rnd.choice([1, 2, 3]))
+        parts = rnd.sample(pool, rnd.choice([1, 2, 3, 4]))
         if second:
             parts.append(rnd.choice(THEMES[second][1]))
             topics = topics + [t for t in THEMES[second][0] if t not in topics]
-        text = (rnd.choice(OPENERS) + " ".join(parts) + rnd.choice(CLOSERS)).strip()
+        text = "[Musterkommentar] " + (rnd.choice(OPENERS) + " ".join(parts) + rnd.choice(CLOSERS)).strip()
         if text in seen:
             continue
         seen.add(text)
@@ -98,8 +101,8 @@ def generate() -> List[Dict[str, Any]]:
         resp = rnd.choice(RESPONSES)
         docs.append({
             "display_name": DEMO_LABEL, "first_name": "Demo", "last_name": "", "email": "",
-            "rating": rnd.choice([5, 5, 5, 4, 4, 3]), "text": f"[Musterkommentar] {text}", "status": "approved",
-            "is_demo": True, "is_verified": False, "is_featured": False, "topics": topics, "demo_batch": BATCH,
+            "rating": rnd.choice([5, 5, 5, 4, 4, 3]), "text": text, "status": "approved",
+            "is_demo": True, "is_verified": False, "is_featured": False, "topics": topics, "demo_batch": batch,
             "demo_label": DEMO_LABEL, "demo_theme": main, "created_at": created,
             "admin_response": resp, "responded_at": created + timedelta(days=1) if resp else None,
         })
