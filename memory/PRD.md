@@ -784,6 +784,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-20: +200 Musterkommentare (Batch preview_200, 20 je Thema) in reviews_demo_preview → 518 Demo-Einträge nur für Admins. Alle 262 bisher öffentlichen Bewertungen waren Vorlagen/Testdaten (example.com-Mails, content_origin template_generated/preview_test_*) → per POST /api/reviews/admin/hold-unverified auf status pending + held_for_review gesetzt (nicht gelöscht). Audit-Liste: /app/memory/reviews_herkunft_audit.csv. Öffentlich aktuell 0 Bewertungen. Kundenstimmen-Nachladen lädt jetzt serverseitig über 200 hinaus. Offen: /api/reviews/stats wird von routes/reviews.py (offer_reviews) überdeckt (vorbestehend); Vorschau-Banner auch für Nicht-Admins sichtbar (nur Text).
 - 2026-11-20: Admin-Vorschau (/kundenstimmen?admin_preview=1, nur Admins) zeigt wieder alle 262 zurückgehaltenen Einträge mit Badge „Testdaten – zurückgehalten“ (+218 Demo +300 Muster = 780). DB-Status unverändert (262 pending/held_for_review). Kunde: Statusänderungen nur nach ausdrücklicher Freigabe mit Liste der betroffenen Einträge.
 - 2026-11-20: Auf Kundenwunsch (Option B) öffentliche Demonstrationsansicht: /kundenstimmen lädt mit `examples=true` zusätzlich die 262 held_for_review-Einträge (DB-Status unverändert pending). Karte: Badge „Beispiel – keine echte Kundenbewertung“, „Beispielwerte“ neben Sternen, kein „Verifiziert“. Nur Kundenstimmen-Seite (Bewertungen.jsx/Startseite unverändert). Keine Statistik zählt Beispiele. Regel: Status-/Sichtbarkeitsänderungen nur nach ausdrücklicher Freigabe.
+- 2026-11-20: Startseite: FAQ-Bereich „Die wichtigsten Antworten – kompakt & klar“ (HomeSavingsFaqSection) nach unten verschoben – jetzt nach Newsletter, direkt vor dem Bonus-CTA. Inhalt unverändert.
+
 
 
 

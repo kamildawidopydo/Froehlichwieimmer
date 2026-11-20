@@ -207,9 +207,6 @@ const Home = () => {
       {/* ── Kreditangebote (nach Anfrage, Daten wie /kredit) ─────────── */}
       <HomeCreditOffersSection offers={creditOffers} />
 
-      {/* ── FAQ / Wissenscenter (inkl. integriertem Handeln-Teaser) ─── */}
-      <HomeSavingsFaqSection />
-
       <HomeTestimonials />
 
       {/* ── Produktüberblick (Anleihen, Aktien, Kredit) ───────────────── */}
@@ -230,6 +227,9 @@ const Home = () => {
 
       {/* ── Newsletter-Digest ──────────────────────────────────────────── */}
       <NewsletterSignup />
+
+      {/* ── FAQ / Wissenscenter (inkl. integriertem Handeln-Teaser) ─── */}
+      <HomeSavingsFaqSection />
 
       {/* ── Bonus CTA — light private-banking accent ─────────────────────── */}
       <section
