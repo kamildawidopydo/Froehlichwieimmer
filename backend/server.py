@@ -1832,8 +1832,16 @@ async def submit_review(payload: ReviewSubmit, request: Request):
     return {"ok": True, "id": str(res.inserted_id), "status": "pending"}
 
 
+async def _is_admin_request(request: Request) -> bool:
+    try:
+        return (await get_current_user(request)).get("role") == "admin"
+    except HTTPException:
+        return False
+
+
 @api.get("/reviews/public")
 async def list_public_reviews(
+    request: Request,
     rating: Optional[int] = None,
     sort: str = "newest",
     limit: int = 12,
@@ -1844,6 +1852,7 @@ async def list_public_reviews(
     response_filter: Optional[str] = None,
     q: Optional[str] = None,
 ):
+    include_demo = include_demo and await _is_admin_request(request)
     query: dict = {"status": "approved"}
     if not include_demo:
         query["is_demo"] = {"$ne": True}
@@ -1871,8 +1880,15 @@ async def list_public_reviews(
         "worst": [("rating", 1), ("created_at", -1)],
     }
     sort_field = sort_map.get(sort, sort_map["newest"])
-    total = await db.reviews.count_documents(query)
-    docs = await db.reviews.find(query).sort(sort_field).skip(max(offset, 0)).limit(min(max(limit, 1), 200)).to_list(limit)
+    if include_demo:
+        base = [{"$match": query}, {"$unionWith": {"coll": "reviews_demo_preview", "pipeline": [{"$match": query}]}}]
+        cnt = await db.reviews.aggregate(base + [{"$count": "n"}]).to_list(1)
+        total = cnt[0]["n"] if cnt else 0
+        lim = min(max(limit, 1), 200)
+        docs = await db.reviews.aggregate(base + [{"$sort": dict(sort_field)}, {"$skip": max(offset, 0)}, {"$limit": lim}]).to_list(lim)
+    else:
+        total = await db.reviews.count_documents(query)
+        docs = await db.reviews.find(query).sort(sort_field).skip(max(offset, 0)).limit(min(max(limit, 1), 200)).to_list(limit)
     return {
         "total": total,
         "items": [_review_to_public(d) for d in docs],
@@ -1881,18 +1897,21 @@ async def list_public_reviews(
 
 
 @api.get("/reviews/topics")
-async def list_review_topics(include_demo: bool = False):
+async def list_review_topics(request: Request, include_demo: bool = False):
+    include_demo = include_demo and await _is_admin_request(request)
     match: dict = {"status": "approved"}
     if not include_demo:
         match["is_demo"] = {"$ne": True}
+    union = [{"$unionWith": {"coll": "reviews_demo_preview", "pipeline": [{"$match": match}]}}] if include_demo else []
     pipeline = [
         {"$match": match},
+        *union,
         {"$unwind": "$topics"},
         {"$group": {"_id": "$topics", "count": {"$sum": 1}}},
     ]
     rows = await db.reviews.aggregate(pipeline).to_list(50)
     counts = {r["_id"]: int(r["count"]) for r in rows if r.get("_id")}
-    total = await db.reviews.count_documents(match)
+    total = await db.reviews.count_documents(match) + (await db.reviews_demo_preview.count_documents(match) if include_demo else 0)
     return {
         "topics": [{"slug": slug, "label": label, "count": counts.get(slug, 0)} for slug, label in REVIEW_TOPICS],
         "total_approved": total,
@@ -1900,7 +1919,8 @@ async def list_review_topics(include_demo: bool = False):
 
 
 @api.get("/reviews/stats")
-async def review_stats(include_demo: bool = False):
+async def review_stats(request: Request, include_demo: bool = False):
+    include_demo = include_demo and await _is_admin_request(request)
     match: dict = {"status": "approved"}
     if not include_demo:
         match["is_demo"] = {"$ne": True}
@@ -2498,6 +2518,23 @@ async def seed_demo_reviews(_user: dict = Depends(require_admin), count: int = 2
     docs = _generate_demo_reviews(max(count, 218))
     await db.reviews.insert_many(docs)
     return {"ok": True, "inserted": len(docs), "existing": 0}
+
+
+@api.post("/reviews/admin/demo-preview/seed")
+async def seed_demo_preview(_user: dict = Depends(require_admin)):
+    from review_demo_preview import generate
+    existing = await db.reviews_demo_preview.count_documents({})
+    if existing:
+        return {"inserted": 0, "existing": existing}
+    docs = generate()
+    await db.reviews_demo_preview.insert_many(docs)
+    return {"inserted": len(docs), "existing": 0}
+
+
+@api.delete("/reviews/admin/demo-preview")
+async def delete_demo_preview(_user: dict = Depends(require_admin)):
+    r = await db.reviews_demo_preview.delete_many({})
+    return {"deleted": r.deleted_count}
 
 
 @api.delete("/reviews/admin/demo")

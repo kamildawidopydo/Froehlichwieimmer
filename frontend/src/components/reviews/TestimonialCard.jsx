@@ -46,7 +46,7 @@ const TestimonialCard = ({ review, tone = 'light', size = 'md' }) => {
             data-testid="testimonial-demo-badge"
             title="Demo — nur für Entwicklung und Tests"
           >
-            Demo
+            Demo – nicht veröffentlicht
           </span>
         )}
       </div>
