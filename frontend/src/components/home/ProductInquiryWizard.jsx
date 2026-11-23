@@ -324,6 +324,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
   const isAktien = product === 'aktien';
   const isAnleihen = product === 'anleihen';
   const compactQuestionStep = !isContactStep && !done;
+  const anl = isAnleihen && compactQuestionStep;
 
   const linkClass =
     'font-medium text-bank-ink underline decoration-bank-ink/25 underline-offset-[3px] hover:decoration-bank-ink/50';
@@ -388,13 +389,11 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
   ) : isAnleihen ? (
     <aside
       className={cn(
-        'flex min-h-0 w-full shrink-0 flex-col overflow-y-auto overscroll-y-contain border-t border-bank-border bg-bank-surface [scrollbar-width:thin] lg:border-l lg:border-t-0',
-        compactQuestionStep
-          ? 'hidden p-3 sm:p-3.5 lg:flex lg:w-[min(280px,32%)] lg:max-w-[300px] lg:pl-3'
-          : 'p-3 sm:p-3.5 lg:w-[min(280px,32%)] lg:max-w-[300px] lg:pl-3.5',
+        'flex min-h-0 w-full shrink-0 flex-col overflow-y-auto overscroll-y-contain border-t border-slate-200 bg-[#FFFFFF] p-4 [scrollbar-width:thin] sm:p-5 lg:w-[min(340px,36%)] lg:max-w-[360px] lg:border-l lg:border-t-0 lg:py-6 lg:pl-2 lg:pr-6',
       )}
+      data-testid="anleihen-sidebar"
     >
-      <AnleihenBenefitsSidebar compact={compactQuestionStep} />
+      <AnleihenBenefitsSidebar />
     </aside>
   ) : null;
 
@@ -414,8 +413,10 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
       >
         <div
           className={cn(
-            'relative shrink-0 overflow-visible border-b border-bank-border bg-bank-surface',
+            'relative shrink-0 overflow-visible border-b',
+            anl ? 'border-slate-200 bg-[#FFFFFF]' : 'border-bank-border bg-bank-surface',
             compactQuestionStep ? 'px-5 pb-4 pt-8 sm:px-7 sm:pb-5 sm:pt-9' : 'px-4 pb-4 pt-10 sm:px-7 sm:pb-5 sm:pt-12',
+            anl && 'sm:px-8 sm:pb-6',
             done && !compactQuestionStep && 'pb-8 sm:pb-10',
           )}
         >
@@ -445,9 +446,10 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                 className={cn(
                   'flex items-center gap-1.5 font-mono font-semibold uppercase tracking-[0.24em] text-bank-primary',
                   compactQuestionStep ? 'text-[10.5px]' : 'text-[9px] tracking-[0.26em] text-bank-text-muted',
+                  anl && 'text-[#2563EB]',
                 )}
               >
-                <span className={cn('h-px', compactQuestionStep ? 'w-6 bg-bank-primary/40' : 'w-6 bg-bank-border')} aria-hidden />
+                <span className={cn('h-px', anl ? 'w-6 bg-[#2563EB]/50' : compactQuestionStep ? 'w-6 bg-bank-primary/40' : 'w-6 bg-bank-border')} aria-hidden />
                 Kurzfragebogen
               </p>
               <DialogTitle
@@ -456,6 +458,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                   compactQuestionStep
                     ? 'mt-1.5 text-[1.9rem] sm:text-[2.35rem] lg:text-[2.6rem]'
                     : 'mt-1 text-[1.35rem] sm:text-2xl',
+                  anl && 'font-semibold text-[#071D49] sm:text-[2.6rem] lg:text-[3rem]',
                 )}
               >
                 {done ? 'Anfrage gesendet' : (topic ? `Persönliches Gespräch: ${topic}` : titleLabel)}
@@ -467,13 +470,13 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
               </div>
             ) : null}
             {isAnleihen && compactQuestionStep ? (
-              <div className="hidden min-w-0 max-w-[min(340px,46%)] lg:block">
-                <AnleihenHeaderPromo compact />
+              <div className="hidden min-w-0 max-w-[min(340px,46%)] md:block" data-testid="anleihen-header-promo">
+                <AnleihenHeaderPromo />
               </div>
             ) : null}
           </div>
           {compactQuestionStep ? (
-            <DialogDescription className="relative z-[1] mt-2 max-w-[54ch] text-left text-[13.5px] leading-relaxed text-bank-text-muted sm:text-[14.5px]">
+            <DialogDescription className={cn('relative z-[1] mt-2 max-w-[54ch] text-left text-[13.5px] leading-relaxed text-bank-text-muted sm:text-[14.5px]', anl && 'text-slate-600')}>
               Wir finden gemeinsam die passende Anlagestrategie für Ihre Ziele.
             </DialogDescription>
           ) : (
@@ -493,14 +496,14 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
               {compactQuestionStep ? (
                 <div className="mt-4 flex items-center gap-4">
                   <div className="min-w-0 flex-1">
-                    <div className="h-2 overflow-hidden rounded-full bg-bank-border">
+                    <div className={cn('overflow-hidden rounded-full', anl ? 'h-1.5 bg-[#EFF6FF]' : 'h-2 bg-bank-border')}>
                       <div
-                        className="h-full rounded-full bg-bank-primary transition-[width] duration-500 ease-out"
+                        className={cn('h-full rounded-full transition-[width] duration-500 ease-out', anl ? 'bg-[#2563EB]' : 'bg-bank-primary')}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
-                  <p className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-bank-ink">
+                  <p className={cn('shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]', anl ? 'text-[#071D49]' : 'text-bank-ink')}>
                     {Math.min(step + 1, totalSteps)} / {totalSteps}
                   </p>
                 </div>
@@ -682,10 +685,11 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
         ) : (
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [scrollbar-width:thin] lg:flex-row lg:overflow-hidden">
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-bank-bg">
+              <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', anl ? 'bg-[#FFFFFF] max-lg:flex-none' : 'bg-bank-bg')}>
                 <div
                   className={cn(
                     'min-h-0 flex-1 overscroll-y-contain px-4 sm:px-5',
+                    anl && 'max-lg:flex-none max-lg:!overflow-visible lg:px-6 lg:py-6',
                     isContactStep
                       ? 'py-4 sm:py-5 lg:overflow-y-auto'
                       : 'overflow-y-auto py-3.5 [scrollbar-width:thin] sm:py-4',
@@ -905,7 +909,9 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                     className={cn(
                       'rounded-2xl border border-bank-border bg-white shadow-[0_2px_12px_-6px_rgb(9_33_66/0.08)]',
                       compactQuestionStep ? 'p-4 sm:p-5 lg:p-6' : 'p-4 sm:p-5',
+                      anl && 'rounded-3xl border-slate-200 bg-[#FFFFFF] p-5 shadow-[0_20px_50px_-34px_rgb(7_29_73/0.35)] sm:p-7',
                     )}
+                    data-testid={anl ? 'anleihen-question-card' : undefined}
                   >
                     <p
                       className={cn(
@@ -913,6 +919,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                         compactQuestionStep
                           ? 'text-[1.45rem] sm:text-[1.7rem] lg:text-[1.85rem]'
                           : 'text-[1.25rem] sm:text-[1.4rem]',
+                        anl && 'font-semibold text-[#071D49]',
                       )}
                     >
                       {questionCount} kurze Fragen zu Ihrer Anlage
@@ -934,6 +941,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                       className={cn(
                         'flex flex-wrap items-start gap-3 border-t border-bank-border',
                         compactQuestionStep ? 'mt-4 pt-4 sm:mt-5 sm:pt-5' : 'mt-5 gap-3 pt-5 border-dashed border-[rgb(var(--bank-ink)/0.1)]',
+                        anl && 'border-slate-100',
                       )}
                     >
                       <div className="flex shrink-0 items-center gap-2">
@@ -941,7 +949,9 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                           className={cn(
                             'flex items-center justify-center rounded-xl bg-bank-primary font-semibold text-white shadow-[0_6px_16px_-6px_rgb(76_124_186/0.55)]',
                             compactQuestionStep ? 'h-11 w-11 text-[15px] sm:h-12 sm:w-12 sm:text-[16px]' : 'h-10 w-10 text-[13px]',
+                            anl && 'rounded-full bg-[#2563EB] shadow-[0_8px_20px_-8px_rgb(37_99_235/0.7)]',
                           )}
+                          data-testid={anl ? 'anleihen-question-number' : undefined}
                         >
                           {step + 1}
                         </div>
@@ -951,6 +961,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                             compactQuestionStep
                               ? 'h-11 w-11 border-bank-primary/25 sm:h-12 sm:w-12'
                               : 'h-10 w-10 border-2 border-[rgb(var(--bank-primary)/0.3)] bg-white text-bank-ink shadow-sm',
+                            anl && 'border-[#2563EB]/15 bg-[#EFF6FF] text-[#2563EB]',
                           )}
                         >
                           <QuestionIcon
@@ -967,6 +978,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                           compactQuestionStep
                             ? 'self-center text-[1.15rem] sm:text-[1.3rem] lg:text-[1.4rem]'
                             : 'text-[1.05rem] sm:text-[1.2rem]',
+                          anl && 'font-medium text-[#071D49]',
                         )}
                       >
                         {currentQuestion?.prompt}
@@ -975,7 +987,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
 
                     {compactQuestionStep ? (
                       <p className="mt-2.5 flex items-center gap-2 text-[12.5px] leading-snug text-bank-text-muted sm:text-[13px]">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-bank-primary/70" strokeWidth={LUCIDE_STROKE} aria-hidden />
+                        <ShieldCheck className={cn('h-3.5 w-3.5 shrink-0', anl ? 'text-[#2563EB]' : 'text-bank-primary/70')} strokeWidth={LUCIDE_STROKE} aria-hidden />
                         <span>Ihre Angaben werden vertraulich behandelt.</span>
                       </p>
                     ) : null}
@@ -1008,18 +1020,29 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                                 'group/opt relative flex w-full items-center gap-3 rounded-xl border-2 bg-white px-4 py-3.5 text-left transition-all duration-150',
                                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/30 focus-visible:ring-offset-1',
                                 'min-h-[3.5rem] sm:min-h-[3.75rem] sm:gap-3.5 sm:px-5 sm:py-4',
-                                selected
-                                  ? 'border-bank-primary bg-bank-primary/[0.06]'
-                                  : 'border-bank-border hover:border-bank-primary/45 hover:bg-bank-primary/[0.03]',
+                                anl
+                                  ? cn(
+                                      'rounded-2xl duration-200 hover:-translate-y-0.5',
+                                      selected
+                                        ? 'border-[#2563EB] bg-[#EFF6FF] shadow-[0_10px_28px_-14px_rgb(37_99_235/0.6)]'
+                                        : 'border-slate-200 bg-[#FFFFFF] hover:border-[#2563EB]/50 hover:shadow-[0_10px_24px_-16px_rgb(7_29_73/0.35)]',
+                                    )
+                                  : selected
+                                    ? 'border-bank-primary bg-bank-primary/[0.06]'
+                                    : 'border-bank-border hover:border-bank-primary/45 hover:bg-bank-primary/[0.03]',
                               )}
                             >
                               <span
                                 aria-hidden
                                 className={cn(
                                   'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors sm:h-11 sm:w-11',
-                                  selected
-                                    ? 'border-bank-primary bg-bank-primary text-white'
-                                    : 'border-bank-border bg-bank-surface text-bank-primary/80 group-hover/opt:border-bank-primary/30 group-hover/opt:bg-bank-primary/10 group-hover/opt:text-bank-primary',
+                                  anl
+                                    ? selected
+                                      ? 'rounded-xl border-[#2563EB] bg-[#2563EB] text-white'
+                                      : 'rounded-xl border-transparent bg-[#EFF6FF] text-[#2563EB]'
+                                    : selected
+                                      ? 'border-bank-primary bg-bank-primary text-white'
+                                      : 'border-bank-border bg-bank-surface text-bank-primary/80 group-hover/opt:border-bank-primary/30 group-hover/opt:bg-bank-primary/10 group-hover/opt:text-bank-primary',
                                 )}
                               >
                                 {OptionIcon ? (
@@ -1030,15 +1053,15 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                                   <QuestionIcon className="h-[1.05rem] w-[1.05rem]" strokeWidth={LUCIDE_STROKE} />
                                 )}
                               </span>
-                              <span className="min-w-0 flex-1 text-[14.5px] font-semibold leading-snug text-bank-ink sm:text-[15.5px]">
+                              <span className={cn('min-w-0 flex-1 text-[14.5px] font-semibold leading-snug sm:text-[15.5px]', anl ? 'text-[#071D49]' : 'text-bank-ink')}>
                                 {opt.label}
                               </span>
                               <ArrowRight
                                 className={cn(
                                   'h-4 w-4 shrink-0 transition-transform',
                                   selected
-                                    ? 'text-bank-primary translate-x-0.5'
-                                    : 'text-bank-text-muted/60 group-hover/opt:translate-x-0.5 group-hover/opt:text-bank-primary',
+                                    ? cn('translate-x-0.5', anl ? 'text-[#2563EB]' : 'text-bank-primary')
+                                    : cn('text-bank-text-muted/60 group-hover/opt:translate-x-0.5', anl ? 'group-hover/opt:text-[#2563EB]' : 'group-hover/opt:text-bank-primary'),
                                 )}
                                 strokeWidth={LUCIDE_STROKE}
                                 aria-hidden
@@ -1079,7 +1102,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                     {isAnleihen ? <AnleihenPremiumBanner compact={compactQuestionStep} /> : null}
 
                     {compactQuestionStep ? (
-                      <div className="mt-5 grid grid-cols-1 gap-3 border-t border-bank-border pt-4 sm:mt-6 sm:grid-cols-3 sm:gap-4 sm:pt-5">
+                      <div className={cn('mt-5 grid grid-cols-1 gap-3 border-t pt-4 sm:mt-6 sm:grid-cols-3 sm:gap-4 sm:pt-5', anl ? 'border-slate-100' : 'border-bank-border')}>
                         {[
                           { Icon: ShieldCheck, title: 'Vertraulich & sicher', body: 'Ihre Angaben werden geschützt verarbeitet.' },
                           { Icon: Clock3, title: 'Nur wenige Minuten', body: 'Schnell zur passenden Orientierung.' },
@@ -1088,12 +1111,12 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                           <div key={title} className="flex items-start gap-2.5">
                             <span
                               aria-hidden
-                              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bank-primary/20 bg-bank-primary/[0.06] text-bank-primary"
+                              className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border', anl ? 'border-transparent bg-[#EFF6FF] text-[#2563EB]' : 'border-bank-primary/20 bg-bank-primary/[0.06] text-bank-primary')}
                             >
                               <Icon className="h-4 w-4" strokeWidth={LUCIDE_STROKE} />
                             </span>
                             <div className="min-w-0">
-                              <p className="text-[13px] font-semibold leading-tight text-bank-ink">{title}</p>
+                              <p className={cn('text-[13px] font-semibold leading-tight', anl ? 'text-[#071D49]' : 'text-bank-ink')}>{title}</p>
                               <p className="mt-0.5 text-[12px] leading-snug text-bank-text-muted">{body}</p>
                             </div>
                           </div>
@@ -1110,6 +1133,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                   className={cn(
                     'shrink-0 border-t border-bank-border bg-white px-4 sm:px-5',
                     compactQuestionStep ? 'pb-3.5 pt-3 sm:pb-4 sm:pt-3.5' : 'pb-3 pt-3 sm:pb-4 sm:pt-3.5',
+                    anl && 'border-slate-200 bg-[#FFFFFF] lg:px-6',
                   )}
                 >
                   {isContactStep && submitError ? (
@@ -1129,6 +1153,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                       'w-full rounded-xl border border-bank-signature/10 bg-bank-signature font-semibold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-bank-signature-hover hover:shadow-md active:translate-y-0 active:scale-[0.99]',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/40 focus-visible:ring-offset-2',
                       compactQuestionStep ? 'h-12 text-[15px] sm:h-[3.25rem] sm:text-[15.5px]' : 'h-11 text-[14px] sm:h-12 sm:text-[15px]',
+                      anl && 'h-14 rounded-2xl border-transparent bg-[#2563EB] shadow-[0_14px_30px_-14px_rgb(37_99_235/0.8)] hover:bg-[#1D4ED8] sm:h-14',
                     )}
                     onClick={handleNext}
                   >
