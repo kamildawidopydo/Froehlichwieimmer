@@ -2,9 +2,9 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { BRAND_LOGO_PNG_SRC, BRAND_LOGO_ON_DARK_SRC } from '@/lib/brand';
 
-/** HX Fondsmanagement lockup — light and on-dark variants. */
+/** HX.FM lockup — light and on-dark variants. */
 export default function BrandLogo({
-  alt = 'HX Fondsmanagement',
+  alt = 'HX.FM – HX Fondsmanagement',
   className,
   imgClassName,
   variant = 'auto',

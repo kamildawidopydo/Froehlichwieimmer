@@ -833,3 +833,7 @@ Siehe `/app/memory/test_credentials.md`
 - Compliance label "Information der Fröhlich Vermögensberatung" → "Information der HX Capital GmbH" (frontend, backend seed, 5 DB docs).
 
 
+## 2026-11-23 — Logo „HX.FM“
+- User-supplied "HX.FM" wordmark (black, blue "F") is now the site logo: /assets/logo/hx-fm-logo.png (+ -on-dark). brand.js + PasswordPage updated; hx-capital-logo*.png overwritten for hardcoded refs (social, SEO, PDF). Favicon unchanged (HX mark).
+
+
