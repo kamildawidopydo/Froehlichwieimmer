@@ -30,6 +30,7 @@ import {
   LegalStepList,
 } from '@/components/legal/LegalBlocks';
 import siteContact from '@/data/siteContact';
+import { hxImpressumBody, hxImpressumToc } from '@/data/impressumHx';
 
 const COMPANY = {
   name: 'Fröhlich Vermögensberatung GmbH',
@@ -66,7 +67,7 @@ const COMPANY = {
   websiteHref: 'https://www.essenceinvest.com/',
 };
 
-const impressumBody = (
+export const legacyImpressumBody = (
   <div className="space-y-12">
     <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
       <p className="text-[15px] leading-relaxed text-bank-text-muted">
@@ -675,26 +676,12 @@ const revocationBody = (
 
 export const legalPages = {
   impressum: {
-    title: 'Impressum | Fröhlich Vermögensberatung GmbH | EssenceInvest',
+    title: 'Impressum | HX Capital GmbH',
     icon: Building2,
     description:
-      'Impressum der Fröhlich Vermögensberatung GmbH — Anbieterkennung, Register, Aufsicht und Kontakt für essenceinvest.com.',
-    body: impressumBody,
-    toc: [
-      { id: 'anbieter', label: '1. Anbieter' },
-      { id: 'vertretung', label: '2. Vertretung' },
-      { id: 'handelsregister', label: '3. Handelsregister' },
-      { id: 'aufsicht', label: '4. Aufsicht' },
-      { id: 'berufsrecht', label: '5. Berufsrecht' },
-      { id: 'streitbeilegung', label: '6. Streitbeilegung' },
-      { id: 'haftung-inhalte', label: '7. Haftung Inhalte' },
-      { id: 'haftung-links', label: '8. Externe Links' },
-      { id: 'urheberrecht', label: '9. Urheberrecht' },
-      { id: 'produkte-zinsen', label: '10. Produkte & Zinsen' },
-      { id: 'einlagensicherung', label: '11. Einlagensicherung' },
-      { id: 'datenschutz', label: '12. Datenschutz' },
-      { id: 'aenderungen', label: '13. Änderungsvorbehalt' },
-    ],
+      'Impressum der HX Capital GmbH — Angaben gemäß § 5 DDG, Handelsregister, Aufsicht und rechtliche Hinweise.',
+    body: hxImpressumBody,
+    toc: hxImpressumToc,
   },
   privacy: {
     title: 'Datenschutzerklärung',

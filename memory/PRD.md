@@ -792,6 +792,8 @@ Siehe `/app/memory/test_credentials.md`
 - 2026-11-20: /groessere-vermoegen Hero: blaue Fläche mit Familienfoto (Pexels 19510865, lokal /images/groessere-vermoegen/hero-familie.webp) + dunkelblauer Verlauf für Lesbarkeit.
 - 2026-11-20: Kreditvergleich-Seite Hero-Bild ersetzt: KI-generiertes Foto Familie + 2 Kinder + Hund vor Haus (/images/kredit/familie-haus-hund.webp, siteImages.credit.hero).
 - 2026-11-20: Header (Desktop) ohne Formular / Dokument hochladen / Anmelden / Konto eröffnen; diese vier jetzt im Footer (components/footer/FooterActions.jsx) zwischen Kontaktzeile und Trennlinie. Anmelden/Konto nur für Gäste (wie vorher). Mobile-Menü (Hamburger) unverändert.
+- 2026-11-23: Impressum (/legal/impressum) auf Kundenwunsch vollständig durch HX Capital GmbH-Text ersetzt (data/impressumHx.jsx, 16 Abschnitte, Platzhalter [E-Mail], [Website], [Aufsichtsstatus], [§ 18 MStV verantwortliche Person] unverändert übernommen). Altes Fröhlich-Impressum als legacyImpressumBody erhalten. Sidebar/Footer/Datenschutz/AGB nennen weiterhin Fröhlich Vermögensberatung GmbH.
+
 
 
 
