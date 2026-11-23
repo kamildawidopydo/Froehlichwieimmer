@@ -4,9 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import BankingHero from '@/components/BankingHero';
 import MarketNewsSection from '@/components/market-news/MarketNewsSection';
 import HomeNewsMarketShell from '@/components/home/HomeNewsMarketShell';
-import HomePostHero from '@/components/home/HomePostHero';
 import HomeSavingsFaqSection from '@/components/home/HomeSavingsFaqSection';
-import HomeTestimonials from '@/components/home/HomeTestimonials';
 import HomeTrustLine from '@/components/home/HomeTrustLine';
 import HomePlatformShowcase from '@/components/home/HomePlatformShowcase';
 import HomeGroessereVermoegenBand from '@/components/home/HomeGroessereVermoegenBand';
@@ -206,11 +204,6 @@ const Home = () => {
 
       {/* ── Kreditangebote (nach Anfrage, Daten wie /kredit) ─────────── */}
       <HomeCreditOffersSection offers={creditOffers} />
-
-      <HomeTestimonials />
-
-      {/* ── Produktüberblick (Anleihen, Aktien, Kredit) ───────────────── */}
-      <HomePostHero />
 
       <SpecialAifOverview />
 

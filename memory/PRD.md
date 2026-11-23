@@ -823,3 +823,8 @@ Siehe `/app/memory/test_credentials.md`
 - BrandLogo now swaps light/dark PNG (no invert filter); brand.js, favicons (v=12), social mockups, SEO/OG image, PDF report logo updated.
 - Open: legacy frohlich-logo files remain on disk (unused); HRB/EUID clarification still pending.
 
+## 2026-11-23 — Startseite entschlackt
+- Removed from Home only: HomeTestimonials ("Was unsere Kunden über uns sagen") and HomePostHero ("Produktüberblick"). Component files kept; subpages/nav unchanged.
+- Next: course/education area on home (not yet started, per user).
+
+
