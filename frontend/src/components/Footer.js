@@ -17,6 +17,7 @@ import { SAVINGS_PRODUCT_GUIDES, SAVINGS_PRODUCT_SLUGS } from '@/data/savingsPro
 import siteCopy from '@/data/siteCopy';
 import SocialFooterIcons from '@/components/social/SocialFooterIcons';
 import FooterTrustBadges from '@/components/footer/FooterTrustBadges';
+import FooterActions from '@/components/footer/FooterActions';
 import BrandLogo from '@/components/BrandLogo';
 import { openCookieSettings } from '@/lib/visitorGate';
 
@@ -103,6 +104,8 @@ const FooterContactBand = () => (
       </Link>
     </ContactItem>
     </div>
+
+    <FooterActions />
 
     <div className="flex flex-col items-center justify-center gap-5 border-t border-bank-ink/10 pt-10 sm:flex-row sm:flex-wrap sm:gap-x-8 xl:col-span-2 xl:mt-4" data-testid="footer-trust-area">
       <FooterTrustBadges className="justify-center" />

@@ -270,10 +270,6 @@ const Navigation = () => {
 
   const linkMuted = 'text-bank-text-muted hover:text-bank-text';
   const linkActive = 'text-bank-text';
-  const chipBtn =
-    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-bank-border px-2.5 py-2 text-[11px] font-medium text-bank-text-muted transition-colors duration-200 hover:border-bank-primary/35 hover:text-bank-primary xl:px-3';
-  const formularBtn =
-    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-bank-signature px-2.5 py-2 text-[11px] font-semibold text-white transition-colors duration-200 hover:bg-bank-signature-hover xl:px-3';
 
   return (
     <header
@@ -416,27 +412,6 @@ const Navigation = () => {
               bleiben. */}
           <div className="relative z-40 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-2.5">
             <div className="hidden items-center gap-1.5 min-[1600px]:flex min-[1600px]:gap-2">
-              <Link
-                to="/formular"
-                data-testid="nav-formular-btn"
-                title={navActions.formular}
-                aria-label={navActions.formular}
-                className={formularBtn}
-              >
-                <FileText className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-                <span className="hidden min-[1400px]:inline">{navActions.formular}</span>
-              </Link>
-              <Link
-                to="/dokument-upload"
-                data-testid="nav-dokument-upload-btn"
-                title={navActions.upload}
-                aria-label={navActions.upload}
-                className={chipBtn}
-              >
-                <Upload className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-                <span className="hidden xl:inline min-[1400px]:hidden">{navActions.uploadShort}</span>
-                <span className="hidden min-[1400px]:inline">{navActions.upload}</span>
-              </Link>
               {user ? (
                 <>
                   {/* Session 81.04 — CTA "Mein Depot" für eingeloggte Kunden.
@@ -466,26 +441,7 @@ const Navigation = () => {
                     {navActions.logout}
                   </button>
                 </>
-              ) : (
-                <>
-                  <Link
-                    to="/login"
-                    data-testid="nav-login-btn"
-                    className={cn('shrink-0 rounded-md px-3 py-2 text-[13px] font-medium transition-colors duration-200', linkMuted)}
-                  >
-                    {navActions.login}
-                  </Link>
-                  <Link
-                    to="/register"
-                    data-testid="nav-register-btn"
-                    className="group/cta inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-bank-primary px-4 py-2 text-[13px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(var(--bank-primary)/0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-bank-primary-hover hover:shadow-[0_10px_22px_-10px_rgb(var(--bank-primary)/0.9)]"
-                  >
-                    <span className="min-[1400px]:hidden">{navActions.registerShort}</span>
-                    <span className="hidden min-[1400px]:inline">{navActions.register}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" strokeWidth={2} aria-hidden />
-                  </Link>
-                </>
-              )}
+              ) : null}
             </div>
 
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
