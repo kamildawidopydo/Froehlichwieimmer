@@ -383,7 +383,7 @@ const Navigation = () => {
               })}
               <Link to="/" data-testid="nav-home" className={topItemCls(location.pathname === '/')}>
                 <TopIcon icon={Home} compact={scrolled} />
-                Startseite
+                Home
                 <ActiveBar show={location.pathname === '/'} />
               </Link>
               <Link to={newsLink.path} data-testid="nav-news" className={topItemCls(isNavLinkActive(newsLink))}>
@@ -393,13 +393,13 @@ const Navigation = () => {
               </Link>
               <Link to="/nachhaltige-aktien" data-testid="nav-nachhaltige-aktien" className={topItemCls(location.pathname.startsWith('/nachhaltige-aktien'))}>
                 <TopIcon icon={Leaf} compact={scrolled} />
-                Nachhaltige Aktien
+                Nachhaltig investieren
                 <ActiveBar show={location.pathname.startsWith('/nachhaltige-aktien')} />
               </Link>
               {careerVisible && (
                 <Link to="/karriere" data-testid="nav-karriere" className={topItemCls(location.pathname.startsWith('/karriere'))}>
                   <TopIcon icon={Briefcase} compact={scrolled} />
-                  Karriere
+                  Karriere &amp; Chancen
                   <ActiveBar show={location.pathname.startsWith('/karriere')} />
                 </Link>
               )}
@@ -572,7 +572,7 @@ const Navigation = () => {
                     <li>
                       <Link to="/" data-testid="nav-home-mobile" className={cn('flex min-h-[48px] items-start gap-3 rounded-xl px-3 py-2.5 transition-colors', location.pathname === '/' ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-ink hover:bg-[#EAF7FF]')}>
                         <Home className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
-                        <span><span className="block text-[15px] font-medium leading-tight">Startseite</span>
+                        <span><span className="block text-[15px] font-medium leading-tight">Home</span>
                         <span className="mt-0.5 block text-[12px] text-bank-text-muted">Zurück zur Hauptseite</span></span>
                       </Link>
                     </li>
@@ -590,7 +590,7 @@ const Navigation = () => {
                     <li>
                       <Link to="/nachhaltige-aktien" data-testid="nav-nachhaltige-aktien-mobile" className={cn('flex min-h-[48px] items-start gap-3 rounded-xl px-3 py-2.5 transition-colors', location.pathname.startsWith('/nachhaltige-aktien') ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-ink hover:bg-[#EAF7FF]')}>
                         <Leaf className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
-                        <span><span className="block text-[15px] font-medium leading-tight">Nachhaltige Aktien</span>
+                        <span><span className="block text-[15px] font-medium leading-tight">Nachhaltig investieren</span>
                         <span className="mt-0.5 block text-[12px] text-bank-text-muted">Zukunftsbranchen &amp; Anfrage</span></span>
                       </Link>
                     </li>
@@ -598,7 +598,7 @@ const Navigation = () => {
                       <li>
                         <Link to="/karriere" data-testid="nav-karriere-mobile" className={cn('flex min-h-[48px] items-start gap-3 rounded-xl px-3 py-2.5 transition-colors', location.pathname.startsWith('/karriere') ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-ink hover:bg-[#EAF7FF]')}>
                           <Briefcase className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden />
-                          <span><span className="block text-[15px] font-medium leading-tight">Karriere</span>
+                          <span><span className="block text-[15px] font-medium leading-tight">Karriere &amp; Chancen</span>
                           <span className="mt-0.5 block text-[12px] text-bank-text-muted">Stellenangebote bei Essence Invest</span></span>
                         </Link>
                       </li>

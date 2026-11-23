@@ -96,7 +96,7 @@ export const siteCopy = {
     groups: [
       {
         id: 'angebote',
-        label: 'Angebote',
+        label: 'Investmentlösungen',
         links: [
           { name: 'Sparvergleich', path: '/comparison', desc: 'Festgeld, Tagesgeld und Flexgeld im Überblick' },
           { name: 'Kredit', path: '/kredit', desc: 'Kreditangebote strukturiert vergleichen' },
@@ -108,7 +108,7 @@ export const siteCopy = {
       },
       {
         id: 'strategie',
-        label: 'Strategie',
+        label: 'Anlagestrategien',
         links: [
           { name: 'Strategie-Hub', path: '/strategie', desc: 'Anlagestile, Nachhaltigkeit, Vorsorge und Generationen' },
           { name: 'Anlagestile', path: '/strategie/anlagestile', desc: 'Value Investing und Dividendenstrategien' },
@@ -120,7 +120,7 @@ export const siteCopy = {
       },
       {
         id: 'wissen',
-        label: 'Wissen',
+        label: 'Finanzakademie',
         links: [
           { name: 'Wissen & Perspektiven', path: '/wissen', desc: 'Ratgeber zu Sparen, Anlageklassen und Planung' },
           { name: 'Investment & Börse', path: '/handeln', desc: 'Grundlagen, Orderarten und Börsen-ABC im Wissenshub' },
@@ -136,7 +136,7 @@ export const siteCopy = {
       },
       {
         id: 'unternehmen',
-        label: 'Unternehmen',
+        label: 'Über HX.FM',
         links: [
           { name: 'Dokumente', path: '/dokumente', desc: 'PDFs und Unterlagen zum Download', accent: true },
           { name: 'Über uns', path: '/about', desc: 'Wer wir sind und wofür wir stehen' },
@@ -147,7 +147,7 @@ export const siteCopy = {
       },
     ],
     news: {
-      name: 'News & Märkte',
+      name: 'Finanzwelt',
       path: '/news',
       desc: 'Aktuelle Meldungen, Marktdaten und unsere Einschätzungen',
     },
