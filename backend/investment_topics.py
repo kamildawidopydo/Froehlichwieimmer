@@ -46,7 +46,7 @@ DEFAULT_TOPICS = [
             "/admin",
             "/dashboard",
         ],
-        "compliance_label": "Information der Fröhlich Vermögensberatung",
+        "compliance_label": "Information der HX Capital GmbH",
     },
     {
         "slug": "anleihen",
@@ -76,7 +76,7 @@ DEFAULT_TOPICS = [
             "/admin",
             "/dashboard",
         ],
-        "compliance_label": "Information der Fröhlich Vermögensberatung",
+        "compliance_label": "Information der HX Capital GmbH",
         "related_news_slugs": [],
     },
     {
@@ -107,7 +107,7 @@ DEFAULT_TOPICS = [
             "/admin",
             "/dashboard",
         ],
-        "compliance_label": "Information der Fröhlich Vermögensberatung",
+        "compliance_label": "Information der HX Capital GmbH",
         "related_news_slugs": [],
     },
     # Session 80.32 — Zinsen & Sparen (neu)
@@ -138,7 +138,7 @@ DEFAULT_TOPICS = [
             "/admin",
             "/dashboard",
         ],
-        "compliance_label": "Information der Fröhlich Vermögensberatung",
+        "compliance_label": "Information der HX Capital GmbH",
         "related_news_slugs": [],
     },
     # Session 80.32 — Ruhestand & Vorsorge (neu)
@@ -169,7 +169,7 @@ DEFAULT_TOPICS = [
             "/admin",
             "/dashboard",
         ],
-        "compliance_label": "Information der Fröhlich Vermögensberatung",
+        "compliance_label": "Information der HX Capital GmbH",
         "related_news_slugs": [],
     },
 ]

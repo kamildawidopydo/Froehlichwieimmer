@@ -828,3 +828,8 @@ Siehe `/app/memory/test_credentials.md`
 - Next: course/education area on home (not yet started, per user).
 
 
+## 2026-11-23 — Kunden-Logo „HX Fondsmanagement“
+- User-supplied wordmark (black "HX ondsmanagement", blue "F") made transparent: /assets/logo/hx-fondsmanagement-logo.png (+ -on-dark white variant, + -mark.png square "HX"). Favicons regenerated (v=13). brand.js points to new files; old hx-capital-*.png overwritten with new logo for hardcoded refs.
+- Compliance label "Information der Fröhlich Vermögensberatung" → "Information der HX Capital GmbH" (frontend, backend seed, 5 DB docs).
+
+

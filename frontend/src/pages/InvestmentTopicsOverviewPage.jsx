@@ -133,7 +133,7 @@ const InvestmentTopicsOverviewPage = () => {
       <section className="border-t border-bank-border">
         <div className="mx-auto max-w-6xl px-6 py-14 sm:px-10">
           <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-bank-text-muted/80">
-            Information der Fröhlich Vermögensberatung
+            Information der HX Capital GmbH
           </p>
           <p className="mt-3 max-w-3xl text-[13.5px] leading-relaxed text-bank-text-muted">
             Die dargestellten Inhalte dienen der allgemeinen Information und sind keine Anlageberatung.

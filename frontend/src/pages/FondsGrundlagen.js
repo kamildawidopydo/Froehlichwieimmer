@@ -301,7 +301,7 @@ const FondsGrundlagen = () => (
           Gespräch anfragen <ArrowUpRight size={13} strokeWidth={1.7} />
         </Link>
         <p className="mt-10 border-t border-bank-border pt-4 font-mono text-[9.5px] uppercase tracking-[0.18em] text-bank-text-muted/80">
-          Information der Fröhlich Vermögensberatung. Keine Anlage­beratung. Historische
+          Information der HX Capital GmbH. Keine Anlage­beratung. Historische
           Entwicklungen sind keine Prognose für die Zukunft.
         </p>
       </div>

@@ -90,7 +90,7 @@ const TOPIC_CONTENT = {
       ],
     },
     form_topic_label: 'Aktien & Kapitalmärkte',
-    compliance_label: 'Information der Fröhlich Vermögensberatung',
+    compliance_label: 'Information der HX Capital GmbH',
   },
   anleihen: {
     seo: {
@@ -162,7 +162,7 @@ const TOPIC_CONTENT = {
       ],
     },
     form_topic_label: 'Anleihen & Zinsen',
-    compliance_label: 'Information der Fröhlich Vermögensberatung',
+    compliance_label: 'Information der HX Capital GmbH',
     hero_learn_more_label: 'Mehr über Anleihen erfahren',
   },
   dividenden: {
@@ -236,7 +236,7 @@ const TOPIC_CONTENT = {
       ],
     },
     form_topic_label: 'Dividenden & Ausschüttungen',
-    compliance_label: 'Information der Fröhlich Vermögensberatung',
+    compliance_label: 'Information der HX Capital GmbH',
     hero_learn_more_label: 'Mehr über Dividenden erfahren',
   },
 };
