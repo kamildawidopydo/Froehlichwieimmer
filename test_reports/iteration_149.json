@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only test of the rename of the 8 main nav labels. PASS. Desktop at 1920 and 1600: nav[aria-label=Hauptnavigation] shows Investmentlösungen, Anlagestrategien, Finanzakademie, Über HX.FM, Home, Finanzwelt, Nachhaltig investieren, Karriere & Chancen in this order, in one row (same top 64px, height 54px). No items overlap each other, the logo or the actions zone, there is no horizontal scroll, and no old labels remain in the nav. All 4 dropdowns open (hover and click, aria-expanded=true), and Sparvergleich->/comparison, Strategie-Hub->/strategie, FAQ->/faq and Über uns->/about navigate correctly. The parent group is highlighted on its child page (bg-bank-primary/10 plus active bar). Home->/, Finanzwelt->/news, Nachhaltig investieren->/nachhaltige-aktien and Karriere & Chancen->/karriere work and are highlighted. On mobile 390, tablet 768 and 1024 the burger menu ('Menü öffnen') shows all 8 labels with no old labels and no horizontal scroll. All 8 tested links navigate, the menu closes after each click, and the active item is highlighted in the menu. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile menu", "issues": ["The 'Finanzwelt' label is both the section header (newsLink.name) and the first-but-one link inside the same section, so it appears twice. This was there before; consider a neutral header. Optional.", "Mobile groups are static lists that are always expanded, not collapsible. This is the existing design and all links are reachable."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: give the mobile menu's 4th section a header that differs from the 'Finanzwelt' link label.",
+    "Optional: CommandPalette.js still uses the old 'Startseite' and 'Unternehmen' headings, and the CareerLayout breadcrumb uses 'Startseite'/'Karriere'. These are outside the main nav, so they are only listed in case naming should be consistent everywhere."
+  ],
+  "critical_code_review_comments": [
+    "The labels for Home, Nachhaltig investieren and Karriere & Chancen are hardcoded twice in Navigation.js (desktop and mobile), while the group labels and Finanzwelt come from siteCopy.js. Consider moving them into siteCopy.nav for a single source of truth."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The VisitorWelcomeGate ([data-testid=visitor-welcome-gate]) is a required modal. Do NOT remove it from the DOM with element.remove(): React then throws a 'removeChild' NotFoundError when the route changes (a test artifact, not an app bug). Hide it with an injected CSS rule (display:none!important) via add_init_script. The inline nav shows only at >=1600px; below that use button[aria-label='Menü öffnen'] and [data-testid=mobile-menu]. Mobile testids: nav-sparvergleich, nav-faq, nav-über-uns, nav-strategie-hub, nav-news, nav-nachhaltige-aktien-mobile, nav-karriere-mobile, nav-home-mobile. Desktop testids: nav-group-{angebote|strategie|wissen|unternehmen}, nav-home, nav-news, nav-nachhaltige-aktien, nav-karriere."
+}

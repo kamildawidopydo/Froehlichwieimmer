@@ -856,4 +856,8 @@ Siehe `/app/memory/test_credentials.md`
 - Refresh: stale-while-revalidate every 15 min on request + frontend polling 15 min. Press feeds (tagesschau, FAZ etc.) stay disabled (non-commercial license). Thin categories: ETFs ~1, Inflation ~2, Anleihen ~4, Krypto ~5.
 
 
+## 2026-11-23 — Hauptnavigation umbenannt
+- Labels: Investmentlösungen, Anlagestrategien, Finanzakademie, Über HX.FM, Home, Finanzwelt, Nachhaltig investieren, Karriere & Chancen (siteCopy.nav + Navigation.js). Links/order/dropdowns unchanged; tested iteration_149.
+
+
 
