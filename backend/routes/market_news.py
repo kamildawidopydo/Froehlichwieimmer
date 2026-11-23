@@ -34,7 +34,8 @@ _meta = _db.market_news_meta
 router = APIRouter(prefix="/api/market-news", tags=["market-news"])
 
 REFRESH_INTERVAL = timedelta(minutes=15)
-RETENTION = timedelta(days=30)
+RETENTION = timedelta(days=60)
+CAT_VERSION = 3
 RESPONSE_TTL = 60
 _response_cache: dict = {}
 _refresh_task: Optional[asyncio.Task] = None
@@ -64,6 +65,24 @@ FEEDS = [
      "rules_title_only": True,
      "rules": [(r"\b(charges?|charged|fraud|settles?|agrees? to pay|obtains? (final )?judgment|ponzi)\b", "unternehmen")],
      "license": "Quelle: U.S. Securities and Exchange Commission (gemeinfrei)", "lang": "en"},
+    {"source": "Bundesministerium der Finanzen", "url": "https://www.bundesfinanzministerium.de/SiteGlobals/Functions/RSSFeed/DE/Pressemitteilungen/RSSPressemitteilungen.xml",
+     "default": "wirtschaft", "strict": True, "license": "Quelle: Bundesministerium der Finanzen"},
+    {"source": "Deutsche Bundesbank (Aufsätze)", "url": "https://www.bundesbank.de/service/rss/de/633288/feed.rss", "default": "wirtschaft",
+     "license": "Quelle: Deutsche Bundesbank", "german_only": True},
+    {"source": "EZB Blog", "url": "https://www.ecb.europa.eu/rss/blog.html", "default": "zinsen",
+     "license": "Quelle: Europäische Zentralbank", "lang": "en"},
+    {"source": "EZB Statistik", "url": "https://www.ecb.europa.eu/rss/statpress.html", "default": "wirtschaft",
+     "license": "Quelle: Europäische Zentralbank", "lang": "en"},
+    {"source": "U.S. SEC Stellungnahmen", "url": "https://www.sec.gov/news/statements.rss", "default": "boerse",
+     "allowed": ["boerse", "unternehmen", "etfs", "krypto", "anleihen"],
+     "license": "Quelle: U.S. Securities and Exchange Commission (gemeinfrei)", "lang": "en"},
+    {"source": "BIZ", "url": "https://www.bis.org/doclist/all_pressrels.rss", "default": "zinsen",
+     "license": "Quelle: Bank für Internationalen Zahlungsausgleich", "lang": "en"},
+    {"source": "U.S. EIA Pressemitteilungen", "url": "https://www.eia.gov/rss/press_rss.xml", "default": "rohstoffe",
+     "allowed": ["rohstoffe", "wirtschaft"], "license": "Quelle: U.S. Energy Information Administration (gemeinfrei)", "lang": "en"},
+    {"source": "U.S. CFTC", "url": "https://www.cftc.gov/RSS/RSSGP/rssgp.xml", "default": "boerse",
+     "allowed": ["boerse", "rohstoffe", "krypto", "unternehmen"],
+     "license": "Quelle: U.S. Commodity Futures Trading Commission (gemeinfrei)", "lang": "en"},
 ]
 _FEED_BY_SOURCE = {f["source"]: f for f in FEEDS}
 ACTIVE_SOURCES = sorted({f["source"] for f in FEEDS})
@@ -77,15 +96,23 @@ CATEGORIES = [
     {"slug": "zinsen", "label": "Zinsen"},
     {"slug": "immobilien", "label": "Immobilien"},
     {"slug": "rohstoffe", "label": "Rohstoffe"},
+    {"slug": "etfs", "label": "ETFs & Fonds"},
+    {"slug": "anleihen", "label": "Anleihen"},
+    {"slug": "inflation", "label": "Inflation"},
+    {"slug": "krypto", "label": "Kryptowährungen"},
 ]
 _CAT_SLUGS = {c["slug"] for c in CATEGORIES}
 
 # Reihenfolge = Priorität bei Gleichstand
 CATEGORY_KEYWORDS = {
+    "krypto": ["bitcoin", "krypto", "crypto", "ethereum", "stablecoin", "blockchain", "digital asset", "tokeni", "mica", "kryptowert", "digitaler euro", "digital euro", "virtual currenc", "dlt", "distributed ledger"],
+    "etfs": ["etf", "investmentfonds", "fonds", "fund", "ucits", "ogaw", "asset manag", "vermögensverwalter", "indexfonds", "money market fund", "geldmarktfonds"],
+    "anleihen": ["anleihe", "bundesanleihe", "staatsanleihe", "rendite", "bond", "treasury", "rentenmarkt", "schuldverschreibung", "pfandbrief", "bubills", "bundeswertpapier", "yield", "emission"],
+    "inflation": ["inflation", "verbraucherpreis", "teuerung", "preissteigerung", "hvpi", "consumer price", "price stability", "preisstabilität", "deflation", "kerninflation"],
     "rohstoffe": ["gold", "silber", "ölpreis", "öl ", "brent", "wti", "opec", "rohstoff", "kupfer", "erdgas", "gaspreis", "lithium", "rohöl", "erdöl", "heizöl", "kraftstoff", "energiepreis", "crude oil", "petroleum", "gasoline", "natural gas", "lng", "refiner", "coal", "diesel", "barrel"],
     "immobilien": ["immobilie", "wohnung", "miete", "bauzins", "baufinanzierung", "hauspreis", "häuserpreis", "wohnungsbau", "vonovia", "gewerbeimmobilie", "baugenehmigung", "grundsteuer", "grundvermögen", "wohnimmobilie", "housing", "mortgage", "real estate", "residential property"],
-    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "anleihe", "rendite", "geldpolitik", "finanzstabilität", "financial stability", "monetary", "interest rate", "fomc", "rate", "bond", "banking"],
-    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "etf", "markets", "stock", "securities", "investor", "wertpapier", "kapitalmarkt", "börsengang", "exchange act", "broker", "fund", "dollar", "devisen", "wechselkurs", "bitcoin"],
+    "zinsen": ["ezb", "zins", "leitzins", "fed ", "federal reserve", "notenbank", "zentralbank", "inflation", "lagarde", "powell", "bundesbank", "geldpolitik", "finanzstabilität", "financial stability", "monetary", "interest rate", "fomc", "rate", "banking"],
+    "boerse": ["dax", "börse", "aktie", "s&p", "nasdaq", "dow jones", "mdax", "index", "kurs", "anleger", "marktbericht", "wall street", "euro stoxx", "markets", "stock", "securities", "investor", "wertpapier", "kapitalmarkt", "börsengang", "exchange act", "broker", "dollar", "devisen", "wechselkurs", "futures", "derivat", "trading"],
     "unternehmen": ["quartal", "umsatz", "gewinn", "konzern", "chef", "vorstand", "übernahme", "stellenabbau", "bilanz", "prognose", "ag ", "se ", "milliardenauftrag", "fusion", "insolvenz", "unternehmen", "merger", "acquisition", "zusammenschluss", "fusionskontrolle", "kartell", "beihilfe", "company", "companies", "charged", "fraud", "holding company", "bancorp"],
     "wirtschaft": ["konjunktur", "wirtschaft", "bip", "wachstum", "export", "zoll", "handel", "arbeitsmarkt", "ifo", "rezession", "haushalt", "steuer", "economy", "economic", "gdp", "preise", "verbraucherpreise", "industrie", "produktion", "auftragseingang", "zahlungsbilanz", "leistungsbilanz", "handelsbilanz", "außenhandel"],
 }
@@ -110,7 +137,8 @@ _CAT_PATTERNS = {
     ]
     for cat, keys in CATEGORY_KEYWORDS.items()
 }
-_CAT_WEIGHT = {"boerse": 1.5, "zinsen": 1.3, "rohstoffe": 1.3, "immobilien": 1.3}
+_CAT_WEIGHT = {"boerse": 1.5, "zinsen": 1.3, "rohstoffe": 1.3, "immobilien": 1.3,
+               "krypto": 2.0, "etfs": 1.6, "anleihen": 1.6, "inflation": 1.7}
 _PREFIX_RE = re.compile(r"^[^:]{2,40}:\s+")
 _NUM_RE = re.compile(r"\d[\d.,]{2,}")
 _YEARS = {str(y) for y in range(1990, 2100)}
@@ -240,6 +268,16 @@ async def _mark_duplicates(now: datetime) -> None:
             kept.append(d)
 
 
+async def _recategorize() -> None:
+    """Bestehende Meldungen einmalig nach erweitertem Kategorienschema neu einordnen."""
+    async for d in _col.find({"cat_version": {"$ne": CAT_VERSION}}, {"title": 1, "summary": 1, "source": 1}):
+        feed = _FEED_BY_SOURCE.get(d.get("source"))
+        upd = {"cat_version": CAT_VERSION}
+        if feed:
+            upd["category"] = _feed_category(feed, f"{d['title']} {d.get('summary') or ''}", d["title"])
+        await _col.update_one({"_id": d["_id"]}, {"$set": upd})
+
+
 async def refresh_market_news() -> dict:
     async with _refresh_lock:
         await _col.create_index([("published_at", -1)])
@@ -255,8 +293,9 @@ async def refresh_market_news() -> dict:
             uid = hashlib.sha1(_norm_url(item["url"]).encode()).hexdigest()
             if await _col.find_one({"_id": uid}, {"_id": 1}):
                 continue
-            await _col.insert_one({"_id": uid, **item, "fetched_at": now})
+            await _col.insert_one({"_id": uid, **item, "fetched_at": now, "cat_version": CAT_VERSION})
             inserted += 1
+        await _recategorize()
         await _mark_duplicates(now)
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         await _assign_images()
@@ -297,6 +336,8 @@ async def _warm_market_news():
 
 # ── Symbolbilder: eigene, KI-generierte Bildsammlung (frontend/public/news-images, WebP) ──
 _IMAGE_RULES = [
+    (r"\b(bitcoin|krypto\w*|crypto\w*|ethereum|stablecoins?|blockchain|digital assets?|tokeni\w*)\b", "krypto_coins"),
+    (r"\b(etfs?|investmentfonds|fonds|funds?|ucits|ogaw|asset manag\w*)\b", "etfs_fonds"),
     (r"\b(gold|silber|silver|edelmetall\w*|precious metals?)\b", "rohstoffe_gold"),
     (r"\b(kupfer|copper|alumini?um|nickel|zink|zinc|metall?e?)\b", "rohstoffe_metalle"),
     (r"\b(lng|erdgas\w*|natural gas|gasreserve|gasspeicher|pipelines?)\b", "rohstoffe_gas"),
@@ -318,8 +359,12 @@ _IMAGE_DEFAULTS = {
     "wirtschaft": ["wirtschaft_statistik", "wirtschaft_industrie", "wirtschaft_hafen"],
     "immobilien": ["immobilien_wohnen", "immobilien_neubau"],
     "rohstoffe": ["rohstoffe_oel", "rohstoffe_gas", "rohstoffe_metalle"],
+    "krypto": ["krypto_coins"],
+    "etfs": ["etfs_fonds", "boerse_chart"],
+    "anleihen": ["zinsen_anleihen", "zinsen_anleihen_2"],
+    "inflation": ["zinsen_inflation", "zinsen_euro"],
 }
-_IMAGE_CREDIT = "Symbolbild: KI-generierte Illustration, Fröhlich Vermögensberatung GmbH"
+_IMAGE_CREDIT = "Symbolbild: KI-generierte Illustration, HX Capital GmbH"
 
 
 _IMAGE_VARIANTS = {

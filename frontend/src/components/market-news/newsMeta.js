@@ -6,6 +6,10 @@ export const MARKET_NEWS_CATEGORIES = [
   { slug: 'zinsen', label: 'Zinsen' },
   { slug: 'immobilien', label: 'Immobilien' },
   { slug: 'rohstoffe', label: 'Rohstoffe' },
+  { slug: 'etfs', label: 'ETFs & Fonds' },
+  { slug: 'anleihen', label: 'Anleihen' },
+  { slug: 'inflation', label: 'Inflation' },
+  { slug: 'krypto', label: 'Kryptowährungen' },
 ];
 
 export const categoryLabel = (slug) =>

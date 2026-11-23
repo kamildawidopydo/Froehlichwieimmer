@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiUrl } from '@/lib/apiBase';
 
-const PAGE_SIZE = 8;
-const MORE_SIZE = 6;
+const PAGE_SIZE = 20;
+const MORE_SIZE = 10;
 const POLL_MS = 15 * 60 * 1000;
 
 const fetchPage = async ({ category, q, offset, limit, signal }) => {
