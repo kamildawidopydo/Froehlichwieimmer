@@ -3,16 +3,16 @@ import { Link } from 'react-router-dom';
 import { Building2, MapPin, ShieldCheck, UserRound, BadgeCheck, Globe } from 'lucide-react';
 
 const FACTS = [
-  { icon: Building2, label: 'Unternehmen', value: 'Fröhlich Vermögensberatung GmbH' },
+  { icon: Building2, label: 'Unternehmen', value: 'HX Capital GmbH' },
   { icon: Globe, label: 'Internetauftritt', value: 'www.essenceinvest.com' },
-  { icon: MapPin, label: 'Sitz', value: 'Bösgrunder Weg 62, 55543 Bad Kreuznach' },
-  { icon: UserRound, label: 'Geschäftsführer', value: 'Manfred Franz Fröhlich' },
-  { icon: ShieldCheck, label: 'Handelsregister', value: 'Amtsgericht Bad Kreuznach, HRB 23436' },
+  { icon: MapPin, label: 'Sitz', value: 'Neuer Wall 54, 20354 Hamburg' },
+  { icon: UserRound, label: 'Geschäftsführer', value: 'Benjamin Tanaphop Goj' },
+  { icon: ShieldCheck, label: 'Handelsregister', value: 'Amtsgericht Hamburg' },
   { icon: BadgeCheck, label: 'Tätigkeit', value: 'Vertraglich gebundener Vermittler (§ 3 Abs. 2 WpIG) · Darlehensvermittler (§ 34c GewO)' },
 ];
 
 const TEXT = [
-  'Die Fröhlich Vermögensberatung GmbH steht für einen persönlichen Beratungsansatz, bei dem die individuellen Bedürfnisse und finanziellen Ziele unserer Kunden im Mittelpunkt stehen.',
+  'Die HX Capital GmbH steht für einen persönlichen Beratungsansatz, bei dem die individuellen Bedürfnisse und finanziellen Ziele unserer Kunden im Mittelpunkt stehen.',
   'Unsere Tätigkeit verbindet wirtschaftliche Zusammenhänge, Kenntnisse der Finanzmärkte und den persönlichen Austausch mit Menschen.',
   'Dabei legen wir Wert auf eine verständliche Kommunikation, einen verantwortungsbewussten Umgang mit finanziellen Entscheidungen und langfristig ausgerichtete Kundenbeziehungen.',
   'Auf www.essenceinvest.com präsentieren wir unseren Internetauftritt und unsere digitalen Angebote.',
@@ -26,7 +26,7 @@ export default function EmployerProfile({ showMore = true }) {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Arbeitgeber</p>
           <h2 className="mt-3 font-display text-3xl leading-tight text-[#0F2D56] sm:text-4xl" data-testid="employer-profile-title">
-            Fröhlich Vermögensberatung GmbH – <span className="text-[#FF7A59]">Ihr möglicher zukünftiger Arbeitgeber</span>
+            HX Capital GmbH – <span className="text-[#FF7A59]">Ihr möglicher zukünftiger Arbeitgeber</span>
           </h2>
           <p className="mt-6 font-display text-xl text-[#0F2D56]">Finanzielle Entscheidungen sind Vertrauenssache.</p>
           {TEXT.map((t) => <p key={t} className="mt-4 leading-relaxed text-[#555]">{t}</p>)}

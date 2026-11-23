@@ -14,7 +14,7 @@ import siteImages from '@/data/siteImages';
 const HERO_IMAGE_LOCAL = siteImages.about.hero;
 
 const EASE = [0.22, 1, 0.36, 1];
-const COMPANY = 'Fröhlich Vermögensberatung GmbH';
+const COMPANY = 'HX Capital GmbH';
 
 const TOC_SECTIONS = [
   { id: 'wer-wir-sind', label: 'Wer wir sind' },

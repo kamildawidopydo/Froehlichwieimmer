@@ -177,17 +177,17 @@ def _customer_html(bank_name: str, product_label: str, customer_name: str) -> st
       </div>
       <div style="padding:24px;background:#fff;">
         <p style="font-size:14px;">{greet}</p>
-        <p style="font-size:14px;">vielen Dank für Ihren {product_label} bei <strong>{bank_name}</strong>, vermittelt durch die Fröhlich Vermögensberatung GmbH.</p>
+        <p style="font-size:14px;">vielen Dank für Ihren {product_label} bei <strong>{bank_name}</strong>, vermittelt durch die HX Capital GmbH.</p>
         <p style="font-size:14px;">Ihre Unterlagen sind bei uns eingegangen. Im Anhang finden Sie Ihren ausgefüllten Vertrag zur eigenen Dokumentation.</p>
         <p style="font-size:14px;">Unser Team prüft Ihre Angaben und meldet sich in Kürze bei Ihnen.</p>
         <p style="font-size:13px;color:#6B7C93;margin-top:24px;">
           Bei Rückfragen erreichen Sie uns unter
           <a href="mailto:kundenservice@essenceinvest.com" style="color:#0A2540;">kundenservice@essenceinvest.com</a>
-          oder telefonisch unter 06966 7785 941 (Mo–Fr 09:00–18:00).
+          oder telefonisch unter 040 3346 0733 (Mo–Fr 09:00–18:00).
         </p>
         <p style="font-size:12px;color:#8894a6;margin-top:28px;line-height:1.5;">
-          Fröhlich Vermögensberatung GmbH · Bösgrunder Weg 62 · 55543 Bad Kreuznach<br>
-          Amtsgericht Bad Kreuznach · HRB 23436 · Geschäftsführer: Manfred Franz Fröhlich
+          HX Capital GmbH · Neuer Wall 54 · 20354 Hamburg<br>
+          Amtsgericht Hamburg · Geschäftsführer: Benjamin Tanaphop Goj
         </p>
       </div>
     </div>

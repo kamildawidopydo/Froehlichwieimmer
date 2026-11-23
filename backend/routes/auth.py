@@ -95,7 +95,7 @@ def reset_email_html(name: str, link: str) -> str:
         <p style="font-size:14px;">Sie haben angefordert, das Passwort für Ihr Kundenkonto zurückzusetzen. Klicken Sie auf den Knopf, um ein neues Passwort festzulegen:</p>
         <p style="margin:24px 0;"><a href="{link}" style="background:#1F4D3A;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:14px;">Neues Passwort festlegen</a></p>
         <p style="font-size:13px;color:#6B7C93;">Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden. Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren – Ihr Passwort bleibt unverändert.</p>
-        <p style="font-size:12px;color:#8894a6;margin-top:28px;line-height:1.5;">Fröhlich Vermögensberatung GmbH · Bösgrunder Weg 62 · 55543 Bad Kreuznach<br>Amtsgericht Bad Kreuznach · HRB 23436 · Geschäftsführer: Manfred Franz Fröhlich</p>
+        <p style="font-size:12px;color:#8894a6;margin-top:28px;line-height:1.5;">HX Capital GmbH · Neuer Wall 54 · 20354 Hamburg<br>Amtsgericht Hamburg · Geschäftsführer: Benjamin Tanaphop Goj</p>
       </div>
     </div>
     """
@@ -148,7 +148,7 @@ async def register(request: Request, payload: RegisterInput, response: Response)
     set_auth_cookies(response, access, refresh)
     from services.customer_mails import render, send_later
     full = " ".join(x for x in [doc.get("first_name"), doc.get("last_name")] if x) or doc.get("name") or ""
-    send_later(email, "Willkommen bei der Fröhlich Vermögensberatung", render(
+    send_later(email, "Willkommen bei der HX Capital GmbH", render(
         f"Herzlich willkommen{', ' + full if full else ''}",
         "Ihr Kundenkonto ist eingerichtet und ab sofort aktiv.",
         [("E-Mail", email), ("Eröffnet am", datetime.now(timezone.utc).strftime("%d.%m.%Y"))],
@@ -276,7 +276,7 @@ async def forgot_password(request: Request, payload: ForgotInput):
             try:
                 await _send_email_via_emergent(
                     to=email,
-                    subject="Passwort zurücksetzen — Fröhlich Vermögensberatung",
+                    subject="Passwort zurücksetzen — HX Capital GmbH",
                     html=reset_email_html(user.get("name") or "", link),
                 )
             except Exception as exc:

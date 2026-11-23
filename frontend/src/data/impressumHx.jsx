@@ -76,7 +76,7 @@ export const hxImpressumBody = (
 
       <LegalSection id="vertretung" badge="2." title="Geschäftsführung und gesetzliche Vertretung">
         <p>Die Gesellschaft wird gemäß § 35 GmbHG durch ihre Geschäftsführung vertreten.</p>
-        <LegalInfoCard title="Benjamin Tanaphop Goj"><p>Geschäftsführer</p></LegalInfoCard>
+        <LegalInfoCard title="Benjamin Tanaphop Goj"><p>Geschäftsführer und V.i.S.d.P.</p></LegalInfoCard>
         <p>Die Geschäftsführung ist für die gesetzliche Vertretung der Gesellschaft im Rahmen der geltenden gesetzlichen Bestimmungen und gesellschaftsrechtlichen Regelungen verantwortlich.</p>
         <Sub>Rechtliche Grundlagen:</Sub>
         <L items={['§ 35 GmbHG – Vertretung der Gesellschaft', '§ 43 GmbHG – Sorgfaltspflicht und Verantwortlichkeit der Geschäftsführer', '§ 5 Abs. 1 Nr. 1 DDG – Angaben zum Vertretungsberechtigten']} />
@@ -84,7 +84,7 @@ export const hxImpressumBody = (
     </div>
 
     <LegalSection id="handelsregister" badge="3." title="Handelsregister und Unternehmensidentifikation">
-      <Defs items={[['Firma', 'HX Capital GmbH'], ['Registergericht', 'Amtsgericht Hamburg'], ['Handelsregisternummer', 'HRB 193545'], ['Sitz', 'Hamburg'], ['Rechtsgrundlage', '§ 5 Abs. 1 Nr. 4 DDG']]} />
+      <Defs items={[['Firma', 'HX Capital GmbH'], ['Registergericht', 'Amtsgericht Hamburg'], ['Handelsregisternummer', 'HRB [bitte prüfen: 19354 oder 193545]'], ['Sitz', 'Hamburg'], ['Wirtschaftszweig', 'Fondsmanagement (WZ-Code 66.30.0)'], ['Rechtsgrundlage', '§ 5 Abs. 1 Nr. 4 DDG']]} />
     </LegalSection>
 
     <LegalSection id="gegenstand" badge="4." title="Unternehmensgegenstand und Geschäftstätigkeit">
@@ -218,7 +218,7 @@ export const hxImpressumBody = (
     <LegalSection id="redaktion" badge="15." title="Redaktionelle Verantwortung gemäß § 18 Abs. 2 MStV">
       <p>Soweit auf dieser Website journalistisch-redaktionell gestaltete Angebote veröffentlicht werden, gelten die entsprechenden Anforderungen des Medienstaatsvertrags.</p>
       <Sub>Verantwortlich für journalistisch-redaktionelle Inhalte:</Sub>
-      <p>[Name und Anschrift der verantwortlichen Person ergänzen, sofern § 18 Abs. 2 MStV einschlägig ist.]</p>
+      <p>Benjamin Tanaphop Goj, Neuer Wall 54, 20354 Hamburg</p>
       <p>Die Benennung einer verantwortlichen Person erfolgt nach Maßgabe der gesetzlichen Voraussetzungen.</p>
       <p>Die Geschäftsführung ist nicht automatisch mit der medienrechtlich verantwortlichen Person gleichzusetzen.</p>
     </LegalSection>

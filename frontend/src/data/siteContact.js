@@ -1,4 +1,4 @@
-/** Single source for Fröhlich Vermögensberatung contact blocks (Kontaktseite, Spezial-AIF CTA, etc.). */
+/** Single source for HX Capital GmbH contact blocks (Kontaktseite, Spezial-AIF CTA, etc.). */
 
 /** Zentrale Domain- und Kontakt-Konfiguration — Änderungen hier greifen projektweit. */
 export const SITE_URL = 'https://essenceinvest.com/';
@@ -24,9 +24,9 @@ export function formatGermanPhoneDisplay(tel, nationalGroups) {
   return `+49${NBSP}${formatNationalGroups(national, nationalGroups)}`;
 }
 
-// Kundenservice-Hauptnummer (Frankfurt) — projektweit verwendet.
-const PRIMARY_PHONE_TEL = '+4969667785941';
-const PRIMARY_PHONE_DISPLAY = '06966 7785 941';
+// Zentrale der HX Capital GmbH (Hamburg) — projektweit verwendet.
+const PRIMARY_PHONE_TEL = '+494033460733';
+const PRIMARY_PHONE_DISPLAY = '040 3346 0733';
 
 const siteContact = {
   email: CUSTOMER_SERVICE_EMAIL,
@@ -34,17 +34,16 @@ const siteContact = {
   phoneTel: PRIMARY_PHONE_TEL,
   phoneDisplay: PRIMARY_PHONE_DISPLAY,
   phoneLabel: 'Kundenservice',
-  // TODO(Fröhlich Vermögensberatung): Sekundärnummer (falls vorhanden) ergänzen.
   phoneSecondaryTel: PRIMARY_PHONE_TEL,
   phoneSecondaryDisplay: PRIMARY_PHONE_DISPLAY,
-  companyName: 'Fröhlich Vermögensberatung GmbH',
-  street: 'Bösgrunder Weg 62',
-  postalCity: '55543 Bad Kreuznach',
+  companyName: 'HX Capital GmbH',
+  street: 'Neuer Wall 54',
+  postalCity: '20354 Hamburg',
   /** Kundenbetreuung (Impressum) — same as Hauptsitz. */
-  customerServiceStreet: 'Bösgrunder Weg 62',
-  customerServicePostalCity: '55543 Bad Kreuznach',
+  customerServiceStreet: 'Neuer Wall 54',
+  customerServicePostalCity: '20354 Hamburg',
   /** Same postal line as legacy Contact copy (includes · DE). */
-  postalCityDe: '55543 Bad Kreuznach · DE',
+  postalCityDe: '20354 Hamburg · DE',
   businessHoursLine: 'Mo–Fr · 09:00 – 18:00',
   /** Öffentliche Marketing-Domain / Website. */
   websiteUrl: SITE_URL,

@@ -14,7 +14,7 @@ import {
 export const siteCopy = {
   brand: {
     name: 'Fröhlich Vermögensberatung',
-    legalName: 'Fröhlich Vermögensberatung GmbH',
+    legalName: 'HX Capital GmbH',
   },
 
   hero: {
@@ -44,7 +44,7 @@ export const siteCopy = {
   },
 
   brandSlogan: {
-    title: 'Fröhlich Vermögensberatung | Ihre Investments. Alle Banken. Eine Plattform.',
+    title: 'HX Capital GmbH | Ihre Investments. Alle Banken. Eine Plattform.',
     description:
       'Tagesgeld, Festgeld & mehr bei über 100 europäischen Banken – auf einer Plattform vergleichen und verwalten. Sicher, übersichtlich und unverbindlich mit Fröhlich Vermögensberatung.',
   },
@@ -65,7 +65,7 @@ export const siteCopy = {
       'Gemeinsam verbinden wir Nähe und Internationalität – für Ihre finanzielle Freiheit und eine sichere Zukunft. Lokale Betreuung in Deutschland, europäische Partnerstärke.',
     securityBadge: 'Bankentaugliche Sicherheit · TLS 1.3',
     regulatedHeading: 'REGULIERT & GESCHÜTZT',
-    copyright: (year) => `© ${year} Fröhlich Vermögensberatung GmbH · Alle Rechte vorbehalten.`,
+    copyright: (year) => `© ${year} HX Capital GmbH · Alle Rechte vorbehalten.`,
     benefitsAriaLabel: 'Ihre Vorteile bei Fröhlich Vermögensberatung',
   },
 

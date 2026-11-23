@@ -703,7 +703,7 @@ async def increment_news_view(slug: str):
 
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 EMERGENT_EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "").strip()
-EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Fröhlich Vermögensberatung").strip()
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "HX Capital GmbH").strip()
 EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO", "").strip() or None
 # Empfänger für Lead-Notifications (Produktanfragen). Fallback EMAIL_REPLY_TO,
 # sonst statische Support-Adresse.
@@ -818,7 +818,7 @@ def _invite_email_html(first_name: str, share_url: str, note: str) -> str:
         f'cellspacing="0" style="background:#ffffff;padding:36px;border:1px solid #e5e7eb">'
         f'<tr><td>'
         f'<p style="margin:0 0 8px;color:#c9a961;font-size:12px;letter-spacing:0.16em;'
-        f'text-transform:uppercase">Fröhlich Vermögensberatung</p>'
+        f'text-transform:uppercase">HX Capital GmbH</p>'
         f'<h1 style="margin:0 0 20px;color:#0f1d34;font-size:22px;line-height:1.3">'
         f'Ihre persönliche Einladung</h1>'
         f'<p style="margin:0 0 16px;color:#333">{greet}</p>'
@@ -831,7 +831,7 @@ def _invite_email_html(first_name: str, share_url: str, note: str) -> str:
         f'font-family:Arial,sans-serif;font-size:14px;text-decoration:none;letter-spacing:0.02em">'
         f'Erfahrung teilen</a></p>'
         f'<p style="margin:0;color:#888;font-size:12px">Der Link ist 30 Tage gültig. '
-        f'Sie erhalten diese E-Mail als Kunde der Fröhlich Vermögensberatung. Wir bitten '
+        f'Sie erhalten diese E-Mail als Kunde der HX Capital GmbH. Wir bitten '
         f'niemals per E-Mail um Passwörter, Zugangsdaten oder Zahlungsinformationen.</p>'
         f'</td></tr></table></td></tr></table>'
     )
@@ -2604,7 +2604,7 @@ async def create_review_invite(payload: ReviewInviteInput, user: dict = Depends(
     try:
         email_id = await _send_email_via_emergent(
             to=payload.email.lower(),
-            subject="Ihre persönliche Einladung — Fröhlich Vermögensberatung",
+            subject="Ihre persönliche Einladung — HX Capital GmbH",
             html=_invite_email_html(doc["first_name"], share_url, doc["note"]),
         )
         await db.review_invites.update_one(
@@ -4532,7 +4532,7 @@ def _sa_email_html(n: dict) -> str:
     val = n.get("trigger_value")
     val_row = f"<tr><td style='padding:6px 0;color:#6b7078'>Aktueller Kurs</td><td style='padding:6px 0;text-align:right;font-family:Georgia,serif;color:#1F2937'>{val:.2f}</td></tr>" if val else ""
     return f"""<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:32px;color:#1F2937">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#36A852">Fröhlich Vermögensberatung</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#36A852">HX Capital GmbH</div>
       <h1 style="font-weight:300;font-size:26px;margin:12px 0 4px">Ihr Aktien-Alarm</h1>
       <div style="font-size:15px;color:#6b7078;margin-bottom:24px">{n['symbol']}</div>
       <p style="font-size:14.5px;line-height:1.6;color:#1F2937">{n.get('body','')}</p>

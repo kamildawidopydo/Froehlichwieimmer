@@ -19,7 +19,7 @@ const PROZESS = ['Kennenlernen', 'Situation verstehen', 'Möglichkeiten besprech
 export default function Philosophie() {
   return (
     <div className="min-h-screen w-full bg-bank-bg text-bank-text">
-      <PageMeta title="Unsere Philosophie" description="Die sechs Grundsätze der Fröhlich Vermögensberatung GmbH — langfristig, diversifiziert, risikobewusst und verständlich." path="/philosophie" />
+      <PageMeta title="Unsere Philosophie" description="Die sechs Grundsätze der HX Capital GmbH — langfristig, diversifiziert, risikobewusst und verständlich." path="/philosophie" />
 
       {/* HERO */}
       <section className="border-b border-bank-border bg-bank-ink text-white">

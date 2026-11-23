@@ -33,35 +33,35 @@ import siteContact from '@/data/siteContact';
 import { hxImpressumBody, hxImpressumToc } from '@/data/impressumHx';
 
 const COMPANY = {
-  name: 'Fröhlich Vermögensberatung GmbH',
-  street: 'Bösgrunder Weg 62',
-  city: '55543 Bad Kreuznach',
+  name: 'HX Capital GmbH',
+  street: 'Neuer Wall 54',
+  city: '20354 Hamburg',
   country: 'Deutschland',
-  hrb: 'HRB 23436',
-  registerCourt: 'Amtsgericht Bad Kreuznach',
+  hrb: 'HRB [bitte prüfen: 19354 oder 193545]',
+  registerCourt: 'Amtsgericht Hamburg',
   legalForm: 'Gesellschaft mit beschränkter Haftung (GmbH)',
   shareCapital: '25.000 EUR',
   vatId: null,
   vatIdLegalRef: null,
   crefoNumber: '6010244899',
   crefoLegalRef: 'Unternehmenskennziffer bei Creditreform',
-  branchCode: '66.19.9',
-  branchCodeLabel: 'Branchencode',
+  branchCode: '66.30.0',
+  branchCodeLabel: 'WZ-Code (Fondsmanagement)',
   cin: 'T2101_HRB23436',
   cinLabel: 'CIN',
   euid: 'DETT2101V.HRB23436',
   euidLabel: 'EUID',
   euidHint: 'Europäischer Eindeutiger Identifier (eIDAS-Verordnung)',
-  managingDirector: 'Manfred Franz Fröhlich',
-  visdpName: 'Dr. Susanne Müller',
+  managingDirector: 'Benjamin Tanaphop Goj',
+  visdpName: 'Benjamin Tanaphop Goj',
   visdpRef: 'verantwortlich für den Inhalt i. S. d. § 18 Abs. 2 MStV',
   chiefEditor: 'Mark Schubert',
   editorialLeadGuide: 'Anna Sommer und Ralf Thomas Ada',
-  phoneDisplay: '+49 (0) 6966 -7785 941',
-  phoneTel: '+4969667785941',
-  /** Zentrale am Sitz Bad Kreuznach. */
-  phoneAlternateDisplay: '+49 (0) 671 8 -413 9022',
-  phoneAlternateTel: '+4967184139022',
+  phoneDisplay: '040 3346 0733',
+  phoneTel: '+494033460733',
+  /** Zentrale am Sitz Hamburg. */
+  phoneAlternateDisplay: '040 3346 0733',
+  phoneAlternateTel: '+494033460733',
   email: 'kundenservice@essenceinvest.com',
   website: 'www.essenceinvest.com',
   websiteHref: 'https://www.essenceinvest.com/',
@@ -327,6 +327,20 @@ const privacyBody = (
       </p>
     </LegalSection>
 
+    <LegalSection id="dienste" icon={Globe} badge="§ 4a" title="Eingesetzte Dienste, Cookies und Auftragsverarbeitung (Art. 6, 28, 44 ff. DSGVO; § 25 TDDDG)">
+      <p>Auf dieser Website werden nach aktuellem technischem Stand folgende Verarbeitungen und Dienste eingesetzt:</p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li><strong>Hosting und Datenbank:</strong> Betrieb der Website und Speicherung von Formular-, Konto- und Anfragedaten bei einem Cloud-Hosting-Dienstleister als Auftragsverarbeiter (Art. 28 DSGVO). Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO. Anbieter und Serverstandort: [Hosting-Anbieter und Standort ergänzen].</li>
+        <li><strong>Kontakt-, Anfrage- und Upload-Formulare:</strong> Verarbeitung der von Ihnen eingegebenen Daten zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b DSGVO); Datenschutz-Einwilligungen werden dokumentiert.</li>
+        <li><strong>E-Mail-Versand:</strong> Bestätigungs- und Benachrichtigungs-E-Mails über einen E-Mail-Versanddienstleister als Auftragsverarbeiter. Anbieter: [E-Mail-Versanddienst ergänzen].</li>
+        <li><strong>Kundenkonto und Anmeldung:</strong> technisch notwendige Sitzungs-Cookies zur Anmeldung (§ 25 Abs. 2 Nr. 2 TDDDG, Art. 6 Abs. 1 lit. b DSGVO).</li>
+        <li><strong>Einwilligungsverwaltung:</strong> Ihre Cookie-Auswahl wird lokal in Ihrem Browser gespeichert (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können sie jederzeit über „Cookie-Einstellungen“ im Footer ändern.</li>
+        <li><strong>Schriftarten:</strong> Schriften werden von Google Fonts (Google Ireland Ltd.) geladen; dabei wird Ihre IP-Adresse an Google übermittelt, eine Übermittlung in die USA ist möglich (Art. 44 ff. DSGVO, EU-US Data Privacy Framework).</li>
+        <li><strong>Markt- und Nachrichtendaten:</strong> Kurse und Nachrichten werden serverseitig von Drittanbietern abgerufen; dabei werden keine personenbezogenen Daten von Besuchern übermittelt. Nachrichtenzusammenfassungen und Symbolbilder werden serverseitig mithilfe von KI-Diensten erstellt, ebenfalls ohne Besucherdaten.</li>
+        <li><strong>Analyse- und Marketingwerkzeuge:</strong> Derzeit werden keine Analyse- oder Werbe-Tracking-Dienste eingesetzt. Sollte sich dies ändern, erfolgt der Einsatz nur nach Ihrer Einwilligung (§ 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO).</li>
+      </ul>
+    </LegalSection>
+
     <LegalSection id="rechte" icon={Shield} badge="§ 5" title="Ihre Rechte (Art. 15–22 DSGVO)">
       <p>Sie haben jederzeit das Recht auf:</p>
       <LegalRightsGrid
@@ -372,8 +386,7 @@ const termsBody = (
   <div className="space-y-6">
     <LegalNotice variant="info" icon={FileText} title="Präambel">
       <p>
-        Die Fröhlich Vermögensberatung GmbH verwaltet ausschließlich eigenes Vermögen. Darüber hinaus werden Dienstleistungen für
-        Dritte erbracht, Plattformen betrieben und Verträge mit Kunden abgeschlossen.
+        Die HX Capital GmbH erbringt im Rahmen ihrer rechtlich zulässigen Geschäftstätigkeit Dienstleistungen, betreibt diese Website und schließt Verträge mit Kunden ab.
       </p>
       <p className="mt-2">
         Unsere Arbeit basiert auf klaren Strukturen, gesetzlicher Konformität und einem konsequenten Fokus auf
@@ -383,7 +396,7 @@ const termsBody = (
 
     <LegalClause id="geltungsbereich" number="§ 1" title="Geltungsbereich">
       <p>
-        (1) Diese AGB regeln alle Rechtsbeziehungen zwischen der Fröhlich Vermögensberatung GmbH und Dritten, soweit nicht abweichende
+        (1) Diese AGB regeln alle Rechtsbeziehungen zwischen der HX Capital GmbH und Dritten, soweit nicht abweichende
         individuelle Vereinbarungen getroffen werden.
       </p>
       <p>
@@ -397,7 +410,7 @@ const termsBody = (
     </LegalClause>
 
     <LegalClause id="leistungen" number="§ 2" title="Leistungen">
-      <p>(1) Die Fröhlich Vermögensberatung GmbH erbringt Dienstleistungen für Dritte und betreibt Plattformen.</p>
+      <p>(1) Die HX Capital GmbH erbringt Dienstleistungen für Dritte und betreibt Plattformen.</p>
       <p>
         (2) Es werden Verträge mit Kunden abgeschlossen. Die genaue Leistungsbeschreibung ergibt sich aus dem
         jeweiligen Vertrag oder der jeweiligen Leistungsvereinbarung.
@@ -419,7 +432,7 @@ const termsBody = (
       </p>
       <p>
         (6) Sämtliche Kundengelder und Vermögenswerte werden ausschließlich auf den jeweiligen Kundenkonten oder
-        Kundendepots bei den entsprechenden Partnerbanken oder Produktanbietern geführt. Die Fröhlich Vermögensberatung GmbH nimmt
+        Kundendepots bei den entsprechenden Partnerbanken oder Produktanbietern geführt. Die HX Capital GmbH nimmt
         keine Kundengelder entgegen, verwahrt keine Kundengelder und führt keine eigenen Kundenkonten oder
         Kundendepots, soweit dies nicht ausdrücklich gesetzlich zulässig und vertraglich vereinbart ist.
       </p>
@@ -454,7 +467,7 @@ const termsBody = (
         (5) Für Leistungen, Produkte, Zinssätze, Einlagensicherungssysteme, Kontoführung, Depotführung, Verwahrung von
         Vermögenswerten, Zahlungsverkehr, Transaktionen oder sonstige Leistungen der jeweiligen Partnerbanken oder
         Produktanbieter haftet ausschließlich der jeweilige Anbieter im Rahmen seiner gesetzlichen und vertraglichen
-        Verpflichtungen. Die Fröhlich Vermögensberatung GmbH übernimmt hierfür keine Gewähr oder Haftung, soweit gesetzlich
+        Verpflichtungen. Die HX Capital GmbH übernimmt hierfür keine Gewähr oder Haftung, soweit gesetzlich
         zulässig.
       </p>
       <p>
@@ -508,7 +521,7 @@ const termsBody = (
         (1) Es gilt ausschließlich das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.
       </p>
       <p>
-        (2) Gerichtsstand ist Bad Kreuznach, soweit der Vertragspartner Kaufmann, juristische Person des öffentlichen
+        (2) Gerichtsstand ist Hamburg, soweit der Vertragspartner Kaufmann, juristische Person des öffentlichen
         Rechts oder öffentlich-rechtliches Sondervermögen ist oder keinen allgemeinen Gerichtsstand in Deutschland hat.
       </p>
     </LegalClause>
@@ -559,7 +572,7 @@ const disclaimerBody = (
 
     <LegalSection id="haftung" icon={Scale} title="Haftungsbeschränkung">
       <p>
-        Die Fröhlich Vermögensberatung GmbH haftet — soweit gesetzlich zulässig — nur für Vorsatz und grobe Fahrlässigkeit. Die
+        Die HX Capital GmbH haftet — soweit gesetzlich zulässig — nur für Vorsatz und grobe Fahrlässigkeit. Die
         Haftung für leichte Fahrlässigkeit ist ausgeschlossen, soweit keine vertragswesentlichen Pflichten verletzt
         werden. Die Haftung nach dem Produkthaftungsgesetz sowie für Schäden aus der Verletzung des Lebens, des
         Körpers oder der Gesundheit bleibt unberührt.
@@ -686,7 +699,7 @@ export const legalPages = {
   privacy: {
     title: 'Datenschutzerklärung',
     icon: Shield,
-    description: 'Datenschutzerklärung — Verarbeitung personenbezogener Daten bei essenceinvest.com.',
+    description: 'Datenschutzerklärung der HX Capital GmbH — Verarbeitung personenbezogener Daten auf dieser Website.',
     body: privacyBody,
     toc: [
       { id: 'verantwortlicher', label: 'Verantwortlicher' },
@@ -702,7 +715,7 @@ export const legalPages = {
   terms: {
     title: 'Allgemeine Geschäftsbedingungen (AGB)',
     icon: FileText,
-    description: 'Allgemeine Geschäftsbedingungen (AGB) der Fröhlich Vermögensberatung GmbH.',
+    description: 'Allgemeine Geschäftsbedingungen (AGB) der HX Capital GmbH.',
     body: termsBody,
     toc: [
       { id: 'geltungsbereich', label: 'Geltungsbereich' },

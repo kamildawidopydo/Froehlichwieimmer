@@ -8,13 +8,13 @@ export default function CareerAbout() {
   const { status } = useOutletContext();
   return (
     <>
-      <PageMeta title="Über uns | Karriere bei der Fröhlich Vermögensberatung GmbH" description="Lernen Sie die Fröhlich Vermögensberatung GmbH als möglichen zukünftigen Arbeitgeber kennen." path="/karriere/ueber-uns" />
+      <PageMeta title="Über uns | Karriere bei der HX Capital GmbH" description="Lernen Sie die HX Capital GmbH als möglichen zukünftigen Arbeitgeber kennen." path="/karriere/ueber-uns" />
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24" data-testid="career-about">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FF7A59]">Über uns</p>
-          <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">Die Fröhlich Vermögensberatung GmbH</h1>
+          <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">Die HX Capital GmbH</h1>
           <p className="mt-6 leading-relaxed text-[#555]">
-            Die Fröhlich Vermögensberatung GmbH mit Sitz in Bad Kreuznach ist das Unternehmen und der Arbeitgeber. Im Mittelpunkt unserer Tätigkeit stehen persönliche Beratung und individuelle finanzielle Lösungen für unsere Kunden.
+            Die HX Capital GmbH mit Sitz in Hamburg ist das Unternehmen und der Arbeitgeber. Im Mittelpunkt unserer Tätigkeit stehen persönliche Beratung und individuelle finanzielle Lösungen für unsere Kunden.
           </p>
           <p className="mt-4 leading-relaxed text-[#555]">
             Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.essenceinvest.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.

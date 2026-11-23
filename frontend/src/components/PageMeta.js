@@ -16,9 +16,9 @@ import { Helmet } from 'react-helmet-async';
  * 4. `og:image` wird auf eine absolute URL normalisiert.
  */
 
-const DEFAULT_TITLE = 'Fröhlich Vermögensberatung | Ihre Investments. Alle Banken. Eine Plattform.';
+const DEFAULT_TITLE = 'HX Capital GmbH | Ihre Investments. Alle Banken. Eine Plattform.';
 const DEFAULT_DESCRIPTION =
-  'Tagesgeld, Festgeld & mehr bei über 100 europäischen Banken – auf einer Plattform vergleichen und verwalten. Sicher, übersichtlich und unverbindlich mit Fröhlich Vermögensberatung.';
+  'Tagesgeld, Festgeld & mehr bei über 100 europäischen Banken – auf einer Plattform vergleichen und verwalten. Sicher, übersichtlich und unverbindlich mit der HX Capital GmbH.';
 const DEFAULT_IMAGE = '/assets/logo/frohlich-logo.png?v=4';
 
 // Kanonische Prod-Origin — bewusst hart codiert, nie aus window.location abgeleitet.
@@ -52,9 +52,9 @@ function resolveImage(image) {
 
 const PageMeta = ({ title, description, path = '/', image, noIndex = false }) => {
   const resolvedTitle = title
-    ? title.includes('Fröhlich Vermögensberatung')
+    ? title.includes('HX Capital')
       ? title
-      : `Fröhlich Vermögensberatung | ${title}`
+      : `${title} | HX Capital GmbH`
     : DEFAULT_TITLE;
   const resolvedDescription = description || DEFAULT_DESCRIPTION;
   const canonicalUrl = buildCanonicalUrl(path);
@@ -66,7 +66,7 @@ const PageMeta = ({ title, description, path = '/', image, noIndex = false }) =>
       <meta name="description" content={resolvedDescription} />
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Fröhlich Vermögensberatung" />
+      <meta property="og:site_name" content="HX Capital GmbH" />
       <meta property="og:title" content={resolvedTitle} />
       <meta property="og:description" content={resolvedDescription} />
       <meta property="og:url" content={canonicalUrl} />

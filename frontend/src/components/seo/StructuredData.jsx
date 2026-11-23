@@ -5,7 +5,7 @@
  * mit statischen index.html-Scripts.
  *
  * Zweck: eindeutige Google-Zuordnung essenceinvest.com ↔
- * Fröhlich Vermögensberatung GmbH (Anbieterkennung, Adresse, HRB, Logo).
+ * HX Capital GmbH (Anbieterkennung, Adresse, Logo).
  */
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -14,27 +14,25 @@ const ORGANIZATION = {
   '@context': 'https://schema.org',
   '@type': 'FinancialService',
   '@id': 'https://essenceinvest.com/#organization',
-  name: 'Fröhlich Vermögensberatung GmbH',
-  legalName: 'Fröhlich Vermögensberatung GmbH',
-  alternateName: 'EssenceInvest',
+  name: 'HX Capital GmbH',
+  legalName: 'HX Capital GmbH',
   url: 'https://essenceinvest.com/',
   logo: 'https://essenceinvest.com/assets/logo/frohlich-logo.png?v=4',
   image: 'https://essenceinvest.com/assets/logo/frohlich-logo.png?v=4',
   email: 'kundenservice@essenceinvest.com',
-  telephone: '+4969667785941',
+  telephone: '+494033460733',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Bösgrunder Weg 62',
-    postalCode: '55543',
-    addressLocality: 'Bad Kreuznach',
+    streetAddress: 'Neuer Wall 54',
+    postalCode: '20354',
+    addressLocality: 'Hamburg',
     addressCountry: 'DE',
   },
   identifier: [
-    { '@type': 'PropertyValue', propertyID: 'HRB', value: 'HRB 23436' },
-    { '@type': 'PropertyValue', propertyID: 'Registergericht', value: 'Amtsgericht Bad Kreuznach' },
-    { '@type': 'PropertyValue', propertyID: 'Crefo-Nr.', value: '6010244899' },
+    { '@type': 'PropertyValue', propertyID: 'Registergericht', value: 'Amtsgericht Hamburg' },
+    { '@type': 'PropertyValue', propertyID: 'WZ-Code', value: '66.30.0' },
   ],
-  founder: { '@type': 'Person', name: 'Manfred Franz Fröhlich' },
+  employee: { '@type': 'Person', name: 'Benjamin Tanaphop Goj', jobTitle: 'Geschäftsführer' },
   areaServed: 'DE',
   sameAs: ['https://essenceinvest.com/legal/impressum'],
 };
@@ -44,7 +42,7 @@ const WEBSITE = {
   '@type': 'WebSite',
   '@id': 'https://essenceinvest.com/#website',
   url: 'https://essenceinvest.com/',
-  name: 'EssenceInvest',
+  name: 'HX Capital GmbH',
   publisher: { '@id': 'https://essenceinvest.com/#organization' },
   inLanguage: 'de-DE',
 };

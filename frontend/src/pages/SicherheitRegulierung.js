@@ -21,8 +21,8 @@ const COMPANY = {
   street: siteContact.street,
   city: siteContact.postalCity,
   country: 'Deutschland',
-  registerCourt: 'Amtsgericht Bad Kreuznach',
-  hrb: 'HRB 23436',
+  registerCourt: 'Amtsgericht Hamburg',
+  hrb: 'HRB [bitte prüfen: 19354 oder 193545]',
 };
 
 const REG_ASSETS = {
@@ -44,7 +44,7 @@ const sidebarOptimize = [
     id: 'status',
     icon: Shield,
     title: 'Regulatorischer Status',
-    text: 'Einordnung als registrierte AIF-Kapitalverwaltungsgesellschaft nach KAGB — klar benannt und dokumentiert.',
+    text: 'Aufsichtsrechtlicher Status nach KAGB — gemäß den tatsächlich bestehenden Registrierungen, siehe Impressum.',
   },
   {
     id: 'register',
@@ -245,7 +245,7 @@ function TabPanel({ activeId }) {
             Transparenz &amp; Registerangaben
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-bank-text-muted">
-            Zentrale regulatorische und rechtliche Eckpunkte der Fröhlich Vermögensberatung GmbH — konsistent mit Impressum und
+            Zentrale regulatorische und rechtliche Eckpunkte der HX Capital GmbH — konsistent mit Impressum und
             Compliance-Hinweisen.
           </p>
         </div>
