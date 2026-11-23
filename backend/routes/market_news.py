@@ -34,6 +34,8 @@ _meta = _db.market_news_meta
 router = APIRouter(prefix="/api/market-news", tags=["market-news"])
 
 REFRESH_INTERVAL = timedelta(minutes=15)
+CURRENT_WINDOW = timedelta(hours=24)
+_feed_ok: dict = {}
 RETENTION = timedelta(days=60)
 CAT_VERSION = 4
 RESPONSE_TTL = 60
@@ -215,7 +217,9 @@ async def _fetch_feed(client: httpx.AsyncClient, feed: dict) -> List[dict]:
         r.raise_for_status()
     except Exception as exc:  # noqa: BLE001
         logger.warning("market_news feed failed %s: %s", feed["url"], exc)
+        _feed_ok[feed["source"]] = False
         return []
+    _feed_ok[feed["source"]] = True
     items = []
     for e in feedparser.parse(r.content).entries:
         title = _clean(e.get("title", "")).split(" | ")[0].strip()
@@ -300,7 +304,10 @@ async def refresh_market_news() -> dict:
             inserted += 1
         await _recategorize()
         await _mark_duplicates(now)
-        await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
+        meta_set = {"at": now, "inserted": inserted,
+                    "feeds_ok": {s.replace(".", "_"): ok for s, ok in _feed_ok.items()}}
+        meta_set.update({f"feeds_last_ok.{s.replace('.', '_')}": now for s, ok in _feed_ok.items() if ok})
+        await _meta.update_one({"_id": "refresh"}, {"$set": meta_set}, upsert=True)
         await _assign_images()
         _response_cache.clear()
         asyncio.create_task(_warm_articles())
@@ -450,18 +457,25 @@ async def list_market_news(
     q: str = Query("", max_length=100),
     offset: int = Query(0, ge=0, le=500),
     limit: int = Query(8, ge=1, le=40),
+    scope: str = Query("current", pattern="^(current|archive|all)$"),
     response: Response = None,
 ):
     response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
-    key = (category, q.strip().lower(), offset, limit)
+    key = (category, q.strip().lower(), offset, limit, scope)
     hit = _response_cache.get(key)
     now_ts = datetime.now(timezone.utc).timestamp()
     if hit and now_ts - hit[0] < RESPONSE_TTL:
         _ensure_fresh_bg()
         return hit[1]
     last = await _ensure_fresh()
+    now = datetime.now(timezone.utc)
+    window = {"$gte": now - RETENTION}
+    if scope == "current":
+        window = {"$gte": now - CURRENT_WINDOW}
+    elif scope == "archive":
+        window = {"$gte": now - RETENTION, "$lt": now - CURRENT_WINDOW}
     query: dict = {
-        "published_at": {"$gte": datetime.now(timezone.utc) - RETENTION},
+        "published_at": window,
         "duplicate_of": {"$exists": False},
         "hidden": {"$ne": True},
         "source": {"$in": ACTIVE_SOURCES},
@@ -473,12 +487,23 @@ async def list_market_news(
         query["$or"] = [{f: {"$regex": rx, "$options": "i"}} for f in ("title", "summary", "title_de", "teaser_de")]
     total = await _col.count_documents(query)
     docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
+    meta = await _meta.find_one({"_id": "refresh"}) or {}
+    ok_map, last_ok = meta.get("feeds_ok") or {}, meta.get("feeds_last_ok") or {}
+    unavailable = []
+    for f in FEEDS:
+        k = f["source"].replace(".", "_")
+        if f["source"] in ACTIVE_SOURCES and ok_map.get(k) is False:
+            ts = last_ok.get(k)
+            unavailable.append({"name": f["source"], "last_success_at": ts.isoformat() if ts else None})
     payload = {
         "items": [_serialize(d) for d in docs],
         "total": total,
         "offset": offset,
         "limit": limit,
+        "scope": scope,
+        "window_hours": int(CURRENT_WINDOW.total_seconds() // 3600),
         "updated_at": last.isoformat() if last else None,
+        "unavailable_sources": unavailable,
         "refresh_minutes": int(REFRESH_INTERVAL.total_seconds() // 60),
         "sources": [{"name": src, "license": lic} for lic, src in {f["license"]: f["source"] for f in FEEDS}.items()],
     }

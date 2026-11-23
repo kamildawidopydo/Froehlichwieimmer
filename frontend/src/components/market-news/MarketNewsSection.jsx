@@ -52,8 +52,44 @@ const Message = ({ testId, title, text, action }) => (
   </div>
 );
 
+const ArchiveBlock = ({ archive, hasCurrent }) => (
+  <div className="mt-10" data-testid="market-news-archive">
+    <div className="flex items-center gap-3 border-b border-bank-border pb-2">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-bank-petrol">Archiv</p>
+      <p className="text-xs text-bank-text-muted">
+        {hasCurrent ? 'Meldungen, die älter als 24 Stunden sind' : 'In den letzten 24 Stunden keine neuen Meldungen — ältere Meldungen'}
+      </p>
+    </div>
+    <ul className="mt-2 grid gap-x-6 divide-bank-border md:grid-cols-2">
+      {archive.map((it, i) => (
+        <NewsHeadline key={it.id} item={it} testId={`market-news-archive-${i}`} />
+      ))}
+    </ul>
+  </div>
+);
+
+const CurrentBlock = ({ items }) => {
+  const [a, b, ...others] = items;
+  const more = others.slice(6);
+  return (
+    <>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Column lead={a} rest={others.slice(0, 3)} idx={0} />
+        {b && <Column lead={b} rest={others.slice(3, 6)} idx={1} />}
+      </div>
+      {more.length > 0 && (
+        <ul className="mt-4 grid gap-x-6 divide-bank-border md:grid-cols-2" data-testid="market-news-more-list">
+          {more.map((it, i) => (
+            <NewsHeadline key={it.id} item={it} testId={`market-news-more-${i}`} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+};
+
 const NewsBody = ({ news }) => {
-  const { items, status, total, loadMore, loadingMore, reload } = news;
+  const { items, archive, status, total, loaded, loadMore, loadingMore, reload } = news;
   if (status === 'loading') return <Skeleton />;
   if (status === 'error') {
     return (
@@ -70,27 +106,14 @@ const NewsBody = ({ news }) => {
       />
     );
   }
-  if (!items.length) {
+  if (!items.length && !archive.length) {
     return <Message testId="market-news-empty" title="Keine passenden Nachrichten" text="Bitte wählen Sie eine andere Kategorie oder ändern Sie den Suchbegriff." />;
   }
-  const [a, b, ...others] = items;
-  const colA = others.slice(0, 3);
-  const colB = others.slice(3, 6);
-  const more = others.slice(6);
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Column lead={a} rest={colA} idx={0} />
-        {b && <Column lead={b} rest={colB} idx={1} />}
-      </div>
-      {more.length > 0 && (
-        <ul className="mt-4 grid gap-x-6 divide-bank-border md:grid-cols-2" data-testid="market-news-more-list">
-          {more.map((it, i) => (
-            <NewsHeadline key={it.id} item={it} testId={`market-news-more-${i}`} />
-          ))}
-        </ul>
-      )}
-      {items.length < total && (
+      {items.length > 0 && <CurrentBlock items={items} />}
+      {archive.length > 0 && <ArchiveBlock archive={archive} hasCurrent={items.length > 0} />}
+      {loaded < total && (
         <div className="mt-8 flex justify-center">
           <button type="button" onClick={loadMore} disabled={loadingMore} data-testid="market-news-load-more-btn"
             className="inline-flex items-center gap-2 rounded-full border border-bank-primary px-6 py-2.5 text-sm font-semibold text-bank-primary-strong transition-colors duration-200 hover:bg-bank-primary hover:text-white disabled:opacity-60">
@@ -126,7 +149,12 @@ const MarketNewsSection = () => {
             </h2>
             {news.updatedAt && (
               <p className="mt-1 text-xs text-bank-text-muted" data-testid="market-news-updated-at">
-                Aktualisiert {formatNewsTime(news.updatedAt)} · Offizielle Originalmeldungen
+                Aktualisiert {formatNewsTime(news.updatedAt)} · automatische Prüfung alle 15 Minuten · Offizielle Originalmeldungen
+              </p>
+            )}
+            {news.unavailable.length > 0 && (
+              <p className="mt-1 text-xs text-bank-text-muted" data-testid="market-news-unavailable">
+                Derzeit nicht erreichbar: {news.unavailable.map((s) => s.name).join(', ')} — angezeigt werden die zuletzt erfolgreich geladenen Meldungen.
               </p>
             )}
           </div>

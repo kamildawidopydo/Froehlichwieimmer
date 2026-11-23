@@ -62,7 +62,7 @@ function useMarketNews() {
     let alive = true;
     const load = () =>
       api
-        .get('/market-news', { params: { offset: 8, limit: 40 } })
+        .get('/market-news', { params: { offset: 8, limit: 40, scope: 'all' } })
         .then((res) => {
           if (!alive) return;
           const next = { items: normalize(res.data.items || []), updatedAt: res.data.updated_at || new Date().toISOString() };
