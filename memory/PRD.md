@@ -850,4 +850,10 @@ Siehe `/app/memory/test_credentials.md`
 - Live essenceinvest.com still old build → user must Re-publish via UI deploy panel (agent deploy returned replace_via_ui_only).
 
 
+## 2026-11-23 — Finanznachrichten erweitert
+- useMarketNews: 20 on first load, +10 per "Weitere Nachrichten laden". Categories +etfs, anleihen, inflation, krypto (backend CATEGORIES/keywords/weights + frontend newsMeta). Retention 60 days.
+- New licensed feeds: BMF, Bundesbank Aufsätze, EZB Blog, EZB Statistik, BIZ, EIA Press, CFTC, SEC Statements. One-time recategorize/image reset via CAT_VERSION. New symbol images krypto_coins, etfs_fonds. Licenses deduped in attribution.
+- Refresh: stale-while-revalidate every 15 min on request + frontend polling 15 min. Press feeds (tagesschau, FAZ etc.) stay disabled (non-commercial license). Thin categories: ETFs ~1, Inflation ~2, Anleihen ~4, Krypto ~5.
+
+
 

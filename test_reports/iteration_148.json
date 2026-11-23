@@ -1,0 +1,37 @@
+{
+  "summary": "Tested the extended Finanznachrichten section (backend + frontend, desktop 1920 and mobile 390). Backend: all 21 new pytest tests pass. Those cover 20 items on the first page, sorted newest first with unique ids; offset=20/limit=10 giving 10 more with no overlap; the new categories; every category filter; search for EZB and Inflation; the article link to the original; and limit validation. Frontend: at first the UI showed the OLD build (8 cards, 6 categories, 'NACHRICHTEN' label for krypto items). The webpack dev server had hit the file-watcher limit (ENOSPC in the frontend log), so hot reload had not picked up the change. After `supervisorctl restart frontend` everything worked: 20 cards on first load, 30 after one 'Weitere Nachrichten laden' click and 40 after a second, no duplicate titles. All 11 category buttons are there. Card counts per category: etfs 1, anleihen 4, inflation 2, krypto 5, immobilien 3; boerse and zinsen have 20 plus the load-more button. Search filters (EZB 20, Inflation 10, nonsense term shows market-news-empty). Search combined with a category works. A card click opens /news/finanznachrichten/:id with an 'Originalmeldung ansehen' link to the source. Mobile: no horizontal scroll (scrollWidth 390), the category nav scrolls (1186 of 358 px), load more works. No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/market-news (image_key)", "issue": "image_key is stored once per item and never recomputed after the new _IMAGE_RULES (krypto_coins, etfs_fonds) were added. 3 of 5 krypto items still show old images (zinsen_zentralbank_2 = ECB building, zinsen_euro = banknotes, boerse_chart), e.g. 'ECB expands acceptance of DLT-based assets'. The existing test tests/test_market_news_images.py::test_api_keys_within_topical_candidates fails for alle/boerse/unternehmen because of this. Fix: one-time migration (e.g. an IMG_VERSION like CAT_VERSION) that resets image_key for items whose stored key is not in _image_candidates()."},
+      {"endpoint": "/api/market-news?category=immobilien", "issue": "Both feature cards use the same image (immobilien_wohnen.webp). The existing test test_feature_cards_differ_per_category[immobilien] fails."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Hot reload / dev server", "issue": "The frontend served a stale bundle. The frontend log shows 'Watchpack Error ENOSPC: System limit for number of file watchers reached' (max_user_watches=12288), so file changes are not always picked up. I restarted the frontend to test. The main agent should restart the frontend after editing frontend files, or check that changes are live.", "affected_selectors": ["market-news-section"]}
+    ],
+    "design_issues": [
+      {"screen": "Finanznachrichten attribution footer", "issues": ["The source license list has duplicates (Deutsche Bundesbank 2x, EZB 3x, SEC 2x, EIA 2x) because sources maps FEEDS 1:1. Dedupe the licenses. 'Quellen: Quelle: ...' also repeats the word."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news_pagination_v3.py", "/app/test_reports/pytest/pytest_iter148.xml"],
+  "action_items": [
+    "Recompute stale image_key for existing items so krypto/etfs items get the topical symbol image (one-time IMG_VERSION migration)",
+    "Dedupe licenses in the sources attribution line",
+    "Update the outdated regression tests in tests/test_market_news.py (test_categories, test_list_default and test_only_licensed_sources still expect the 6 old categories and the old source list)",
+    "Be aware of the ENOSPC watcher limit: restart the frontend after edits if changes do not show up"
+  ],
+  "critical_code_review_comments": [
+    "useMarketNews.loadMore is not aborted when category/q changes. If the user switches category while a load-more request is still running, items from the old filter can be appended to the new list. Use the shared AbortController or check the filter key before calling setItems.",
+    "loadMore uses offset=items.length. If a background refresh inserts new items between pages, the offset shifts. The client-side dedupe prevents duplicates but can add fewer than 10 items. Acceptable, but cursor pagination (published_at < last) would be more robust.",
+    "The 'inflation' keyword is in both the inflation and zinsen lists. The weights (1.7 vs 1.3) resolve it, but it is redundant."
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news_pagination_v3.py"],
+  "success_rate": {"backend": "100% (21/21 new tests); 7 failures in older test files: 3 outdated expectations, 4 image issues reported as minor", "frontend": "100% of the requested flows (after a frontend restart for the stale bundle)"},
+  "seed_data_creation": "None. No DB modifications.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Category counts are low for etfs (1), inflation (2), anleihen (4), krypto (5); this is expected with the official feeds. Remove the welcome [role=dialog] before testing. Card testids: market-news-feature-0/1, market-news-headline-{col}-{i}, market-news-more-{i}. If the UI shows 8 cards or only 6 categories, the bundle is stale (ENOSPC): restart the frontend."
+}

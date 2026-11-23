@@ -35,7 +35,7 @@ router = APIRouter(prefix="/api/market-news", tags=["market-news"])
 
 REFRESH_INTERVAL = timedelta(minutes=15)
 RETENTION = timedelta(days=60)
-CAT_VERSION = 3
+CAT_VERSION = 4
 RESPONSE_TTL = 60
 _response_cache: dict = {}
 _refresh_task: Optional[asyncio.Task] = None
@@ -270,12 +270,15 @@ async def _mark_duplicates(now: datetime) -> None:
 
 async def _recategorize() -> None:
     """Bestehende Meldungen einmalig nach erweitertem Kategorienschema neu einordnen."""
-    async for d in _col.find({"cat_version": {"$ne": CAT_VERSION}}, {"title": 1, "summary": 1, "source": 1}):
+    async for d in _col.find({"cat_version": {"$ne": CAT_VERSION}}, {"title": 1, "summary": 1, "source": 1, "image_key": 1}):
         feed = _FEED_BY_SOURCE.get(d.get("source"))
         upd = {"cat_version": CAT_VERSION}
         if feed:
             upd["category"] = _feed_category(feed, f"{d['title']} {d.get('summary') or ''}", d["title"])
-        await _col.update_one({"_id": d["_id"]}, {"$set": upd})
+        unset = {}
+        if d.get("image_key") and d["image_key"] not in _image_candidates({**d, **upd}):
+            unset["image_key"] = ""
+        await _col.update_one({"_id": d["_id"]}, {"$set": upd, **({"$unset": unset} if unset else {})})
 
 
 async def refresh_market_news() -> dict:
@@ -477,7 +480,7 @@ async def list_market_news(
         "limit": limit,
         "updated_at": last.isoformat() if last else None,
         "refresh_minutes": int(REFRESH_INTERVAL.total_seconds() // 60),
-        "sources": [{"name": f["source"], "license": f["license"]} for f in FEEDS],
+        "sources": [{"name": src, "license": lic} for lic, src in {f["license"]: f["source"] for f in FEEDS}.items()],
     }
     if len(_response_cache) > 200:
         _response_cache.clear()
