@@ -19,7 +19,7 @@ import { Helmet } from 'react-helmet-async';
 const DEFAULT_TITLE = 'HX Capital GmbH | Ihre Investments. Alle Banken. Eine Plattform.';
 const DEFAULT_DESCRIPTION =
   'Tagesgeld, Festgeld & mehr bei über 100 europäischen Banken – auf einer Plattform vergleichen und verwalten. Sicher, übersichtlich und unverbindlich mit der HX Capital GmbH.';
-const DEFAULT_IMAGE = '/assets/logo/frohlich-logo.png?v=4';
+const DEFAULT_IMAGE = '/assets/logo/hx-capital-logo.png?v=1';
 
 // Kanonische Prod-Origin — bewusst hart codiert, nie aus window.location abgeleitet.
 export const CANONICAL_ORIGIN = 'https://essenceinvest.com';

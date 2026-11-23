@@ -17,8 +17,8 @@ const ORGANIZATION = {
   name: 'HX Capital GmbH',
   legalName: 'HX Capital GmbH',
   url: 'https://essenceinvest.com/',
-  logo: 'https://essenceinvest.com/assets/logo/frohlich-logo.png?v=4',
-  image: 'https://essenceinvest.com/assets/logo/frohlich-logo.png?v=4',
+  logo: 'https://essenceinvest.com/assets/logo/hx-capital-logo.png?v=1',
+  image: 'https://essenceinvest.com/assets/logo/hx-capital-logo.png?v=1',
   email: 'kundenservice@essenceinvest.com',
   telephone: '+494033460733',
   address: {

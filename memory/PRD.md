@@ -817,3 +817,9 @@ Siehe `/app/memory/test_credentials.md`
 
 
 
+
+## 2026-11-23 — HX Capital Fondsmanagement Logo
+- New logo: navy square with white "H" + gold "X" monogram, wordmark "HX CAPITAL" + "FONDSMANAGEMENT" (SVG + PNG in /assets/logo/hx-capital-*.{svg,png}, incl. on-dark variant).
+- BrandLogo now swaps light/dark PNG (no invert filter); brand.js, favicons (v=12), social mockups, SEO/OG image, PDF report logo updated.
+- Open: legacy frohlich-logo files remain on disk (unused); HRB/EUID clarification still pending.
+

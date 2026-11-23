@@ -141,9 +141,8 @@ def _brand_name() -> str:
 # Suchreihenfolge: SLIM (optimiert, ~<20KB) → transparent original → PNG original.
 # Der Slim-Variante wird bevorzugt, damit jede PDF ~600 KB Ersparnis erhält.
 _LOGO_CANDIDATES = (
-    "/app/backend/assets/frohlich-logo-slim.png",
-    "/app/frontend/public/assets/logo/frohlich-logo-transparent.png",
-    "/app/frontend/public/assets/logo/frohlich-logo.png",
+    "/app/backend/assets/hx-capital-logo.png",
+    "/app/frontend/public/assets/logo/hx-capital-logo.png",
 )
 
 
