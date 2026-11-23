@@ -64,20 +64,12 @@ const megaSections = (group) => {
 
 const topItemCls = (active) =>
   cn(
-    'relative flex cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/50',
+    'relative flex cursor-pointer items-center justify-center whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/50',
     active ? 'bg-bank-primary/10 text-bank-primary' : 'text-bank-text hover:bg-white/60 hover:text-bank-primary',
   );
 
 const ActiveBar = ({ show }) =>
   show ? <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-bank-primary" /> : null;
-
-const TopIcon = ({ icon: Icon, compact }) => (
-  <Icon
-    aria-hidden
-    strokeWidth={1.6}
-    className={cn('h-[18px] w-[18px] transition-[opacity,height] duration-300 motion-reduce:transition-none', compact && 'h-0 opacity-0')}
-  />
-);
 
 function MegaPanel({ group, isNavLinkActive, onNavigate }) {
   const sections = megaSections(group);
@@ -357,7 +349,6 @@ const Navigation = () => {
                       className={topItemCls(hasActiveChild || open)}
                       data-testid={`nav-group-${group.id}`}
                     >
-                      <TopIcon icon={GROUP_ICON[group.id] || LayoutGrid} compact={scrolled} />
                       <span className="flex items-center gap-1">
                         {group.label}
                         <ChevronDown className={cn('h-3 w-3 opacity-60 transition-transform duration-200', open && 'rotate-180')} strokeWidth={1.8} />
@@ -382,23 +373,19 @@ const Navigation = () => {
                 );
               })}
               <Link to="/" data-testid="nav-home" className={topItemCls(location.pathname === '/')}>
-                <TopIcon icon={Home} compact={scrolled} />
                 Home
                 <ActiveBar show={location.pathname === '/'} />
               </Link>
               <Link to={newsLink.path} data-testid="nav-news" className={topItemCls(isNavLinkActive(newsLink))}>
-                <TopIcon icon={Newspaper} compact={scrolled} />
                 {newsLink.name}
                 <ActiveBar show={isNavLinkActive(newsLink)} />
               </Link>
               <Link to="/nachhaltige-aktien" data-testid="nav-nachhaltige-aktien" className={topItemCls(location.pathname.startsWith('/nachhaltige-aktien'))}>
-                <TopIcon icon={Leaf} compact={scrolled} />
                 Nachhaltig investieren
                 <ActiveBar show={location.pathname.startsWith('/nachhaltige-aktien')} />
               </Link>
               {careerVisible && (
                 <Link to="/karriere" data-testid="nav-karriere" className={topItemCls(location.pathname.startsWith('/karriere'))}>
-                  <TopIcon icon={Briefcase} compact={scrolled} />
                   Karriere &amp; Chancen
                   <ActiveBar show={location.pathname.startsWith('/karriere')} />
                 </Link>

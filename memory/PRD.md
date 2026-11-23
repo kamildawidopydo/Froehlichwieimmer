@@ -860,4 +860,8 @@ Siehe `/app/memory/test_credentials.md`
 - Labels: Investmentlösungen, Anlagestrategien, Finanzakademie, Über HX.FM, Home, Finanzwelt, Nachhaltig investieren, Karriere & Chancen (siteCopy.nav + Navigation.js). Links/order/dropdowns unchanged; tested iteration_149.
 
 
+## 2026-11-23 — Navigations-Icons entfernt
+- Navigation.js: TopIcon component and its 8 usages removed; topItemCls now single-row (items-center, py-2). Chevrons on dropdowns, mega-panel and mobile-menu icons unchanged.
+
+
 
