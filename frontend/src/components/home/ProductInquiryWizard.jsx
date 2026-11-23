@@ -44,7 +44,6 @@ import {
   ANLEIHEN_VOLUME_ICONS,
   AnleihenBenefitsSidebar,
   AnleihenHeaderPromo,
-  AnleihenPremiumBanner,
 } from '@/components/home/AnleihenInquiryPromo';
 import { sanitizeFormField } from '@/lib/formInputSanitize';
 import { validatePersonName } from '@/lib/personName';
@@ -325,6 +324,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
   const isAnleihen = product === 'anleihen';
   const compactQuestionStep = !isContactStep && !done;
   const anl = isAnleihen && compactQuestionStep;
+  const anlTheme = isAnleihen && !done;
 
   const linkClass =
     'font-medium text-bank-ink underline decoration-bank-ink/25 underline-offset-[3px] hover:decoration-bank-ink/50';
@@ -438,7 +438,7 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={LUCIDE_STROKE} />
               </button>
-            ) : (
+            ) : anl ? null : (
               <span className={cn('shrink-0', compactQuestionStep ? 'w-8' : 'w-9 sm:w-10')} aria-hidden />
             )}
             <div className="min-w-0 flex-1 pr-8 sm:pr-10">
@@ -509,9 +509,9 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                 </div>
               ) : (
                 <div>
-                  <div className="h-2 overflow-hidden rounded-full bg-bank-border">
+                  <div className={cn('overflow-hidden rounded-full', anlTheme ? 'h-1.5 bg-[#EFF6FF]' : 'h-2 bg-bank-border')}>
                     <div
-                      className="h-full rounded-full bg-bank-primary transition-[width] duration-500 ease-out"
+                      className={cn('h-full rounded-full transition-[width] duration-500 ease-out', anlTheme ? 'bg-[#2563EB]' : 'bg-bank-primary')}
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
@@ -1099,7 +1099,6 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                     </div>
 
                     {isAktien ? <AktienPremiumBanner compact={compactQuestionStep} /> : null}
-                    {isAnleihen ? <AnleihenPremiumBanner compact={compactQuestionStep} /> : null}
 
                     {compactQuestionStep ? (
                       <div className={cn('mt-5 grid grid-cols-1 gap-3 border-t pt-4 sm:mt-6 sm:grid-cols-3 sm:gap-4 sm:pt-5', anl ? 'border-slate-100' : 'border-bank-border')}>
@@ -1153,7 +1152,8 @@ const ProductInquiryWizard = ({ open, onOpenChange, product, topic = null, topic
                       'w-full rounded-xl border border-bank-signature/10 bg-bank-signature font-semibold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-bank-signature-hover hover:shadow-md active:translate-y-0 active:scale-[0.99]',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bank-primary/40 focus-visible:ring-offset-2',
                       compactQuestionStep ? 'h-12 text-[15px] sm:h-[3.25rem] sm:text-[15.5px]' : 'h-11 text-[14px] sm:h-12 sm:text-[15px]',
-                      anl && 'h-14 rounded-2xl border-transparent bg-[#2563EB] shadow-[0_14px_30px_-14px_rgb(37_99_235/0.8)] hover:bg-[#1D4ED8] sm:h-14',
+                      anlTheme && 'rounded-2xl border-transparent bg-[#2563EB] shadow-[0_14px_30px_-14px_rgb(37_99_235/0.8)] hover:bg-[#1D4ED8]',
+                      anl && 'h-14 sm:h-14',
                     )}
                     onClick={handleNext}
                   >

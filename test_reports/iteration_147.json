@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only testing of the Anleihen questionnaire redesign (ProductInquiryWizard product=anleihen) at desktop 1920 and mobile 390, plus an Aktien regression check. All 6 requested flows pass. The new design shows up as specified: KURZFRAGEBOGEN label, big dark-blue 'Anleihen' title, slim blue progress bar, light-blue header promo, white question card with a blue round number, option cards with icons and a blue highlight when selected (bg #EFF6FF, border #2563EB), a sidebar with all 6 benefits and blue icons, a light-blue price box with no red or orange stamps, and a big blue Weiter button. Logic is unchanged: progress data-step goes 1..7 with data-total=7. Clicking Weiter with nothing selected shows the toast 'Bitte eine Antwort auswählen.' and stays on step 1. Back keeps the previous selection. Submitting the contact step with TEST Pruefer / test-anleihen@example.com shows product-inquiry-success. Mobile order is question card, then Weiter, then sidebar. There is no horizontal scroll (scrollWidth 390) and the header promo is hidden below 768px. Aktien still has its old orange styling, no anleihen-* elements, and next/back work.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AnleihenPriceBox", "issue": "data-testid='anleihen-price-box' is rendered twice: once in the question card (AnleihenPremiumBanner) and once in the sidebar. Duplicate test id, and the same price message appears 3 times on one screen together with the header promo.", "selector": "[data-testid=anleihen-price-box]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Anleihen contact step (7/7) and success screen", "issues": ["The redesign applies only to question steps (anl = isAnleihen && compactQuestionStep). On step 7 the dialog switches back to the old theme: orange progress bar, orange 'Anfrage absenden' button, and the generic 'Ihr Vorteil' sidebar. The success screen also uses the orange 'Schließen' button. This jump is visible inside the same Anleihen flow. Decide whether this is intended; if not, extend the blue theme to the contact and success steps."]},
+      {"screen": "Anleihen header step 1", "issues": ["The 'KURZFRAGEBOGEN' label and 'Anleihen' title are indented about 36px compared with the description and progress bar, even though step 1 has no back button. The left edges do not line up."]},
+      {"screen": "Desktop 1080px height", "issues": ["The trust row at the bottom of the question card is cut off above the sticky Weiter footer and needs inner scrolling. Acceptable, but it could be tightened."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: give the sidebar price box a different data-testid (or drop one of the duplicate price boxes) to avoid the duplicate test id and repeated message",
+    "Decide whether the Anleihen contact step and success screen should also get the blue theme (they currently show the orange theme)",
+    "Optional: align the KURZFRAGEBOGEN label and title with the description on step 1"
+  ],
+  "critical_code_review_comments": [
+    "ProductInquiryWizard.jsx is about 1190 lines; consider splitting it (question step, contact step, success view)",
+    "Contact inputs (Vorname/Nachname/Telefon/E-Mail/Kundennummer) have no data-testid; the test used placeholders",
+    "submitProductInquiryLead only POSTs /api/send-product-inquiry-email and returns {data:{}}. No lead record or id is created, so there was nothing to delete. The test submission only triggered a notification email with test-anleihen@example.com"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested flows (6/6)"},
+  "seed_data_creation": "One Anleihen inquiry submitted (TEST Pruefer, test-anleihen@example.com, +49 30 1234567). There is no lead id because the submit path only sends an email, so no DB record needs removing.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Open the wizard from / : press Escape, remove [role=dialog] and set body pointer-events to auto, scroll to [data-testid=home-product-wizard], then click card-anleihen or card-aktien. Anleihen option values: volume lt10k/10k50k/50k100k/gt100k; then 1y3y, corp_ig, tradeoff, concentrated, preserve and others. Contact fields have no testids; use placeholders Max / Mustermann / '+49 …' / name@beispiel.de."
+}

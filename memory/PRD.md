@@ -839,5 +839,10 @@ Siehe `/app/memory/test_credentials.md`
 - Logo downsized & softened (opacity-90): header 24→32px, footer h-7/h-8, welcome panel h-8/h-7.
 - 2026-11-23: Logo swapped to user's grey "HX.FM" (grey #505050, blue F): /assets/logo/hx-fm-logo-grey.png (+ -on-dark). opacity-90 removed (grey already subtle).
 
+## 2026-11-23 — Anleihen-Fragebogen Redesign
+- ProductInquiryWizard: `anl` (Anleihen question steps) / `anlTheme` (Anleihen incl. contact) conditional classes — white bg, #071D49 headings, #2563EB accent, #EFF6FF boxes, slim progress, rounded option cards w/ hover lift, big blue Weiter. Mobile: sidebar stacked below.
+- AnleihenInquiryPromo rewritten: 6 benefits card with blue icons, light-blue price box (no red/orange stamps), header info box. Logic/questions/submit unchanged; other products unaffected (tested iteration_147).
+
+
 
 
