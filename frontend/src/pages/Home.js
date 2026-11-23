@@ -6,8 +6,6 @@ import MarketNewsSection from '@/components/market-news/MarketNewsSection';
 import HomeNewsMarketShell from '@/components/home/HomeNewsMarketShell';
 import HomeSavingsFaqSection from '@/components/home/HomeSavingsFaqSection';
 import HomeTrustLine from '@/components/home/HomeTrustLine';
-import HomePlatformShowcase from '@/components/home/HomePlatformShowcase';
-import HomeGroessereVermoegenBand from '@/components/home/HomeGroessereVermoegenBand';
 import HomeCreditOffersSection from '@/components/home/HomeCreditOffersSection';
 import HomeSavingsOffersSection from '@/components/home/HomeSavingsOffersSection';
 import { mapCreditOffersForCarousel } from '@/lib/creditOfferDisplay';
@@ -20,7 +18,6 @@ import HomeProductWizardSection from '@/components/home/HomeProductWizardSection
 import HomeFinanceNews from '@/components/home/HomeFinanceNews';
 import NewsletterSignup from '@/components/home/NewsletterSignup';
 import ProductInquiryWizard from '@/components/home/ProductInquiryWizard';
-import SpecialAifOverview from '@/components/home/SpecialAifOverview';
 import PageMeta from '@/components/PageMeta';
 import { Button } from '@/components/ui/button';
 import Eyebrow from '@/components/editorial/Eyebrow';
@@ -194,18 +191,11 @@ const Home = () => {
 
       <HomeTrustLine />
 
-      <HomePlatformShowcase />
-
-      {/* ── Größere Vermögen — Sekundär-Einstieg (Session 80.85) ────── */}
-      <HomeGroessereVermoegenBand />
-
       {/* ── Sparangebote (Cover-Flow, Daten aus savings_offers) ───────── */}
       <HomeSavingsOffersSection offers={savingsOffers} />
 
       {/* ── Kreditangebote (nach Anfrage, Daten wie /kredit) ─────────── */}
       <HomeCreditOffersSection offers={creditOffers} />
-
-      <SpecialAifOverview />
 
       {/* ── Dividenden im Blick — Investment Cockpit Phase 3 (Session 80.99) ── */}
       <DividendenBlick />

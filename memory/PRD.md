@@ -845,4 +845,9 @@ Siehe `/app/memory/test_credentials.md`
 
 
 
+## 2026-11-23 — Startseite weiter bereinigt
+- Home.js: removed HomePlatformShowcase ("Ihre Ziele im Mittelpunkt…"), HomeGroessereVermoegenBand ("Größere Vermögen…"), SpecialAifOverview ("Unser Spezial-AIF im Überblick") in addition to HomeTestimonials/HomePostHero. Component files kept; subpages /groessere-vermoegen, /spezial-aif etc. untouched.
+- Live essenceinvest.com still old build → user must Re-publish via UI deploy panel (agent deploy returned replace_via_ui_only).
+
+
 
