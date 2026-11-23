@@ -70,7 +70,7 @@ const FooterContactBand = () => (
   <div className="grid gap-10 border-b border-bank-ink/10 pb-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start xl:gap-y-8 xl:gap-x-0">
     <div className="xl:pr-8">
       <Link to="/" className="inline-block max-w-full" data-testid="footer-logo">
-        <BrandLogo imgClassName="h-11 w-auto max-w-[min(100%,20rem)] object-contain object-left sm:h-12" />
+        <BrandLogo imgClassName="h-7 w-auto max-w-[min(100%,10rem)] object-contain object-left opacity-90 sm:h-8" />
       </Link>
       <p className="mt-5 max-w-xs text-[15px] font-medium leading-snug text-bank-ink">
         {footerCopy.sloganMain} <span className="text-bank-primary-strong">{footerCopy.sloganAccent}</span>

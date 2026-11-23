@@ -19,8 +19,8 @@ const Waves = () => (
 const Logo = ({ className }) => (
   <img
     src={BRAND_LOGO_PNG_SRC}
-    alt="Fröhlich Vermögensberatung"
-    className={`w-auto self-start object-contain object-left ${className}`}
+    alt="HX.FM – HX Fondsmanagement"
+    className={`w-auto self-start object-contain object-left opacity-90 ${className}`}
     data-testid="welcome-brand-logo"
   />
 );
@@ -35,7 +35,7 @@ export function WelcomeBrandPanel() {
       data-testid="welcome-brand-panel"
     >
       <Waves />
-      <Logo className="relative h-14" />
+      <Logo className="relative h-8" />
       <div className="relative mt-16">
         <span aria-hidden className="block h-[2px] w-12 rounded-full" style={{ backgroundColor: W.gold }} />
         <h2 className="mt-7 font-display text-[2.15rem] font-light leading-[1.12] tracking-[-0.015em] xl:text-[2.4rem]">
@@ -60,7 +60,7 @@ export function WelcomeBrandMobile() {
       data-testid="welcome-brand-mobile"
     >
       <Waves />
-      <Logo className="relative h-10" />
+      <Logo className="relative h-7" />
       <p className="relative mt-4 font-display text-[1.35rem] font-light leading-tight">
         Willkommen in Ihrer finanziellen <Zukunft />
       </p>
