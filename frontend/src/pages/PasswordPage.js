@@ -82,7 +82,7 @@ const PasswordPage = () => {
 
       <div className={`relative z-10 w-full max-w-[500px] px-4 sm:px-6 ${shaking ? 'animate-shake' : ''}`}>
         <div className="mb-10 flex justify-center">
-          <img src="/assets/logo/hx-fm-logo.png?v=1" alt="HX.FM – HX Fondsmanagement" className="mx-auto h-[5.5rem] w-full max-w-[min(100%,420px)] object-contain mix-blend-multiply sm:h-[7rem]" data-testid="formular-logo" />
+          <img src="/assets/logo/hx-fm-logo-grey.png?v=1" alt="HX.FM – HX Fondsmanagement" className="mx-auto h-[5.5rem] w-full max-w-[min(100%,420px)] object-contain mix-blend-multiply sm:h-[7rem]" data-testid="formular-logo" />
         </div>
 
         <div className="relative overflow-hidden rounded-[32px] border border-[#FFFFFF]/80 bg-[#EAF5FD]/55 px-6 pb-20 pt-11 shadow-[0_30px_70px_-35px_rgba(11,45,89,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl sm:px-11 sm:pt-12" data-testid="formular-card">

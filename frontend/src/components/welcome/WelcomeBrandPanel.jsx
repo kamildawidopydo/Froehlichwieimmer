@@ -20,7 +20,7 @@ const Logo = ({ className }) => (
   <img
     src={BRAND_LOGO_PNG_SRC}
     alt="HX.FM – HX Fondsmanagement"
-    className={`w-auto self-start object-contain object-left opacity-90 ${className}`}
+    className={`w-auto self-start object-contain object-left ${className}`}
     data-testid="welcome-brand-logo"
   />
 );

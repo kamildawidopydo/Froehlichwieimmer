@@ -837,5 +837,7 @@ Siehe `/app/memory/test_credentials.md`
 - User-supplied "HX.FM" wordmark (black, blue "F") is now the site logo: /assets/logo/hx-fm-logo.png (+ -on-dark). brand.js + PasswordPage updated; hx-capital-logo*.png overwritten for hardcoded refs (social, SEO, PDF). Favicon unchanged (HX mark).
 
 - Logo downsized & softened (opacity-90): header 24→32px, footer h-7/h-8, welcome panel h-8/h-7.
+- 2026-11-23: Logo swapped to user's grey "HX.FM" (grey #505050, blue F): /assets/logo/hx-fm-logo-grey.png (+ -on-dark). opacity-90 removed (grey already subtle).
+
 
 

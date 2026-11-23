@@ -321,7 +321,7 @@ const Navigation = () => {
                 nebeneinander atmen und nichts überschneidet. */}
             <BrandLogo
               className={cn('origin-left transition-transform duration-500 ease-out motion-reduce:transition-none', scrolled && 'scale-[0.8]')}
-              imgClassName="h-[24px] w-auto max-w-[min(60vw,10rem)] object-contain object-left opacity-90 sm:h-[26px] md:h-[28px] lg:h-[30px] xl:h-[32px] xl:max-w-[11rem]"
+              imgClassName="h-[24px] w-auto max-w-[min(60vw,10rem)] object-contain object-left sm:h-[26px] md:h-[28px] lg:h-[30px] xl:h-[32px] xl:max-w-[11rem]"
             />
           </Link>
 
