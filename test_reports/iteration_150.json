@@ -1,0 +1,33 @@
+{
+  "summary": "Tested Finanznachrichten current(24h)/archive split, the cron refresh and the frontend. Backend: 14/14 pytest pass. scope=current returned 4 items, all within 24h, newest first, no duplicate ids, window_hours=24, unavailable_sources=[], updated_at set. scope=archive returned 175 items, all between 24h and 60d old, newest first. Offset paging has no overlap. scope=all total equals current + archive. An invalid scope returns 422. Category filters (etfs, anleihen, inflation, krypto, boerse) return only that category in both scopes. Cron: no bearer -> 401, wrong bearer -> 401, valid bearer -> 200 accepted in 0.1s. About 7s later the log showed 'cron market_news refresh run_id=ad8b6eeaa9d530b9' and market_news_meta refresh.at moved from 14:31:05 to 14:33:57 with feeds_ok updated. Frontend: first load shows 2 feature + 2 headline current items and 16 archive items (20 total). Current items are all dated within 24h; the newest archive item (21.11 11:28Z) is older than the oldest current item (22.11 23:00Z). Load more adds +10 archive items each time (16->26->36) with no duplicates. Search 'EZB' filters both blocks (1 current, 19 archive). Category buttons filter correctly; the ETFs category shows only the archive with the 'In den letzten 24 Stunden keine neuen Meldungen' note. The homepage magazine still renders (top story + 6 cards). Mobile 390px: scrollWidth=390, no horizontal scroll; the category nav scrolls inside its own container.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "POST /api/cron/news-fetch-feeds", "issue": "refresh_market_news only runs after _news_fetch_feeds (news_raw) finishes, in the same job. If that step hangs or is slow, the Finanznachrichten refresh is delayed. It could run concurrently (asyncio.gather) or as its own task."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Silent 15-min poll in useMarketNews", "issue": "load(true) resets the archive to the first page (need = 20 - current). Archive items the user added with 'Weitere Nachrichten laden' disappear on the next poll.", "affected_selectors": ["market-news-archive-*"]},
+      {"flow": "Archive load-more offset", "issue": "The offset is archive.length. If items move from current to archive while the page is open, the archive offset shifts and one item can be skipped. dedupe only catches duplicates, not gaps. Minor."}
+    ],
+    "design_issues": [
+      {"screen": "Home", "issues": ["Time zones differ: MarketNewsSection formats times in the browser's local zone (headless UTC showed 12:30), while HomeMarketNewsMagazine shows the same item at 13:30 (Europe/Berlin). Likely pre-existing; consider formatting with Europe/Berlin consistently.", "Mobile archive: long headlines (e.g. 'Christine Lagarde: Rechtzeitig handeln') run very close to the right edge of the viewport."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_market_news_scope_iter150.py", "/app/test_reports/pytest/iter150.xml"],
+  "action_items": [
+    "Optional: run refresh_market_news concurrently with or before _news_fetch_feeds in the cron job",
+    "Optional: keep already-loaded archive pages on the silent 15-min poll",
+    "Optional: use one consistent Europe/Berlin time format in formatNewsTime"
+  ],
+  "critical_code_review_comments": [
+    "backend/routes/market_news.py is 888 lines (>700); consider splitting images, articles and feeds into modules",
+    "The refresh never changes published_at (insert-only, keyed by the sha1 of the URL) - correct",
+    "unavailable_sources is computed from the persisted meta.feeds_ok, so it works across workers - good"
+  ],
+  "updated_files": ["/app/backend/tests/test_market_news_scope_iter150.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. No DB news data was modified or deleted. One cron trigger was fired; it inserted 0 market_news items.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Hide the VisitorWelcomeGate with an injected CSS rule ([data-testid=visitor-welcome-gate]{display:none!important}) via add_init_script on DOMContentLoaded. Only about 4 current (24h) items exist; this is expected. The cron secret is WEBHOOK_CRON_SECRET in backend/.env. Meta doc: market_news_meta _id=refresh. The pytest file uses -n0 and a random _r param to avoid the HTTP cache."
+}

@@ -31,6 +31,9 @@ export const useMarketNews = ({ category, q }) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const ctrl = useRef(null);
 
+  const archiveLen = useRef(0);
+  archiveLen.current = archive.length;
+
   const load = useCallback(async (silent = false) => {
     ctrl.current?.abort();
     ctrl.current = new AbortController();
@@ -38,7 +41,7 @@ export const useMarketNews = ({ category, q }) => {
     if (!silent) setStatus('loading');
     try {
       const c = await fetchPage({ category, q, offset: 0, limit: CURRENT_MAX, scope: 'current', signal });
-      const need = Math.max(PAGE_SIZE - c.items.length, 0);
+      const need = Math.max(PAGE_SIZE - c.items.length, silent ? archiveLen.current : 0, 0);
       const a = await fetchPage({ category, q, offset: 0, limit: Math.max(need, 1), scope: 'archive', signal });
       setItems(c.items);
       setCurrentTotal(c.total);

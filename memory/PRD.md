@@ -864,4 +864,11 @@ Siehe `/app/memory/test_credentials.md`
 - Navigation.js: TopIcon component and its 8 usages removed; topItemCls now single-row (items-center, py-2). Chevrons on dropdowns, mega-panel and mobile-menu icons unchanged.
 
 
+## 2026-11-23 — Finanznachrichten: 15-Min-Cron + 24h-Übersicht
+- Server-side refresh: existing platform cron `news-fetch-feeds` (*/15, crons.yml #1) now also runs refresh_market_news as separate background task (works without visitors). Request-triggered refresh remains as fallback.
+- /api/market-news `scope=current|archive|all` (current = last 24h, archive = 24h–60d). Payload adds window_hours, unavailable_sources (per-feed ok/last_success in market_news_meta.refresh).
+- Frontend: current block (2 leads + cards) + separate "Archiv" block filling up to 20; load more pages current then archive; silent 15-min poll keeps loaded archive length; times formatted Europe/Berlin. HomeMarketNewsMagazine uses scope=all (unchanged behaviour). Tested iteration_150.
+- NOTE: crons.yml has 8 entries; platform schedules only first 5 → portfolio-matcher, monthly-statements, stock-research-analyst-sync are NOT scheduled (pre-existing; user informed).
+
+
 

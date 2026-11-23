@@ -4976,6 +4976,8 @@ async def _cron_news_fetch_feeds(request: Request):
         except Exception:  # noqa: BLE001
             logger.exception("cron_news_fetch_feeds failed run_id=%s", run_id)
             await _record_news_run("fetch", False)
+
+    async def _market_job() -> None:
         try:
             from routes.market_news import refresh_market_news as _refresh_market_news
             res = await _refresh_market_news()
@@ -4984,6 +4986,7 @@ async def _cron_news_fetch_feeds(request: Request):
             logger.exception("cron market_news refresh failed run_id=%s", run_id)
 
     asyncio.create_task(_job())
+    asyncio.create_task(_market_job())
     return {"accepted": True, "run_id": run_id, "job": "news-fetch-feeds", "started_at": started}
 
 
