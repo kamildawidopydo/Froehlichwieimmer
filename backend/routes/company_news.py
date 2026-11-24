@@ -96,12 +96,15 @@ async def refresh_company_news() -> dict:
         async with httpx.AsyncClient(timeout=15, follow_redirects=True, headers={"User-Agent": UA}) as client:
             jobs = [_fetch(client, s, f) for s, c in COMPANY_FEEDS.items() for f in c["feeds"]]
             batches = await asyncio.gather(*jobs)
+        # Deutschsprachige Feeds zuerst, damit bei Doppelmeldungen die deutsche Fassung bleibt.
         inserted = 0
         for item in (i for b in batches for i in b):
             if now - item["published_at"] > RETENTION:
                 continue
             uid = hashlib.sha1(item["link"].split("?")[0].rstrip("/").lower().encode()).hexdigest()[:20]
-            if await _col.count_documents({"$or": [{"_id": uid}, {"symbol": item["symbol"], "title": item["title"]}]}, limit=1):
+            dup = {"$or": [{"_id": uid}, {"symbol": item["symbol"], "title": item["title"]},
+                            {"symbol": item["symbol"], "published_at": item["published_at"]}]}
+            if await _col.count_documents(dup, limit=1):
                 continue
             await _col.insert_one({"_id": uid, **item, "fetched_at": now})
             inserted += 1

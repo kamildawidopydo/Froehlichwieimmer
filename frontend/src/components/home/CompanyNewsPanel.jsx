@@ -85,13 +85,13 @@ const Body = ({ n, selected }) => {
   }
   return (
     <>
-      {n.current.length > 0 && <ul className="mt-4 space-y-3">{n.current.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-item-${i}`} />)}</ul>}
+      {n.current.length > 0 && <ul className="mt-4 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-1">{n.current.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-item-${i}`} />)}</ul>}
       {n.archive.length > 0 && (
         <div className="mt-5" data-testid="company-news-archive">
           <p className="border-b border-[#DCEAF5] pb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/60">
             Archiv · älter als 24 Stunden
           </p>
-          <ul className="mt-3 space-y-3">{n.archive.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-archive-${i}`} />)}</ul>
+          <ul className="mt-3 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-1">{n.archive.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-archive-${i}`} />)}</ul>
         </div>
       )}
       {n.archive.length < n.at && (

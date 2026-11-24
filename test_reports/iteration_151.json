@@ -1,0 +1,33 @@
+{
+  "summary": "Company news panel ('Aktuelle Börsen- & Unternehmensnachrichten') next to 'Deutschland im Fokus' tested backend + frontend. Backend: 11/11 pytest passed (sorting, fields, no dup ids/titles, SIE/SAP filter, ALV total 0, current<24h, archive>24h, 422 on bad scope/limit, pagination no overlap, current+archive==all). Frontend at 1920: table (1148px) and panel (330px) side by side, no horizontal clipping (table scrollWidth==clientWidth, Analyse öffnen fully visible left of panel). Row select SIE -> aria-selected=true, highlighted bg + orange left bar, panel only press.siemens.com items, dropdown synced; second click deselects -> all companies; ALV -> empty message 'Für Allianz SE ist noch keine frei nutzbare Nachrichtenquelle angebunden.'; dropdown SAP -> row SAP selected, only news.sap.com; 'Weitere Meldungen laden' 4->10 archive items, 0 dups; all links target=_blank to news.sap.com/press.siemens.com; de-analyse-SAP -> /aktien/SAP. 1440: panel below table full width, no h-scroll. 390: mobile cards then panel, scrollWidth 390, select works.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/company-news", "issue": "SAP DE + global feeds produce same story twice in two languages (e.g. 'Thomas Saueressig to Leave SAP Executive Board' and 'Thomas Saueressig verlässt SAP-Vorstand', both 2026-11-17 08:00; 'SAP Completes Acquisition of TechWolf' / 'SAP schließt Übernahme von TechWolf ab'). Not technical duplicates (different links/ids), but users see near-duplicates. Consider dropping the global feed or dedupe by symbol + identical published_at."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home 1024-1599px", "issues": ["Panel below table spans full container width (~1104px) with single-column wide news cards; a 2-3 column grid would use the space better (optional)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_company_news.py", "/app/test_reports/pytest/pytest_company_news.xml"],
+  "action_items": [
+    "Optional: dedupe SAP German/global feed language-duplicates",
+    "Optional: catch errors in CompanyNewsPanel more() (no try/catch -> unhandled promise rejection on network failure)"
+  ],
+  "critical_code_review_comments": [
+    "CompanyNewsPanel.more(): no try/catch; failure becomes an unhandled rejection with no UI feedback.",
+    "useCompanyNews.load(): no stale-response guard (AbortController/alive flag); rapid selection switching could let an older response overwrite newer selection's news.",
+    "Current scope fetched with fixed limit 20 and no paging; if >20 items in 24h the rest are invisible (unlikely with 2 feeds).",
+    "Dedup on refresh uses count_documents per item (N queries) - fine at this scale."
+  ],
+  "updated_files": ["/app/backend/tests/test_company_news.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "none; DB not modified (read-only GETs)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Server date is 2026-11-24. At test time: 70 items total, 2 current, 68 archive. Selection test tip: don't use force=True on de-select-* rows near top of viewport - the 64px sticky header intercepts; scrollIntoView({block:'center'}) first. Remove [role=dialog] welcome dialog before interacting."
+}

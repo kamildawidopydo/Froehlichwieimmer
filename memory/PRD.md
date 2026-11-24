@@ -878,3 +878,9 @@ Siehe `/app/memory/test_credentials.md`
 
 
 
+## 2026-11-24 — Unternehmensnachrichten neben „Deutschland im Fokus“
+- New backend routes/company_news.py: official company press feeds mapped by ticker+ISIN (SAP News Center DE+global, Siemens Press). Collection company_news (dedupe by link, symbol+title, symbol+published_at). /api/company-news?symbols=&scope=current|archive|all. Refresh 15 min via watchdog + news-fetch-feeds cron.
+- Frontend CompanyNewsPanel.jsx (select, current/Archiv, load more, logo, time, source, external link). DeutschlandFokus: grid with 330px panel at ≥1600px (container 1600), below otherwise; table company cell now selects row (highlight), Analyse öffnen unchanged. Tested iteration_151.
+- Only SAP & Siemens covered (no free licensed feeds found for others) → others show honest empty message. Paid option: EODHD/Marketaux (needs user approval + key).
+
+
