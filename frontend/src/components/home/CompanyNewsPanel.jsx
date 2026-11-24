@@ -39,9 +39,9 @@ const useCompanyNews = (symbols, selected) => {
   }, [load]);
 
   const more = useCallback(async () => {
-    const d = await fetchCompanyNews({ symbols: key, scope: 'all', offset: s.items.length, limit: MORE });
+    const d = await fetchCompanyNews({ symbols: key, scope: 'all', offset: s.items.length, limit: MORE, per_company: selected ? 0 : 4 });
     setS((p) => ({ ...p, items: mergeNews(p.items, d.items) }));
-  }, [key, s.items.length]);
+  }, [key, s.items.length, selected]);
 
   return { ...s, more };
 };
@@ -129,7 +129,7 @@ export default function CompanyNewsPanel({ items, selected, onSelect, className 
           {items.map((i) => <option key={i.symbol} value={i.symbol}>{i.company_name || i.symbol}</option>)}
         </select>
       </label>
-      <div className="min-h-0 min-[1600px]:-mr-2 min-[1600px]:flex-1 min-[1600px]:overflow-y-auto min-[1600px]:pr-2 [scrollbar-width:thin]" data-testid="company-news-scroll">
+      <div className="max-h-[680px] min-h-0 overflow-y-auto [scrollbar-width:thin] min-[1600px]:-mr-2 min-[1600px]:max-h-none min-[1600px]:flex-1 min-[1600px]:pr-2" data-testid="company-news-scroll">
         <Body n={n} selected={selected} />
       </div>
       <p className="mt-4 text-[10.5px] leading-snug text-[#0B2D59]/55">

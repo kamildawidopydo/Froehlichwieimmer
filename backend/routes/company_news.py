@@ -269,11 +269,13 @@ async def list_company_news(
         query["symbol"] = {"$in": wanted}
     total = await _col.count_documents(query)
     if per_company:
-        # Ausgewogene Auswahl: je Unternehmen die neuesten Meldungen, danach chronologisch.
-        docs = []
-        for sym in await _col.distinct("symbol", query):
-            docs += await _col.find({**query, "symbol": sym}).sort("published_at", -1).limit(per_company).to_list(per_company)
-        docs = sorted(docs, key=lambda d: d["published_at"], reverse=True)[offset:offset + limit]
+        # Ausgewogene Reihenfolge: zuerst je Unternehmen die neuesten N (chronologisch), danach alle übrigen.
+        all_docs = await _col.find(query).sort("published_at", -1).to_list(2000)
+        seen, head, tail = {}, [], []
+        for d in all_docs:
+            seen[d["symbol"]] = seen.get(d["symbol"], 0) + 1
+            (head if seen[d["symbol"]] <= per_company else tail).append(d)
+        docs = (head + tail)[offset:offset + limit]
     else:
         docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
     out, prev = [], ""

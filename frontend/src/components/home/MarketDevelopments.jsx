@@ -52,7 +52,7 @@ const useFeed = (cat, symbol, allSymbols) => {
   }, [cat, symbols, symbol]);
   useEffect(() => { load(); }, [load]);
   const more = async () => {
-    const d = await fetchCompanyNews({ symbols, category: cat, scope: 'all', offset: s.items.length, limit: MORE });
+    const d = await fetchCompanyNews({ symbols, category: cat, scope: 'all', offset: s.items.length, limit: MORE, per_company: symbol ? 0 : 5 });
     setS((p) => ({ ...p, items: mergeNews(p.items, d.items) }));
   };
   return { ...s, more };

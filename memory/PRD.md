@@ -884,3 +884,9 @@ Siehe `/app/memory/test_credentials.md`
 - Only SAP & Siemens covered (no free licensed feeds found for others) → others show honest empty message. Paid option: EODHD/Marketaux (needs user approval + key).
 
 
+## 2026-11-24 — Unternehmensnachrichten erweitert
+- company_news.py: +Deutsche Bank (en), Volkswagen Group, Deutsche Telekom, Henkel feeds (6 companies). Fields sector/topics/lang (heuristic detection)/title_de+summary_de (LLM translation via market_news._llm, 10 per refresh, tag "Übersetzt"), is_archive, image_url (sector symbol images, no consecutive repeats). Params category (alle|dax|unternehmen|quartalszahlen|dividenden|technologie|automobil|banken|energie|industrie), per_company (balanced head then chronological tail → stable pagination).
+- Panel: 20 balanced items, same height as table at ≥1600 (h-0 min-h-full + internal scroll), max-h 680 below. New MarketDevelopments.jsx below "Aktien vergleichen": chips + company select, 3-col cards, 18 + 12. New images branche_automobil/technologie/banken. Tested iteration_152 (pagination/per_company bugs fixed afterwards).
+- No free licensed feeds found for the other 15 companies (Allianz/E.ON 403, others JS-only); no licensed analyst ratings; Energie & Dividenden categories currently empty.
+
+

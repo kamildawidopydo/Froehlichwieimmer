@@ -1,0 +1,39 @@
+{
+  "summary": "Tested company-news API (balanced feed, categories, translation/archive) and UI (Deutschland im Fokus side panel + new 'Aktuelle Entwicklungen an den Aktienmärkten' section) at 1920px and 390px. Core behaviour works. Two functional bugs: (1) 'Weitere ... laden' pagination mismatch (balanced first page vs chronological offset) skips items and adds fewer than promised; (2) Market-dev category view loads only per_company(5) items initially for single-sector categories (automobil 5/16, banken 5/27, technologie 10/30) instead of 18.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/company-news?per_company=N&offset=X", "issue": "per_company mode slices offset from the balanced subset, while total counts all docs; mixing per_company first page with plain chronological offset for 'more' is not consistent (no cursor). Verified: offset=20 page returns 3 items already in balanced first page; 6 of first 30 chronological items never shown."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompanyNewsPanel more()", "issue": "First load uses per_company=4, 'more' uses offset=items.length WITHOUT per_company -> chronological page overlaps; after dedup only 7 of 10 added (20->27) and some older items between are skipped forever. If a full page is all dups, button makes no progress.", "selector": "[data-testid=company-news-more]", "priority": "MEDIUM"},
+      {"component": "MarketDevelopments more()", "issue": "Same mismatch: 18 -> 25 (only 7 of 12 added), items skipped.", "selector": "[data-testid=market-dev-more]", "priority": "MEDIUM"},
+      {"component": "MarketDevelopments useFeed", "issue": "per_company:5 also applied to sector categories with 1-2 companies: automobil shows 5 (of 16), banken 5 (of 27), technologie 10, industrie 10 instead of 18 initial cards. Use per_company only for cat 'alle'/'dax'/'unternehmen' without symbol, or apply balancing only as a soft cap.", "selector": "[data-testid=market-dev-cat-automobil]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile/tablet (<1600px) company panel", "issues": ["Internal scroll only at >=1600px; on 390px the panel with 20 items is ~3100px tall before the 'Aktien vergleichen' CTA (consider max-height + scroll or fewer items on mobile)"]},
+      {"screen": "Market-dev cards", "issues": ["Same symbol image repeats often within the grid (sector pools of 2 images; SAP-heavy rows look repetitive)", "'Symbolbild' label in white 9.5px over light image areas has weak contrast"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_company_news_market_dev.py", "/app/test_reports/pytest/pytest_results_152.xml"],
+  "action_items": [
+    "Fix pagination: pass the same per_company to 'more' calls with backend offset applied consistently, or make 'more' fetch by excluding already-shown ids / use cursor (published_at < last) so no items are skipped and exactly 10/12 are added",
+    "MarketDevelopments: don't cap per_company=5 for sector/topic categories (only balance for 'alle'), so 18 cards load initially when available",
+    "Optional: cap panel height on <1600px; enlarge image pools to reduce repetition"
+  ],
+  "critical_code_review_comments": [
+    "company_news.py list: per_company loop issues one query per symbol (fine for 6 symbols)",
+    "'dax' and 'unternehmen' categories are identical to 'alle' (no filter) — acceptable since all covered firms are DAX, but chips are redundant",
+    "MarketDevelopments 'more' has no error handling (unhandled promise rejection on network failure); same for CompanyNewsPanel more"
+  ],
+  "updated_files": ["/app/backend/tests/test_company_news_market_dev.py"],
+  "success_rate": {"backend": "89% (8/9; failing test documents pagination bug)", "frontend": "~85%"},
+  "seed_data_creation": "none, DB not modified",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified: panel top/bottom equal table column at 1920 (-330/1411 both), internal scroll overflow-y auto, 20 items from 5-6 companies; de-select-SAP filters panel to SAP only and deselect restores 20; de-analyse-SAP -> /aktien/SAP. Market-dev: 18 cards, 3 per row, image/link target=_blank OK; categories filter correctly; energie/dividenden empty state shown; company select VOW3 -> 16 VOW3 cards; BMW -> empty. No untranslated English titles found (64 translated). Mobile 390: no horizontal overflow, chips scroll (1223>390), cards 1 per row. Dismiss 'Aktien im Fokus' popup via removing [role=dialog].",
+  "rca of the issue": "Initial requests use per_company balancing (subset sorted desc) but loadMore requests use plain chronological skip=items.length; the two orderings differ, so offset positions don't correspond -> overlap (deduped, fewer added) and gaps (never-shown items)."
+}
