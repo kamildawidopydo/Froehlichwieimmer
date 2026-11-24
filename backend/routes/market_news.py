@@ -345,6 +345,11 @@ async def _watchdog_loop() -> None:
             await _ensure_fresh()
         except Exception:  # noqa: BLE001
             logger.exception("market_news watchdog failed")
+        try:
+            from routes.company_news import ensure_fresh as _company_fresh
+            await _company_fresh()
+        except Exception:  # noqa: BLE001
+            logger.exception("company_news watchdog failed")
         await asyncio.sleep(300)
 
 

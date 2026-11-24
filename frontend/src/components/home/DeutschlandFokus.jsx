@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { fetchHomepageStockBundle } from '@/services/stockBundleService';
 import DeutschlandFokusTable, { fmtPct, fmtMcap, fmtSignedPct } from '@/components/home/DeutschlandFokusTable';
+import CompanyNewsPanel from '@/components/home/CompanyNewsPanel';
 import Waves from '@/components/home/SectionWaves';
 
 // Session 81.03 — erweitertes DE-Universe (21 Titel, aus HOMEPAGE_BUNDLE_SYMBOLS).
@@ -30,6 +31,7 @@ const HighlightCard = ({ item, testId, label, value }) => (
 
 const DeutschlandFokus = () => {
   const [state, setState] = useState({ loading: true, items: [] });
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +75,7 @@ const DeutschlandFokus = () => {
       className="relative overflow-hidden border-t border-bank-border bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_55%,#EFF9FF_100%)] py-20 sm:py-24 lg:py-28"
     >
       <Waves />
-      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 min-[1600px]:max-w-[1600px]">
         <header className="mx-auto max-w-3xl text-center">
           <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
             <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />
@@ -116,8 +118,11 @@ const DeutschlandFokus = () => {
               </div>
             )}
 
-            <div className="mt-10">
-              <DeutschlandFokusTable items={items} />
+            <div className="mt-10 grid gap-6 min-[1600px]:grid-cols-[minmax(0,1fr)_330px] min-[1600px]:items-start">
+              <div className="min-w-0">
+                <DeutschlandFokusTable items={items} selected={selected?.symbol} onSelect={setSelected} />
+              </div>
+              <CompanyNewsPanel items={items} selected={selected} onSelect={setSelected} className="min-[1600px]:sticky min-[1600px]:top-28" />
             </div>
 
             <p className="mt-7 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80" data-testid="deutschland-fokus-provenance">

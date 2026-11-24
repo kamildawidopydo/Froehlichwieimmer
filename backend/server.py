@@ -4984,6 +4984,11 @@ async def _cron_news_fetch_feeds(request: Request):
             logger.info("cron market_news refresh run_id=%s %s", run_id, res)
         except Exception:  # noqa: BLE001
             logger.exception("cron market_news refresh failed run_id=%s", run_id)
+        try:
+            from routes.company_news import refresh_company_news as _refresh_company_news
+            await _refresh_company_news()
+        except Exception:  # noqa: BLE001
+            logger.exception("cron company_news refresh failed run_id=%s", run_id)
 
     asyncio.create_task(_job())
     asyncio.create_task(_market_job())
@@ -5720,6 +5725,9 @@ app.include_router(_news_potenzial_routes.router)
 
 from routes import market_news as _market_news_routes  # noqa: E402
 app.include_router(_market_news_routes.router)
+
+from routes import company_news as _company_news_routes  # noqa: E402
+app.include_router(_company_news_routes.router)
 
 # Session 82.86 — Forex public router (Supabase-Cutover): batch FX quotes.
 from routes import forex as _forex_routes  # noqa: E402

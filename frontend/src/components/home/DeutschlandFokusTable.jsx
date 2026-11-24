@@ -76,7 +76,7 @@ const Company = ({ r }) => (
 
 const num = 'whitespace-nowrap px-3 py-3 text-right text-[14px] font-medium tabular-nums';
 
-function DesktopTable({ items }) {
+function DesktopTable({ items, selected, onSelect }) {
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[960px] border-collapse text-left" data-testid="deutschland-fokus-table">
@@ -95,10 +95,12 @@ function DesktopTable({ items }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((r) => (
-            <tr key={r.symbol} className="group h-[76px] border-b border-[#DCEAF5] transition-colors last:border-b-0 odd:bg-[#FFFFFF] even:bg-[#F5FBFF] hover:bg-[#E8F5FF]" data-testid={`de-row-${r.symbol}`}>
+          {items.map((r) => {
+            const active = selected === r.symbol;
+            return (
+            <tr key={r.symbol} aria-selected={active} className={cn('group h-[76px] border-b border-[#DCEAF5] transition-colors last:border-b-0 odd:bg-[#FFFFFF] even:bg-[#F5FBFF] hover:bg-[#E8F5FF]', active && '!bg-[#E8F5FF] shadow-[inset_4px_0_0_#FF6500]')} data-testid={`de-row-${r.symbol}`}>
               <td className="max-w-[250px] py-3 pl-5 pr-3">
-                <Link to={`/aktien/${r.symbol}`} className="block rounded outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40"><Company r={r} /></Link>
+                <button type="button" onClick={() => onSelect(active ? null : r)} data-testid={`de-select-${r.symbol}`} aria-pressed={active} className="block rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-[#FF6500]/40"><Company r={r} /></button>
               </td>
               <td className={num} style={{ color: SR.navy }}>{fmtNumber(r.previous_close)} {r.currency || ''}</td>
               <td className={cn(num, 'text-[#0B2D59]/75')}>{fmtMcap(r.market_cap)}</td>
@@ -112,7 +114,8 @@ function DesktopTable({ items }) {
                 </Link>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -152,11 +155,11 @@ function MobileCards({ items }) {
   );
 }
 
-export default function DeutschlandFokusTable({ items }) {
+export default function DeutschlandFokusTable({ items, selected, onSelect }) {
   return (
     <>
       <div className="hidden overflow-hidden rounded-[22px] border border-[#DCEAF5] bg-[#FFFFFF] shadow-[0_24px_60px_-30px_rgba(11,45,89,0.35)] md:block">
-        <DesktopTable items={items} />
+        <DesktopTable items={items} selected={selected} onSelect={onSelect} />
       </div>
       <MobileCards items={items} />
     </>
