@@ -5,6 +5,14 @@ import { fetchHomepageStockBundle } from '@/services/stockBundleService';
 import CompanyLogo from '@/components/CompanyLogo';
 import SectionWaves from '@/components/home/SectionWaves';
 import DividendenTable, { fmtNum, fmtDate } from '@/components/home/DividendenTable';
+import CompanyNewsPanel from '@/components/home/CompanyNewsPanel';
+import MarketDevelopments from '@/components/home/MarketDevelopments';
+
+const DIV_CATS = [
+  ['alle', 'Alle Nachrichten'], ['dividenden', 'Dividenden'], ['dividendenerhoehung', 'Dividendenerhöhungen'],
+  ['dividendenkuerzung', 'Dividendenkürzungen'], ['sonderdividende', 'Sonderdividenden'], ['hauptversammlung', 'Hauptversammlungen'],
+  ['quartalszahlen', 'Quartalszahlen'], ['rueckkauf', 'Aktienrückkäufe'], ['deutschland', 'Deutschland'], ['usa', 'USA'],
+];
 
 /**
  * Session 81.00 — „Dividenden im Blick" · Investment Cockpit Phase 4
@@ -51,6 +59,7 @@ const DividendenBlick = () => {
   const [minYieldId, setMinYieldId] = useState('any');
   const [sortId, setSortId] = useState('yield_desc');
   const [monthFilter, setMonthFilter] = useState('all');
+  const [divSelected, setDivSelected] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -137,6 +146,8 @@ const DividendenBlick = () => {
   }, [items]);
 
   if (!loading && availableTabs.length === 0) return null;
+  const regionItems = currentTab ? items.filter((it) => bySymbolRegion[it.symbol] === currentTab.id) : [];
+  const allDivCompanies = items.filter((it) => bySymbolRegion[it.symbol]);
 
   return (
     <section
@@ -146,7 +157,7 @@ const DividendenBlick = () => {
       className="relative overflow-hidden border-t border-bank-border bg-[linear-gradient(180deg,#EFF9FF_0%,#FFFFFF_55%,#EFF9FF_100%)] py-20 sm:py-24 lg:py-28"
     >
       <SectionWaves />
-      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12">
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 min-[1600px]:max-w-[1600px]">
         <header className="mx-auto max-w-3xl text-center">
           <p className="flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#0B2D59]">
             <span aria-hidden className="h-[2px] w-8 rounded-full bg-[#FF6500]" />
@@ -274,9 +285,10 @@ const DividendenBlick = () => {
               role="tabpanel"
               id={`dividenden-panel-${currentTab?.id || 'DE'}`}
               aria-labelledby={`dividenden-tab-${currentTab?.id || 'DE'}`}
-              className="mt-8"
+              className="mt-8 grid gap-6 min-[1600px]:grid-cols-[minmax(0,1fr)_330px]"
               data-testid={`dividenden-panel-${currentTab?.id || 'DE'}`}
             >
+              <div className="min-w-0">
               {visibleItems.length === 0 ? (
                 <p className="rounded-2xl border border-[#DCEAF5] bg-[#FFFFFF] py-10 text-center text-[13px] text-[#0B2D59]/70" data-testid="dividenden-empty">
                   Keine Aktien entsprechen den aktuellen Filtern.
@@ -284,6 +296,18 @@ const DividendenBlick = () => {
               ) : (
                 <DividendenTable items={visibleItems} label={currentTab?.label} />
               )}
+              </div>
+              <CompanyNewsPanel
+                key={currentTab?.id}
+                items={regionItems}
+                selected={regionItems.some((i) => i.symbol === divSelected?.symbol) ? divSelected : null}
+                onSelect={setDivSelected}
+                extra={{ focus: 'dividende' }}
+                tid="div-news"
+                heading="Aktuelle Dividenden- & Unternehmensnachrichten"
+                emptyText={`Derzeit keine Dividenden-, Ergebnis- oder Hauptversammlungsmeldungen aus den angebundenen offiziellen Quellen (${currentTab?.label || ''}).`}
+                className="min-[1600px]:h-0 min-[1600px]:min-h-full"
+              />
             </div>
 
             {/* Kommende Dividendentermine — Card-Grid statt Textliste */}
@@ -356,6 +380,15 @@ const DividendenBlick = () => {
                 </ul>
               </div>
             )}
+
+            <MarketDevelopments
+              companies={allDivCompanies}
+              extra={{ focus: 'dividende' }}
+              cats={DIV_CATS}
+              tid="div-dev"
+              title={<>Dividenden &amp; Ausschüttungen <span className="text-[#FF6500]">im Fokus</span></>}
+              subtitle="Aktuelle Unternehmensmeldungen, Dividendenentscheidungen und Entwicklungen für langfristig orientierte Anleger."
+            />
 
             <div className="mt-10 flex flex-col items-center gap-6">
               <p className="text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80" data-testid="dividenden-provenance">

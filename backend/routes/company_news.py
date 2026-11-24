@@ -56,6 +56,21 @@ COMPANY_FEEDS = {
     "HEN3": {"name": "Henkel", "isin": "DE0006048432", "sector": "industrie", "feeds": [
         {"url": "https://www.henkel.de/service/de/197842/asFeed/index.xml", "source": "Henkel Presse", "lang": "de"},
     ]},
+    "NVDA": {"name": "NVIDIA", "isin": "US67066G1040", "sector": "technologie", "region": "us", "feeds": [
+        {"url": "https://nvidianews.nvidia.com/releases.xml", "source": "NVIDIA Newsroom", "lang": "en"},
+    ]},
+    "AAPL": {"name": "Apple", "isin": "US0378331005", "sector": "technologie", "region": "us", "feeds": [
+        {"url": "https://www.apple.com/newsroom/rss-feed.rss", "source": "Apple Newsroom", "lang": "en"},
+    ]},
+    "MSFT": {"name": "Microsoft", "isin": "US5949181045", "sector": "technologie", "region": "us", "feeds": [
+        {"url": "https://news.microsoft.com/source/feed/", "source": "Microsoft Source", "lang": "en"},
+    ]},
+    "AMZN": {"name": "Amazon", "isin": "US0231351067", "sector": "technologie", "region": "us", "feeds": [
+        {"url": "https://www.aboutamazon.com/news/rss", "source": "About Amazon", "lang": "en"},
+    ]},
+    "GOOGL": {"name": "Alphabet (Google)", "isin": "US02079K3059", "sector": "technologie", "region": "us", "feeds": [
+        {"url": "https://blog.google/rss/", "source": "Google Blog", "lang": "en"},
+    ]},
 }
 
 SECTOR_BY_SYMBOL = {
@@ -67,10 +82,17 @@ SECTOR_BY_SYMBOL = {
 }
 
 TOPIC_KEYWORDS = {
-    "quartalszahlen": ["quartal", "quarter", "q1 ", "q2 ", "q3 ", "q4 ", "halbjahr", "geschäftsjahr", "jahreszahlen",
-                       "results", "ergebnis", "umsatz", "revenue", "earnings", "prognose", "guidance", "ausblick", "outlook"],
+    "quartalszahlen": ["quartal", "quarter", "q1 ", "q2 ", "q3 ", "q4 ", "halbjahr", "neunmonat", "geschäftsjahr", "jahreszahlen",
+                       "jahresergebnis", "financial results", "earnings", "prognose", "guidance"],
     "dividenden": ["dividend", "ausschüttung", "aktienrückkauf", "share buyback"],
+    "dividendenerhoehung": ["dividendenerhöhung", "erhöht die dividende", "höhere dividende", "dividend increase", "raises dividend", "raises quarterly dividend", "increases dividend", "increases quarterly dividend"],
+    "dividendenkuerzung": ["dividendenkürzung", "kürzt die dividende", "dividende ausgesetzt", "keine dividende", "dividend cut", "cuts dividend", "suspends dividend", "reduces dividend"],
+    "sonderdividende": ["sonderdividende", "special dividend"],
+    "hauptversammlung": ["hauptversammlung", "annual general meeting", "annual meeting of shareholders", "shareholder meeting", " agm "],
+    "rueckkauf": ["aktienrückkauf", "rückkaufprogramm", "buyback", "share repurchase", "repurchase program"],
 }
+DIVIDEND_TOPICS = ["dividenden", "dividendenerhoehung", "dividendenkuerzung", "sonderdividende",
+                   "hauptversammlung", "rueckkauf", "quartalszahlen"]
 
 SECTOR_IMAGES = {
     "technologie": ["branche_technologie", "boerse_screens"],
@@ -81,7 +103,9 @@ SECTOR_IMAGES = {
 }
 
 CATEGORIES = ["alle", "dax", "unternehmen", "quartalszahlen", "dividenden",
-              "technologie", "automobil", "banken", "energie", "industrie"]
+              "technologie", "automobil", "banken", "energie", "industrie",
+              "dividendenerhoehung", "dividendenkuerzung", "sonderdividende", "hauptversammlung",
+              "rueckkauf", "deutschland", "usa"]
 
 _lock = asyncio.Lock()
 _task: Optional[asyncio.Task] = None
@@ -144,6 +168,7 @@ async def _fetch(client: httpx.AsyncClient, symbol: str, feed: dict) -> List[dic
             continue
         summary = _teaser(e, title)
         out.append({"symbol": symbol, "company_name": c["name"], "isin": c["isin"], "sector": c["sector"],
+                    "region": c.get("region", "de"),
                     "topics": _topics(f"{title} {summary}"), "lang": _detect_lang(f"{title} {summary}", feed["lang"]), "title": title,
                     "summary": summary, "link": link, "source": feed["source"], "published_at": pub})
     return out
@@ -186,14 +211,14 @@ async def refresh_company_news() -> dict:
                            {"symbol": item["symbol"], "published_at": item["published_at"]}]}
             if await _col.count_documents(dup, limit=1):
                 continue
-            await _col.insert_one({"_id": uid, **item, "lang_v": 2, "fetched_at": now})
+            await _col.insert_one({"_id": uid, **item, "lang_v": 4, "fetched_at": now})
             inserted += 1
-        async for d in _col.find({"lang_v": {"$ne": 2}}, {"symbol": 1, "title": 1, "summary": 1, "source": 1}):
+        async for d in _col.find({"lang_v": {"$ne": 4}}, {"symbol": 1, "title": 1, "summary": 1, "source": 1}):
             default = next((f["lang"] for f in COMPANY_FEEDS[d["symbol"]]["feeds"] if f["source"] == d["source"]), "de")
             text = f"{d['title']} {d.get('summary') or ''}"
             await _col.update_one({"_id": d["_id"]}, {"$set": {
-                "sector": COMPANY_FEEDS[d["symbol"]]["sector"], "lang": _detect_lang(text, default), "lang_v": 2,
-                "topics": _topics(text)}})
+                "sector": COMPANY_FEEDS[d["symbol"]]["sector"], "lang": _detect_lang(text, default), "lang_v": 4,
+                "region": COMPANY_FEEDS[d["symbol"]].get("region", "de"), "topics": _topics(text)}})
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         logger.info("company_news refresh inserted=%d", inserted)
     await _translate_pending()
@@ -238,7 +263,11 @@ def _serialize(d: dict, now: datetime, avoid: str = "") -> dict:
 
 
 def _category_filter(category: str) -> dict:
-    if category in ("quartalszahlen", "dividenden"):
+    if category == "deutschland":
+        return {"region": "de"}
+    if category == "usa":
+        return {"region": "us"}
+    if category in TOPIC_KEYWORDS:
         return {"topics": category}
     if category in SECTOR_IMAGES:
         return {"sector": category}
@@ -251,6 +280,7 @@ async def list_company_news(
     scope: str = Query("current", pattern="^(current|archive|all)$"),
     category: str = Query("alle", pattern="^(" + "|".join(CATEGORIES) + ")$"),
     per_company: int = Query(0, ge=0, le=10),
+    focus: str = Query("", pattern="^(|dividende)$"),
     offset: int = Query(0, ge=0, le=500),
     limit: int = Query(6, ge=1, le=30),
     response: Response = None,
@@ -265,6 +295,8 @@ async def list_company_news(
         window = {"$gte": now - RETENTION, "$lt": now - CURRENT_WINDOW}
     wanted = [s for s in symbols.upper().split(",") if s]
     query = {"published_at": window, **_category_filter(category)}
+    if focus == "dividende" and "topics" not in query:
+        query["topics"] = {"$in": DIVIDEND_TOPICS}
     if wanted:
         query["symbol"] = {"$in": wanted}
     total = await _col.count_documents(query)
