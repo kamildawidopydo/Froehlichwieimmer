@@ -1,4 +1,4 @@
-"""Unternehmensnachrichten für „Deutschland im Fokus“.
+"""Unternehmensnachrichten für „Deutschland im Fokus“ und „Aktuelle Entwicklungen an den Aktienmärkten“.
 
 Nur offizielle Presse-Feeds der Unternehmen selbst (Überschrift, kurzer Anriss, Link
 zum Original). Zuordnung ausschließlich über das Börsenkürzel des Feeds — keine
@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import html
+import json
 import logging
 import os
 import re
@@ -34,16 +35,53 @@ CURRENT_WINDOW = timedelta(hours=24)
 RETENTION = timedelta(days=90)
 UA = "Mozilla/5.0 (compatible; HXFM-News/1.0; +https://essenceinvest.com)"
 
-# Börsenkürzel → offizielle Presse-Feeds (ISIN zur eindeutigen Kennung).
+# Börsenkürzel → offizielle Presse-Feeds (ISIN als eindeutige Kennung). Alle Titel sind DAX-Mitglieder.
 COMPANY_FEEDS = {
-    "SAP": {"name": "SAP", "isin": "DE0007164600", "feeds": [
-        {"url": "https://news.sap.com/germany/feed/", "source": "SAP News Center"},
-        {"url": "https://news.sap.com/feed/", "source": "SAP News Center (global)"},
+    "SAP": {"name": "SAP", "isin": "DE0007164600", "sector": "technologie", "feeds": [
+        {"url": "https://news.sap.com/germany/feed/", "source": "SAP News Center", "lang": "de"},
+        {"url": "https://news.sap.com/feed/", "source": "SAP News Center (global)", "lang": "en"},
     ]},
-    "SIE": {"name": "Siemens", "isin": "DE0007236101", "feeds": [
-        {"url": "https://press.siemens.com/global/de/rss.xml", "source": "Siemens Press"},
+    "SIE": {"name": "Siemens", "isin": "DE0007236101", "sector": "industrie", "feeds": [
+        {"url": "https://press.siemens.com/global/de/rss.xml", "source": "Siemens Press", "lang": "de"},
+    ]},
+    "DBK": {"name": "Deutsche Bank", "isin": "DE0005140008", "sector": "banken", "feeds": [
+        {"url": "https://www.db.com/api/sitemap/www.db.com/rss/1?newscount=30", "source": "Deutsche Bank Newsroom", "lang": "en"},
+    ]},
+    "VOW3": {"name": "Volkswagen", "isin": "DE0007664039", "sector": "automobil", "feeds": [
+        {"url": "https://www.volkswagen-group.com/de/feeds/pressemitteilungen", "source": "Volkswagen Group Presse", "lang": "de"},
+    ]},
+    "DTE": {"name": "Deutsche Telekom", "isin": "DE0005557508", "sector": "technologie", "feeds": [
+        {"url": "https://www.telekom.com/de/newsroom/aktuelles/medieninformationen.rss.feed.391798.xml", "source": "Deutsche Telekom Medieninformationen", "lang": "de"},
+    ]},
+    "HEN3": {"name": "Henkel", "isin": "DE0006048432", "sector": "industrie", "feeds": [
+        {"url": "https://www.henkel.de/service/de/197842/asFeed/index.xml", "source": "Henkel Presse", "lang": "de"},
     ]},
 }
+
+SECTOR_BY_SYMBOL = {
+    "SAP": "technologie", "IFX": "technologie", "DTE": "technologie",
+    "MBG": "automobil", "BMW": "automobil", "VOW3": "automobil",
+    "ALV": "banken", "DBK": "banken", "MUV2": "banken", "CBK": "banken",
+    "RWE": "energie", "EOAN": "energie", "ENR": "energie",
+    "SIE": "industrie", "BAS": "industrie", "RHM": "industrie", "DHL": "industrie", "HEN3": "industrie",
+}
+
+TOPIC_KEYWORDS = {
+    "quartalszahlen": ["quartal", "quarter", "q1 ", "q2 ", "q3 ", "q4 ", "halbjahr", "geschäftsjahr", "jahreszahlen",
+                       "results", "ergebnis", "umsatz", "revenue", "earnings", "prognose", "guidance", "ausblick", "outlook"],
+    "dividenden": ["dividend", "ausschüttung", "aktienrückkauf", "share buyback"],
+}
+
+SECTOR_IMAGES = {
+    "technologie": ["branche_technologie", "boerse_screens"],
+    "automobil": ["branche_automobil", "wirtschaft_industrie"],
+    "banken": ["branche_banken", "unternehmen_buerotuerme"],
+    "energie": ["wirtschaft_energie", "wirtschaft_energie_2", "wirtschaft_energie_3"],
+    "industrie": ["wirtschaft_industrie", "wirtschaft_hafen", "unternehmen_konferenz", "wirtschaft_statistik", "unternehmen_buerotuerme"],
+}
+
+CATEGORIES = ["alle", "dax", "unternehmen", "quartalszahlen", "dividenden",
+              "technologie", "automobil", "banken", "energie", "industrie"]
 
 _lock = asyncio.Lock()
 _task: Optional[asyncio.Task] = None
@@ -69,7 +107,26 @@ def _teaser(entry, title: str) -> str:
     text = re.sub(r"^\d{4}-\d{2}-\d{2}T\S+\s*", "", text)
     if "Please use another Browser" in text:
         return ""
-    return (text[:217].rsplit(" ", 1)[0] + " …") if len(text) > 220 else text
+    return (text[:237].rsplit(" ", 1)[0] + " …") if len(text) > 240 else text
+
+
+def _topics(text: str) -> List[str]:
+    low = f" {text.lower()} "
+    return [t for t, kws in TOPIC_KEYWORDS.items() if any(k in low for k in kws)]
+
+
+_EN = {"the", "and", "for", "with", "to", "of", "in", "on", "its", "launches", "brings", "new", "from", "at", "world's"}
+_DE = {"der", "die", "das", "und", "für", "mit", "von", "im", "auf", "zu", "den", "ein", "eine", "neue", "bei"}
+
+
+def _detect_lang(text: str, default: str) -> str:
+    words = re.findall(r"[a-zäöüß']+", text.lower())
+    en, de = sum(w in _EN for w in words), sum(w in _DE for w in words)
+    if en > de:
+        return "en"
+    if de > en:
+        return "de"
+    return default
 
 
 async def _fetch(client: httpx.AsyncClient, symbol: str, feed: dict) -> List[dict]:
@@ -79,15 +136,39 @@ async def _fetch(client: httpx.AsyncClient, symbol: str, feed: dict) -> List[dic
     except Exception as exc:  # noqa: BLE001
         logger.warning("company_news feed failed %s: %s", feed["url"], exc)
         return []
+    c = COMPANY_FEEDS[symbol]
     out = []
     for e in feedparser.parse(r.content).entries:
         title, link, pub = _clean(e.get("title", "")), (e.get("link") or "").strip(), _published(e)
         if not title or not link or not pub:
             continue
-        out.append({"symbol": symbol, "company_name": COMPANY_FEEDS[symbol]["name"],
-                    "isin": COMPANY_FEEDS[symbol]["isin"], "title": title, "summary": _teaser(e, title),
-                    "link": link, "source": feed["source"], "published_at": pub})
+        summary = _teaser(e, title)
+        out.append({"symbol": symbol, "company_name": c["name"], "isin": c["isin"], "sector": c["sector"],
+                    "topics": _topics(f"{title} {summary}"), "lang": _detect_lang(f"{title} {summary}", feed["lang"]), "title": title,
+                    "summary": summary, "link": link, "source": feed["source"], "published_at": pub})
     return out
+
+
+async def _translate_pending() -> None:
+    """Englische Überschriften/Anrisse ins Deutsche übertragen (gekennzeichnet)."""
+    from routes.market_news import _llm  # Tageslimit + Verbrauchszähler gemeinsam nutzen
+    docs = await _col.find({"lang": "en", "title_de": {"$exists": False}}).sort("published_at", -1).limit(10).to_list(10)
+    if not docs:
+        return
+    payload = [{"i": i, "title": d["title"], "summary": d.get("summary") or ""} for i, d in enumerate(docs)]
+    system = ("Du übersetzt Pressemeldungs-Überschriften und Anrisse sachlich und wortgetreu ins Deutsche. "
+              "Nichts hinzufügen, Zahlen und Namen unverändert. Antworte nur als JSON: "
+              '{"items":[{"i":0,"title":"...","summary":"..."}]}')
+    try:
+        res = await _llm(system, json.dumps(payload, ensure_ascii=False), "company-news-translate")
+    except Exception:  # noqa: BLE001
+        logger.exception("company_news translation failed")
+        return
+    for it in (res or {}).get("items", []):
+        i = it.get("i")
+        if isinstance(i, int) and 0 <= i < len(docs) and it.get("title"):
+            await _col.update_one({"_id": docs[i]["_id"]},
+                                  {"$set": {"title_de": it["title"].strip(), "summary_de": (it.get("summary") or "").strip()}})
 
 
 async def refresh_company_news() -> dict:
@@ -96,21 +177,27 @@ async def refresh_company_news() -> dict:
         async with httpx.AsyncClient(timeout=15, follow_redirects=True, headers={"User-Agent": UA}) as client:
             jobs = [_fetch(client, s, f) for s, c in COMPANY_FEEDS.items() for f in c["feeds"]]
             batches = await asyncio.gather(*jobs)
-        # Deutschsprachige Feeds zuerst, damit bei Doppelmeldungen die deutsche Fassung bleibt.
         inserted = 0
         for item in (i for b in batches for i in b):
             if now - item["published_at"] > RETENTION:
                 continue
             uid = hashlib.sha1(item["link"].split("?")[0].rstrip("/").lower().encode()).hexdigest()[:20]
             dup = {"$or": [{"_id": uid}, {"symbol": item["symbol"], "title": item["title"]},
-                            {"symbol": item["symbol"], "published_at": item["published_at"]}]}
+                           {"symbol": item["symbol"], "published_at": item["published_at"]}]}
             if await _col.count_documents(dup, limit=1):
                 continue
-            await _col.insert_one({"_id": uid, **item, "fetched_at": now})
+            await _col.insert_one({"_id": uid, **item, "lang_v": 2, "fetched_at": now})
             inserted += 1
+        async for d in _col.find({"lang_v": {"$ne": 2}}, {"symbol": 1, "title": 1, "summary": 1, "source": 1}):
+            default = next((f["lang"] for f in COMPANY_FEEDS[d["symbol"]]["feeds"] if f["source"] == d["source"]), "de")
+            text = f"{d['title']} {d.get('summary') or ''}"
+            await _col.update_one({"_id": d["_id"]}, {"$set": {
+                "sector": COMPANY_FEEDS[d["symbol"]]["sector"], "lang": _detect_lang(text, default), "lang_v": 2,
+                "topics": _topics(text)}})
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         logger.info("company_news refresh inserted=%d", inserted)
-        return {"inserted": inserted, "at": now.isoformat()}
+    await _translate_pending()
+    return {"inserted": inserted, "at": now.isoformat()}
 
 
 async def ensure_fresh() -> Optional[datetime]:
@@ -129,16 +216,41 @@ async def ensure_fresh() -> Optional[datetime]:
     return last
 
 
-def _serialize(d: dict) -> dict:
+def _image(d: dict, avoid: str = "") -> str:
+    pool = SECTOR_IMAGES.get(d.get("sector"), SECTOR_IMAGES["industrie"])
+    start = int(hashlib.md5(d["_id"].encode()).hexdigest(), 16)
+    for k in range(len(pool)):
+        url = f"/news-images/{pool[(start + k) % len(pool)]}.webp"
+        if url != avoid:
+            return url
+    return url
+
+
+def _serialize(d: dict, now: datetime, avoid: str = "") -> dict:
+    translated = bool(d.get("title_de"))
     return {"id": d["_id"], "symbol": d["symbol"], "company_name": d["company_name"], "isin": d.get("isin"),
-            "title": d["title"], "summary": d.get("summary") or "", "link": d["link"], "source": d["source"],
-            "published_at": d["published_at"].isoformat()}
+            "sector": d.get("sector"), "topics": d.get("topics") or [],
+            "title": d.get("title_de") or d["title"], "original_title": d["title"] if translated else None,
+            "summary": (d.get("summary_de") if translated else d.get("summary")) or "",
+            "translated": translated, "lang": d.get("lang", "de"),
+            "link": d["link"], "source": d["source"], "published_at": d["published_at"].isoformat(),
+            "is_archive": now - d["published_at"] > CURRENT_WINDOW, "image_url": _image(d, avoid)}
+
+
+def _category_filter(category: str) -> dict:
+    if category in ("quartalszahlen", "dividenden"):
+        return {"topics": category}
+    if category in SECTOR_IMAGES:
+        return {"sector": category}
+    return {}
 
 
 @router.get("")
 async def list_company_news(
     symbols: str = Query("", max_length=400),
     scope: str = Query("current", pattern="^(current|archive|all)$"),
+    category: str = Query("alle", pattern="^(" + "|".join(CATEGORIES) + ")$"),
+    per_company: int = Query(0, ge=0, le=10),
     offset: int = Query(0, ge=0, le=500),
     limit: int = Query(6, ge=1, le=30),
     response: Response = None,
@@ -152,13 +264,24 @@ async def list_company_news(
     elif scope == "archive":
         window = {"$gte": now - RETENTION, "$lt": now - CURRENT_WINDOW}
     wanted = [s for s in symbols.upper().split(",") if s]
-    query = {"published_at": window}
+    query = {"published_at": window, **_category_filter(category)}
     if wanted:
         query["symbol"] = {"$in": wanted}
     total = await _col.count_documents(query)
-    docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
+    if per_company:
+        # Ausgewogene Auswahl: je Unternehmen die neuesten Meldungen, danach chronologisch.
+        docs = []
+        for sym in await _col.distinct("symbol", query):
+            docs += await _col.find({**query, "symbol": sym}).sort("published_at", -1).limit(per_company).to_list(per_company)
+        docs = sorted(docs, key=lambda d: d["published_at"], reverse=True)[offset:offset + limit]
+    else:
+        docs = await _col.find(query).sort("published_at", -1).skip(offset).limit(limit).to_list(limit)
+    out, prev = [], ""
+    for d in docs:
+        out.append(_serialize(d, now, prev))
+        prev = out[-1]["image_url"]
     return {
-        "items": [_serialize(d) for d in docs], "total": total, "scope": scope, "offset": offset,
+        "items": out, "total": total, "scope": scope, "offset": offset,
         "updated_at": last.isoformat() if last else None,
         "covered_symbols": list(COMPANY_FEEDS.keys()),
         "sources": sorted({f["source"] for c in COMPANY_FEEDS.values() for f in c["feeds"]}),

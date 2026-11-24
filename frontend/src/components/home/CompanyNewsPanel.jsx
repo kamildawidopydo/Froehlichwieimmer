@@ -5,32 +5,32 @@ import { cn } from '@/lib/utils';
 import CompanyLogo from '@/components/CompanyLogo';
 import { formatNewsTime } from '@/components/market-news/newsMeta';
 
-const PAGE = 6;
+const FIRST = 20;
+const MORE = 10;
 const POLL_MS = 15 * 60 * 1000;
 
-const get = async (symbols, scope, offset, limit) => {
-  const p = new URLSearchParams({ symbols: symbols.join(','), scope, offset: String(offset), limit: String(limit) });
+export const fetchCompanyNews = async (params) => {
+  const p = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
   const r = await fetch(apiUrl(`/api/company-news?${p}`));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
 
-const useCompanyNews = (symbols) => {
-  const [s, setS] = useState({ status: 'loading', current: [], archive: [], ct: 0, at: 0, covered: [], sources: [] });
+export const mergeNews = (prev, next) => [...prev, ...next.filter((i) => !prev.some((x) => x.id === i.id))];
+
+const useCompanyNews = (symbols, selected) => {
+  const [s, setS] = useState({ status: 'loading', items: [], total: 0, covered: [], sources: [] });
   const key = symbols.join(',');
 
   const load = useCallback(async (silent) => {
     if (!silent) setS((p) => ({ ...p, status: 'loading' }));
     try {
-      const syms = key.split(',');
-      const c = await get(syms, 'current', 0, 20);
-      const a = await get(syms, 'archive', 0, Math.max(PAGE - c.items.length, 1));
-      setS({ status: 'ready', current: c.items, archive: c.items.length >= PAGE ? [] : a.items, ct: c.total, at: a.total,
-        covered: c.covered_symbols, sources: c.sources });
+      const d = await fetchCompanyNews({ symbols: key, scope: 'all', limit: FIRST, per_company: selected ? 0 : 4 });
+      setS({ status: 'ready', items: d.items, total: d.total, covered: d.covered_symbols, sources: d.sources });
     } catch {
       if (!silent) setS((p) => ({ ...p, status: 'error' }));
     }
-  }, [key]);
+  }, [key, selected]);
 
   useEffect(() => {
     load(false);
@@ -39,12 +39,19 @@ const useCompanyNews = (symbols) => {
   }, [load]);
 
   const more = useCallback(async () => {
-    const d = await get(key.split(','), 'archive', s.archive.length, PAGE);
-    setS((p) => ({ ...p, archive: [...p.archive, ...d.items.filter((i) => !p.archive.some((x) => x.id === i.id))], at: d.total }));
-  }, [key, s.archive.length]);
+    const d = await fetchCompanyNews({ symbols: key, scope: 'all', offset: s.items.length, limit: MORE });
+    setS((p) => ({ ...p, items: mergeNews(p.items, d.items) }));
+  }, [key, s.items.length]);
 
   return { ...s, more };
 };
+
+export const NewsTags = ({ it }) => (
+  <>
+    {it.is_archive && <span className="rounded-full bg-[#DCEAF5] px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#0B2D59]/70">Archiv</span>}
+    {it.translated && <span className="rounded-full bg-[#FFF3EB] px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#FF6500]" title={it.original_title || ''}>Übersetzt</span>}
+  </>
+);
 
 const NewsItem = ({ it, testId }) => (
   <li>
@@ -57,8 +64,10 @@ const NewsItem = ({ it, testId }) => (
     >
       <CompanyLogo symbol={it.symbol} name={it.company_name} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF6500]">{it.company_name}</span>
-        <span className="mt-0.5 block text-[14px] font-semibold leading-snug text-[#0B2D59] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden group-hover:text-[#FF6500]">
+        <span className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF6500]">
+          {it.company_name} <NewsTags it={it} />
+        </span>
+        <span className="mt-0.5 block overflow-hidden text-[14px] font-semibold leading-snug text-[#0B2D59] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] group-hover:text-[#FF6500]">
           {it.title}
         </span>
         <span className="mt-1.5 flex items-center gap-1 text-[11.5px] text-[#0B2D59]/60">
@@ -73,7 +82,7 @@ const NewsItem = ({ it, testId }) => (
 const Body = ({ n, selected }) => {
   if (n.status === 'loading') return <div className="mt-4 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-[#DCEAF5]/60" />)}</div>;
   if (n.status === 'error') return <p className="mt-4 text-[13px] text-[#0B2D59]/70" data-testid="company-news-error">Nachrichten derzeit nicht erreichbar.</p>;
-  if (!n.current.length && !n.archive.length) {
+  if (!n.items.length) {
     const uncovered = selected && !n.covered.includes(selected.symbol);
     return (
       <p className="mt-4 rounded-2xl border border-dashed border-[#DCEAF5] bg-[#FFFFFF] p-4 text-[13px] leading-relaxed text-[#0B2D59]/75" data-testid="company-news-empty">
@@ -85,16 +94,10 @@ const Body = ({ n, selected }) => {
   }
   return (
     <>
-      {n.current.length > 0 && <ul className="mt-4 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-1">{n.current.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-item-${i}`} />)}</ul>}
-      {n.archive.length > 0 && (
-        <div className="mt-5" data-testid="company-news-archive">
-          <p className="border-b border-[#DCEAF5] pb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B2D59]/60">
-            Archiv · älter als 24 Stunden
-          </p>
-          <ul className="mt-3 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-1">{n.archive.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-archive-${i}`} />)}</ul>
-        </div>
-      )}
-      {n.archive.length < n.at && (
+      <ul className="mt-4 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-1">
+        {n.items.map((it, i) => <NewsItem key={it.id} it={it} testId={`company-news-item-${i}`} />)}
+      </ul>
+      {n.items.length < n.total && (
         <button type="button" onClick={n.more} data-testid="company-news-more" className="mt-4 w-full rounded-full border border-[#FF6500]/40 bg-[#FFFFFF] py-2.5 text-[13px] font-semibold text-[#FF6500] transition-colors duration-200 hover:bg-[#FFF3EB]">
           Weitere Meldungen laden
         </button>
@@ -105,9 +108,9 @@ const Body = ({ n, selected }) => {
 
 export default function CompanyNewsPanel({ items, selected, onSelect, className }) {
   const symbols = selected ? [selected.symbol] : items.map((i) => i.symbol);
-  const n = useCompanyNews(symbols);
+  const n = useCompanyNews(symbols, selected);
   return (
-    <aside className={cn('rounded-[22px] border border-[#DCEAF5] bg-[#EFF9FF] p-4 sm:p-5', className)} data-testid="company-news-panel" aria-labelledby="company-news-heading">
+    <aside className={cn('flex flex-col rounded-[22px] border border-[#DCEAF5] bg-[#EFF9FF] p-4 sm:p-5', className)} data-testid="company-news-panel" aria-labelledby="company-news-heading">
       <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B2D59]/70">
         <Newspaper className="h-3.5 w-3.5 text-[#FF6500]" strokeWidth={2} aria-hidden /> {selected ? selected.company_name || selected.symbol : 'Alle Unternehmen der Tabelle'}
       </p>
@@ -126,9 +129,11 @@ export default function CompanyNewsPanel({ items, selected, onSelect, className 
           {items.map((i) => <option key={i.symbol} value={i.symbol}>{i.company_name || i.symbol}</option>)}
         </select>
       </label>
-      <Body n={n} selected={selected} />
+      <div className="min-h-0 min-[1600px]:-mr-2 min-[1600px]:flex-1 min-[1600px]:overflow-y-auto min-[1600px]:pr-2 [scrollbar-width:thin]" data-testid="company-news-scroll">
+        <Body n={n} selected={selected} />
+      </div>
       <p className="mt-4 text-[10.5px] leading-snug text-[#0B2D59]/55">
-        Offizielle Pressemeldungen der Unternehmen ({n.sources.join(', ')}), automatisch alle 15 Minuten geprüft. Überschrift und Link zum Original.
+        Offizielle Pressemeldungen der Unternehmen, automatisch alle 15 Minuten geprüft. „Archiv“ = älter als 24 Stunden, „Übersetzt“ = aus dem Englischen übertragen.
       </p>
     </aside>
   );

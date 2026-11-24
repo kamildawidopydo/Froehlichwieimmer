@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { fetchHomepageStockBundle } from '@/services/stockBundleService';
 import DeutschlandFokusTable, { fmtPct, fmtMcap, fmtSignedPct } from '@/components/home/DeutschlandFokusTable';
 import CompanyNewsPanel from '@/components/home/CompanyNewsPanel';
+import MarketDevelopments from '@/components/home/MarketDevelopments';
 import Waves from '@/components/home/SectionWaves';
 
 // Session 81.03 — erweitertes DE-Universe (21 Titel, aus HOMEPAGE_BUNDLE_SYMBOLS).
@@ -118,11 +119,11 @@ const DeutschlandFokus = () => {
               </div>
             )}
 
-            <div className="mt-10 grid gap-6 min-[1600px]:grid-cols-[minmax(0,1fr)_330px] min-[1600px]:items-start">
+            <div className="mt-10 grid gap-6 min-[1600px]:grid-cols-[minmax(0,1fr)_330px]">
               <div className="min-w-0">
                 <DeutschlandFokusTable items={items} selected={selected?.symbol} onSelect={setSelected} />
               </div>
-              <CompanyNewsPanel items={items} selected={selected} onSelect={setSelected} className="min-[1600px]:sticky min-[1600px]:top-28" />
+              <CompanyNewsPanel items={items} selected={selected} onSelect={setSelected} className="min-[1600px]:h-0 min-[1600px]:min-h-full" />
             </div>
 
             <p className="mt-7 text-center font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#0B2D59]/80" data-testid="deutschland-fokus-provenance">
@@ -139,6 +140,8 @@ const DeutschlandFokus = () => {
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cmp:translate-x-0.5" strokeWidth={2} aria-hidden />
               </Link>
             </div>
+
+            <MarketDevelopments companies={items} />
           </>
         )}
       </div>
