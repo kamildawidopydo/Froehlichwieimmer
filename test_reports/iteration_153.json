@@ -1,0 +1,32 @@
+{
+  "summary": "Tested the dividend-focused company news: the backend focus=dividende filter, the div-news side panel and the div-dev section, plus regressions for the dividend table, Deutschland im Fokus and mobile 390. Everything requested works. Backend 11/11 pytest passed. Live data: 10 items with the dividend focus (8 DE: HEN3x3, VOW3x2, DBK x2, SAP; 2 US: NVDA, AAPL). All 10 have the topic quartalszahlen only. dividenden, sonderdividende, hauptversammlung, rueckkauf, dividendenerhoehung and dividendenkuerzung each have 0 items, so their chips show div-dev-empty. That is expected for the current feeds.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/company-news?focus=dividende", "issue": "False positive: 'Volkswagen Group liefert bis September 6 Millionen Fahrzeuge aus' (Q3 delivery figures, not results) is tagged quartalszahlen because the bare keyword 'q3 ' matches 'Q3 Auslieferungszahlen'. The broad keywords 'prognose'/'guidance'/'geschäftsjahr' could also tag product news."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dividenden im Blick, USA tab at 1920", "issues": ["The US table has only 4 rows (about 370px high). Because the panel is stretched to the table height (h-0 min-h-full), only about 1 news card shows before internal scrolling. With 2 items this looks cramped. Consider a minimum height of about 520px for the panel at >=1600px."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_company_news_dividend_focus.py", "/app/test_reports/pytest/pytest_results_153.xml"],
+  "action_items": [
+    "Optional: tighten the quartalszahlen keywords (e.g. 'q3 results'/'q3 20', 'quartalsmitteilung', 'ergebnisse ... quartal') so delivery news is not tagged",
+    "Optional: give div-news-panel a minimum height when the region table is short (US tab)"
+  ],
+  "critical_code_review_comments": [
+    "TOPIC_KEYWORDS['dividenden'] contains 'aktienrückkauf'/'share buyback', so buyback news shows under the 'Dividenden' chip as well as 'Aktienrückkäufe'. That may be intended but blurs the filter.",
+    "focus=dividende plus a sector category (e.g. technologie) is accepted, but the frontend never sends it. Harmless.",
+    "The 'more' pagination mismatch from iteration 152 (per_company first page vs offset) still applies, but cannot be triggered here because total is 10 or less (no more button)."
+  ],
+  "updated_files": ["/app/backend/tests/test_company_news_dividend_focus.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "none, DB not modified",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Verified at 1920: div-news-panel is next to the table with equal top/bottom (DE and US). The DE panel has 8 items from DE companies only. The US tab panel shows NVIDIA and Apple only, and its select lists 4 US companies. Selecting ALV gives div-news-empty ('keine frei nutzbare Nachrichtenquelle'). Selecting HEN3 gives 3 Henkel items, and resetting brings back 8. div-dev: 10 cards, 3 per row, read link target=_blank to the official URL, no more button. Chips: usa=2 (NVDA, AAPL), deutschland=8, quartalszahlen=10; sonderdividende, dividenden and hauptversammlung are empty. Company select DBK gives 2 cards, NVDA gives 1. Table: 21 DE rows; >=3% gives 12; month 2026-04 gives 6; name_asc puts adidas first; ex_asc puts SIE (13.02) first; the row link goes to /aktien/SIE. Deutschland im Fokus: company-news panel has 20 items, market-dev has 18 cards. Mobile 390: scrollWidth 390, nothing overflows, panel sits below the table. Remove [role=dialog] to dismiss the popup."
+}

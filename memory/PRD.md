@@ -890,3 +890,9 @@ Siehe `/app/memory/test_credentials.md`
 - No free licensed feeds found for the other 15 companies (Allianz/E.ON 403, others JS-only); no licensed analyst ratings; Energie & Dividenden categories currently empty.
 
 
+## 2026-11-24 — Dividenden-Nachrichten
+- company_news: +US feeds NVIDIA, Apple, Microsoft Source, About Amazon, Google Blog (region us); region field; topics dividendenerhoehung/-kuerzung/sonderdividende/hauptversammlung/rueckkauf; quartalszahlen keywords tightened; focus=dividende param; categories deutschland/usa.
+- DividendenBlick: container 1600 at ≥1600, grid table + CompanyNewsPanel (tid div-news, focus dividende, region-linked, min-h 560) + MarketDevelopments (tid div-dev, DIV_CATS) after "Kommende Dividendentermine". CompanyNewsPanel/MarketDevelopments now configurable (tid, heading, extra, cats, title). Tested iteration_153.
+- Only ~10 dividend-relevant items (all quarterly results); no dividend/AGM/buyback announcements in current free feeds.
+
+

@@ -306,7 +306,7 @@ const DividendenBlick = () => {
                 tid="div-news"
                 heading="Aktuelle Dividenden- & Unternehmensnachrichten"
                 emptyText={`Derzeit keine Dividenden-, Ergebnis- oder Hauptversammlungsmeldungen aus den angebundenen offiziellen Quellen (${currentTab?.label || ''}).`}
-                className="min-[1600px]:h-0 min-[1600px]:min-h-full"
+                className="min-[1600px]:h-0 min-[1600px]:min-h-[max(100%,560px)]"
               />
             </div>
 
