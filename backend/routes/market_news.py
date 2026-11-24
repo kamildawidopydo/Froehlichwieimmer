@@ -338,6 +338,21 @@ async def _ensure_fresh() -> Optional[datetime]:
     return last
 
 
+async def _watchdog_loop() -> None:
+    """Server-interner Sicherheits-Takt: prüft alle 5 Min, ob der 15-Min-Abruf fällig ist."""
+    while True:
+        try:
+            await _ensure_fresh()
+        except Exception:  # noqa: BLE001
+            logger.exception("market_news watchdog failed")
+        await asyncio.sleep(300)
+
+
+def start_market_news_watchdog() -> None:
+    asyncio.get_event_loop().create_task(_watchdog_loop())
+
+
+
 @router.on_event("startup")
 async def _warm_market_news():
     _start_refresh()

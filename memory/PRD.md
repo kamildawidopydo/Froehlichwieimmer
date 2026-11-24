@@ -871,4 +871,10 @@ Siehe `/app/memory/test_credentials.md`
 - NOTE: crons.yml has 8 entries; platform schedules only first 5 → portfolio-matcher, monthly-statements, stock-research-analyst-sync are NOT scheduled (pre-existing; user informed).
 
 
+## 2026-11-24 — News-Aktualisierung untersucht
+- Findings: preview pod crontab stale (applied Nov 11): news-fetch-feeds "0 * * * *" pointing to old preview host 8225ae6f… → every dispatch 404 (webhook-cron.log). Reconcile via watcher not converging (platform side). Live essenceinvest.com is old build: /api/market-news = 404.
+- Fix: in-process watchdog (routes/market_news._watchdog_loop, started on startup) checks every 5 min, refreshes when last refresh >15 min → independent of cron/visitors. Verified refresh at startup without request.
+- Recommendation for more news: licensed provider (dpa-AFX / Refinitiv / EODHD / Marketaux paid w/ written commercial approval).
+
+
 

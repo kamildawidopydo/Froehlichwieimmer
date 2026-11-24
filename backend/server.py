@@ -5266,6 +5266,13 @@ async def _alerts_startup() -> None:
 
 
 @app.on_event("startup")
+async def _market_news_watchdog_startup() -> None:
+    from routes.market_news import start_market_news_watchdog
+    start_market_news_watchdog()
+
+
+
+@app.on_event("startup")
 async def _einordnung_startup() -> None:
     try:
         inserted = await _seed_einordnung(db)
