@@ -873,18 +873,39 @@ async def _send_email_via_emergent(
                 json=payload,
             )
         r.raise_for_status()
-        return r.json().get("id")
+        mid = r.json().get("id")
+        await _log_email_event(to, subject, "accepted", http=r.status_code, provider_id=mid)
+        return mid
     except httpx.HTTPStatusError as e:
-        body_txt = ""
+        body_txt, code, msg = "", "", ""
         try:
             body_txt = e.response.text[:400]
+            j = e.response.json()
+            code, msg = j.get("code", ""), j.get("message", "")
         except Exception:
             pass
         logger.error("Email provider %s: %s | body=%s", e.response.status_code, e, body_txt)
+        await _log_email_event(to, subject, "failed", http=e.response.status_code, code=code, message=msg)
+        if code in ("insufficient_credits", "integration_disabled", "daily_limit_reached"):
+            raise HTTPException(status_code=503, detail="E-Mail-Versand ist vorübergehend nicht verfügbar.")
         raise HTTPException(status_code=502, detail=f"E-Mail konnte nicht versendet werden ({e.response.status_code}).")
     except Exception as e:
         logger.error("Email send failed: %s", e)
+        await _log_email_event(to, subject, "failed", message=str(e)[:200])
         raise HTTPException(status_code=502, detail="E-Mail konnte nicht versendet werden.")
+
+
+def _mask_email(addr: str) -> str:
+    local, _, dom = (addr or "").partition("@")
+    return f"{local[:2]}***@{dom}" if dom else "***"
+
+
+async def _log_email_event(to: str, subject: str, status: str, **extra) -> None:
+    try:
+        await db.email_events.insert_one({"at": datetime.now(timezone.utc), "to": _mask_email(to),
+                                          "subject": subject[:160], "status": status, **extra})
+    except Exception:
+        logger.warning("email_events log failed")
 
 
 def _invite_email_html(first_name: str, share_url: str, note: str) -> str:

@@ -323,6 +323,12 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
   }, [heroSnapshots, rangeDays, gesamtvermoegen, netFlowsNow]);
 
   const first = chartData[0];
+  const chartGaps = useMemo(() => chartData.flatMap((r, i) => {
+    const p = chartData[i - 1];
+    if (!p || (Date.parse(r.date) - Date.parse(p.date)) / 86400000 <= 2) return [];
+    const d = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toLocaleDateString('de-DE');
+    return [`${d(p.date, 1)} bis ${d(r.date, -1)}`];
+  }), [chartData]);
   const last = chartData[chartData.length - 1];
   const period = periodChange(first, last);
   const changeAbs = period.absolute;
@@ -736,6 +742,11 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
             {!chartReliable && chartData.length >= 2 && (
               <p className="mt-1 text-center text-[10px] text-bank-text-muted">
                 Chart basiert auf {snapshotCount} Snapshot{snapshotCount === 1 ? '' : 's'} — Verlauf noch nicht repräsentativ
+              </p>
+            )}
+            {chartGaps.length > 0 && (
+              <p className="mt-1 text-center text-[10px] text-bank-text-muted" data-testid="gesamt-chart-gap">
+                Datenlücke ohne gespeicherte Tageswerte: {chartGaps.join(' · ')}
               </p>
             )}
           </div>

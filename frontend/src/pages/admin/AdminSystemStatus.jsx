@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Activity, AlertTriangle, CheckCircle2, Clock, Database, Play, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, CheckCircle2, Clock, Database, Mail, Play, RefreshCw, ShieldCheck } from 'lucide-react';
 import { AdminSubpageLayout, AdminSubpageHeader, AdminSurfaceCard } from '@/components/admin/AdminSubpageChrome';
 import { Button } from '@/components/ui/button';
 import { getApiBase } from '@/lib/apiBase';
@@ -148,6 +148,13 @@ export default function AdminSystemStatus() {
           <Section title="Buchungsprotokoll (Admin-Geldbuchungen)" Icon={Activity} testid="system-bookings">
             <SimpleList testid="system-bookings-list" rows={data.bookings} empty="Noch keine protokollierten Admin-Geldbuchungen."
               cols={[{ k: 'at', l: 'Zeit', f: fmt }, { k: 'admin', l: 'Admin' }, { k: 'customer', l: 'Kunde' }, { k: 'action', l: 'Art' }, { k: 'amount', l: 'Betrag' }, { k: 'before', l: 'Saldo vorher' }, { k: 'after', l: 'Saldo nachher' }]} />
+          </Section>
+          <Section title="E-Mail-Versand" Icon={Mail} testid="system-emails">
+            <p className="mb-3 text-[12.5px] text-bank-text" data-testid="system-emails-summary">
+              Vom Mailanbieter angenommen (24 h): <b>{data.emails?.accepted_24h ?? 0}</b> · Abgelehnt/fehlgeschlagen (24 h): <b>{data.emails?.failed_24h ?? 0}</b>
+            </p>
+            <SimpleList testid="system-emails-list" rows={data.emails?.recent || []} empty="Noch keine E-Mails protokolliert."
+              cols={[{ k: 'at', l: 'Zeit', f: fmt }, { k: 'to', l: 'Empfänger' }, { k: 'subject', l: 'Betreff' }, { k: 'status', l: 'Status', f: (v) => (v === 'accepted' ? 'angenommen' : 'fehlgeschlagen') }, { k: 'http', l: 'HTTP' }, { k: 'code', l: 'Meldung' }]} />
           </Section>
           <Section title="Datensicherungen" Icon={Database} testid="system-backups">
             <SimpleList testid="system-backups-list" rows={data.backups} empty="Keine Sicherungsdateien in /app/backups gefunden."

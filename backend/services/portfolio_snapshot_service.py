@@ -82,6 +82,13 @@ async def create_or_update_daily_snapshot(
     }
 
     # Upsert nach (user_id, snapshot_date) — Idempotenz per Unique-Index.
+    # Eine vollständige Bewertung wird nie durch eine unvollständige (Kursfehler) ersetzt.
+    if not (doc["stocks_valuation_complete"] and doc["bonds_valuation_complete"]):
+        prev = await db[COLLECTION].find_one({"user_id": user_oid, "snapshot_date": today},
+                                             {"stocks_valuation_complete": 1, "bonds_valuation_complete": 1})
+        if prev and prev.get("stocks_valuation_complete") and prev.get("bonds_valuation_complete"):
+            logger.warning("snapshot_kept_complete uid=%s (neue Bewertung unvollständig)", str(user_oid))
+            return doc
     try:
         await db[COLLECTION].update_one(
             {"user_id": user_oid, "snapshot_date": today},

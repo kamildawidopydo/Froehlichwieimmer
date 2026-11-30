@@ -90,16 +90,26 @@ def _site_base(request: Request) -> str:
     return "https://essenceinvest.com"
 
 
-def reset_email_html(name: str, link: str) -> str:
+def reset_email_html(name: str, link: str, purpose: str = "reset") -> str:
     greet = f"Guten Tag {html_escape(name)}," if name else "Guten Tag,"
+    if purpose == "invite":
+        title, intro, cta = ("Ihr Kundenkonto ist eingerichtet",
+                             "für Sie wurde ein Kundenkonto angelegt. Legen Sie über den Knopf Ihr persönliches Passwort fest:",
+                             "Passwort festlegen")
+        note = "Der Link ist 72 Stunden gültig und kann nur einmal verwendet werden. Danach können Sie jederzeit über „Passwort vergessen“ einen neuen Link anfordern."
+    else:
+        title, intro, cta = ("Passwort zurücksetzen",
+                             "Sie haben angefordert, das Passwort für Ihr Kundenkonto zurückzusetzen. Klicken Sie auf den Knopf, um ein neues Passwort festzulegen:",
+                             "Neues Passwort festlegen")
+        note = "Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden. Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren – Ihr Passwort bleibt unverändert."
     return f"""
     <div style="font-family:'Helvetica Neue',Arial,sans-serif;max-width:600px;margin:0 auto;color:#0B1F33;">
-      <div style="background:#0A2540;padding:24px;"><h1 style="color:#fff;font-size:18px;margin:0;">Passwort zurücksetzen</h1></div>
+      <div style="background:#0A2540;padding:24px;"><h1 style="color:#fff;font-size:18px;margin:0;">{title}</h1></div>
       <div style="padding:24px;background:#fff;">
         <p style="font-size:14px;">{greet}</p>
-        <p style="font-size:14px;">Sie haben angefordert, das Passwort für Ihr Kundenkonto zurückzusetzen. Klicken Sie auf den Knopf, um ein neues Passwort festzulegen:</p>
-        <p style="margin:24px 0;"><a href="{link}" style="background:#1F4D3A;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:14px;">Neues Passwort festlegen</a></p>
-        <p style="font-size:13px;color:#6B7C93;">Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden. Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren – Ihr Passwort bleibt unverändert.</p>
+        <p style="font-size:14px;">{intro}</p>
+        <p style="margin:24px 0;"><a href="{link}" style="background:#1F4D3A;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:14px;">{cta}</a></p>
+        <p style="font-size:13px;color:#6B7C93;">{note}</p>
         <p style="font-size:12px;color:#8894a6;margin-top:28px;line-height:1.5;">HX Capital GmbH · Neuer Wall 54 · 20354 Hamburg<br>Amtsgericht Hamburg · Geschäftsführer: Benjamin Tanaphop Goj</p>
       </div>
     </div>
@@ -296,7 +306,7 @@ async def issue_password_link(request: Request, user: dict, purpose: str = "rese
 
     async def _send_reset() -> None:
         try:
-            await _send_email_via_emergent(to=email, subject=subject, html=reset_email_html(user.get("name") or "", link))
+            await _send_email_via_emergent(to=email, subject=subject, html=reset_email_html(user.get("name") or "", link, purpose))
         except Exception as exc:
             logger.warning("password_link email failed: %s", exc)
 
@@ -341,6 +351,7 @@ async def reset_password(request: Request, payload: ResetInput):
     )
     await revoke_sessions(rec["user_id"], "password_reset")
     await log_security_event("password_reset_completed", None, request, user_id=rec["user_id"])
+    _notify_password_changed(await db.users.find_one({"_id": rec["user_id"]}, {"email": 1, "name": 1}))
     return {"status": "ok"}
 
 
@@ -376,6 +387,7 @@ async def force_reset_password(payload: ForceResetInput, response: Response, use
     )
     await revoke_sessions(doc["_id"], "password_changed")
     await log_security_event("password_changed", doc.get("email"), None, user_id=doc["_id"])
+    _notify_password_changed(doc)
     await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
 
@@ -407,8 +419,22 @@ async def change_password(payload: ChangePasswordInput, response: Response, user
     )
     await revoke_sessions(doc["_id"], "password_changed")
     await log_security_event("password_changed", doc.get("email"), None, user_id=doc["_id"])
+    _notify_password_changed(doc)
     await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
+
+
+def _notify_password_changed(doc) -> None:
+    if not doc or not doc.get("email"):
+        return
+    from services.customer_mails import render, send_later
+    send_later(doc["email"], "Ihr Passwort wurde geändert", render(
+        "Ihr Passwort wurde geändert",
+        "Das Passwort für Ihr Kundenkonto wurde soeben geändert. Aus Sicherheitsgründen wurden alle bestehenden Anmeldungen beendet.",
+        [("Konto", doc["email"]), ("Zeitpunkt", datetime.now(timezone.utc).strftime("%d.%m.%Y, %H:%M UTC"))],
+        "Zur Anmeldung", "/login",
+        note="Waren Sie das nicht? Fordern Sie über „Passwort vergessen“ sofort ein neues Passwort an und kontaktieren Sie unseren Kundenservice.",
+    ))
 
 
 async def _reject_weak_privileged(user_id, password: str) -> None:

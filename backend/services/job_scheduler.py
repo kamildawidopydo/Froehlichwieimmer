@@ -79,16 +79,28 @@ async def record_run(db, job: str, source: str, status: str, started: datetime, 
                                   "records": records})
 
 
+MAX_ATTEMPTS = 3
+LEASE = timedelta(minutes=4)
+
+
 async def _acquire(db, job: str, fire: datetime) -> bool:
+    """Atomare Mongo-Lease je Termin. Gleicher Termin erneut nur nach Ablauf der Lease
+    (fehlgeschlagener Versuch), höchstens MAX_ATTEMPTS-mal."""
     now = datetime.now(timezone.utc)
     res = await db.job_locks.update_one(
-        {"_id": job, "$or": [{"fire": {"$lt": fire}}, {"until": {"$lt": now}}]},
-        {"$set": {"fire": fire, "until": now + timedelta(minutes=10), "holder": os.getpid()}},
+        {"_id": job, "fire": {"$lt": fire}},
+        {"$set": {"fire": fire, "until": now + LEASE, "holder": os.getpid(), "attempts": 1}},
+    )
+    if res.modified_count:
+        return True
+    res = await db.job_locks.update_one(
+        {"_id": job, "fire": fire, "until": {"$lt": now}, "attempts": {"$lt": MAX_ATTEMPTS}},
+        {"$set": {"until": now + LEASE, "holder": os.getpid()}, "$inc": {"attempts": 1}},
     )
     if res.modified_count:
         return True
     try:
-        await db.job_locks.insert_one({"_id": job, "fire": fire, "until": now + timedelta(minutes=10), "holder": os.getpid()})
+        await db.job_locks.insert_one({"_id": job, "fire": fire, "until": now + LEASE, "holder": os.getpid(), "attempts": 1})
         return True
     except Exception:  # noqa: BLE001 — Dokument existiert, Termin bereits vergeben
         return False
@@ -131,7 +143,7 @@ async def tick(db) -> None:
     now = datetime.now(timezone.utc)
     for job in load_jobs():
         fire = prev_fire(job, now)
-        if now - fire > timedelta(minutes=10):
+        if now - fire > timedelta(minutes=13):
             continue  # Termin verpasst (z. B. Pod schlief) — nächster regulärer Termin
         ran = await db.job_runs.find_one({"job": job["name"], "status": "ok", "started_at": {"$gte": fire - timedelta(seconds=30)}})
         if ran:

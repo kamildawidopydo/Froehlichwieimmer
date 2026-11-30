@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceArea } from 'recharts';
 import { useDashboardData } from '@/context/DashboardDataContext';
 import { formatEUR } from '@/lib/dashboardFormatters';
 import { CHART_COLORS } from '@/components/dashboard/charts/chartTheme';
@@ -49,6 +49,8 @@ const fmtPct = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2).replace('.', '
 
 const TooltipContent = ({ active, payload, label, metric }) => {
   if (!active || !payload?.length) return null;
+  const p0 = payload[0]?.payload;
+  label = p0?.date ? new Date(p0.date).toLocaleDateString('de-DE') : label;
   const val = Number(payload[0]?.value || 0);
   const meta = METRICS.find((m) => m.key === metric) || METRICS[0];
   const signed = metric !== 'total' && metric !== 'income';
@@ -95,6 +97,11 @@ const PerformanceKpis = ({ perf }) => {
     </div>
   );
 };
+
+const DAY = 86400000;
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
+const fmtDe = (iso) => new Date(iso).toLocaleDateString('de-DE');
 
 const DepotPerformance = () => {
   const { heroSnapshots, gesamtvermoegen, loading, netFlowsNow, portfolioPerformance } = useDashboardData();
@@ -148,15 +155,17 @@ const DepotPerformance = () => {
     const win = activeDays == null ? seriesRaw : filterByRange(seriesRaw, activeDays);
     const b = win[0];
     // Bereinigt: Ein-/Auszahlungen werden je Punkt herausgerechnet (keine Anlage-G/V).
-    return win.map((p) => ({
-      ...p,
-      pct: periodChange(b, p).pct ?? 0,
-      gv: periodChange(b, p).absolute,
-    }));
+    // Zeitachse ist echt proportional; Zeiträume > 2 Tage ohne Snapshot werden grau als Datenlücke markiert.
+    return win.map((p) => ({ ...p, ts: Date.parse(p.date), pct: periodChange(b, p).pct ?? 0, gv: periodChange(b, p).absolute }));
   }, [seriesRaw, activeDays]);
+  const gaps = useMemo(() => series.flatMap((p, i) => {
+    const prev = series[i - 1];
+    return prev && daysBetween(prev.date, p.date) > 2 ? [{ from: prev.date, to: p.date, x1: prev.ts, x2: p.ts }] : [];
+  }), [series]);
+  const points = series;
 
-  const first = series[0];
-  const last = series[series.length - 1];
+  const first = points[0];
+  const last = points[points.length - 1];
   const period = periodChange(first, last);
   const deltaAbs = period.absolute;
   const deltaPct = period.pct ?? 0;
@@ -333,9 +342,12 @@ const DepotPerformance = () => {
                 </defs>
                 <CartesianGrid stroke="rgb(var(--bank-border))" strokeDasharray="2 4" vertical={false} />
                 <XAxis
-                  dataKey="date"
+                  dataKey="ts"
+                  type="number"
+                  scale="time"
+                  domain={['dataMin', 'dataMax']}
                   tick={{ fontSize: 10, fill: 'rgb(var(--bank-text-muted))' }}
-                  tickFormatter={formatDateShort}
+                  tickFormatter={(t) => formatDateShort(new Date(t).toISOString().slice(0, 10))}
                   tickLine={false}
                   axisLine={{ stroke: 'rgb(var(--bank-border))' }}
                   minTickGap={40}
@@ -351,8 +363,11 @@ const DepotPerformance = () => {
                   domain={['auto', 'auto']}
                 />
                 <Tooltip content={<TooltipContent metric={dataKey} />} />
+                {gaps.map((g) => (
+                  <ReferenceArea key={g.from} x1={g.x1} x2={g.x2} fill="rgb(var(--bank-text-muted))" fillOpacity={0.1} strokeOpacity={0} />
+                ))}
                 <Area
-                  type="monotone"
+                  type="linear"
                   dataKey={dataKey}
                   stroke={activeColor}
                   strokeWidth={1.6}
@@ -366,6 +381,11 @@ const DepotPerformance = () => {
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          )}
+          {gaps.length > 0 && (
+            <p className="mt-2 rounded-sm border border-dashed border-bank-border px-3 py-2 text-[11.5px] text-bank-text-muted" data-testid="mein-depot-performance-gap">
+              Datenlücke: {gaps.map((g) => `${fmtDe(addDays(g.from, 1))} bis ${fmtDe(addDays(g.to, -1))}`).join(' · ')}. Für diesen Zeitraum liegen keine gespeicherten Tageswerte vor; der grau hinterlegte Bereich wird nicht geschätzt, die Linie verbindet dort nur die beiden vorhandenen Werte.
+            </p>
           )}
           {dataKey === 'total' && !(metric === 'pl' && windowIncomplete) && (
             <p className="mt-2 text-[11px] text-bank-text-muted" data-testid="mein-depot-performance-legend">

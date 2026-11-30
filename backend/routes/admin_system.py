@@ -98,6 +98,13 @@ async def system_status(_admin: dict = Depends(require_admin)):
                  "before": (a.get("before") or {}).get("balance"), "after": (a.get("after") or {}).get("balance")}
                 async for a in db.audit_log.find({"entity_type": "cash_booking"}).sort("seq", -1).limit(15)]
     critical = [j for j in jobs if j["health"] != "ok"]
+    emails = {
+        "accepted_24h": await db.email_events.count_documents({"status": "accepted", "at": {"$gte": sec_since}}),
+        "failed_24h": await db.email_events.count_documents({"status": "failed", "at": {"$gte": sec_since}}),
+        "recent": [{"at": _iso(e["at"]), "to": e.get("to"), "subject": e.get("subject"), "status": e.get("status"),
+                    "http": e.get("http"), "code": e.get("code") or e.get("message")}
+                   async for e in db.email_events.find({}).sort("at", -1).limit(20)],
+    }
     return {
         "generated_at": now.isoformat(),
         "overall": "error" if any(j["health"] == "error" for j in jobs) else ("warning" if critical else "ok"),
@@ -109,6 +116,7 @@ async def system_status(_admin: dict = Depends(require_admin)):
                      "at": datetime.fromtimestamp(p.stat().st_mtime, timezone.utc).isoformat()} for p in backups[:10]],
         "security": security,
         "bookings": bookings,
+        "emails": emails,
         "scheduler": {"mode": "Plattform-Cron + interner Fallback-Scheduler (Mongo-Lease, keine Doppelläufe)"},
     }
 
