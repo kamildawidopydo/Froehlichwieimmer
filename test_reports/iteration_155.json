@@ -1,0 +1,42 @@
+{
+  "summary": "Iteration 155 retest of the iter154 fixes. Backend: new suite /app/backend/tests/test_iter155_audit_chain.py (12 tests) passes 12/12. The audit-chain class also passed on 2 more runs, so no flakiness was seen. The iter154 suite passes 20/20. Verified: 5 parallel deposits give 5 ledger events and 5 audit entries with seq 1..5, an unbroken prev_hash chain, a head doc matching seq and hash, and exact, distinct before/after balances per booking. verify returns valid=true. Deleting the tail entry gives valid=false with reason 'Kettenkopf stimmt nicht'. Tampering with a middle entry also gives valid=false, and restoring it returns valid=true. The same idempotency key sent 3x in parallel gives exactly 1 inserted, 2 duplicate, 1 ledger event and 1 audit entry. After cleanup verify returns {valid:true, checked:0}. Customers cannot call verify. Frontend: the AdminCashBalances table scrolls inside cash-balances-table-wrap at 390 and 768 px (scrollWidth 779 vs clientWidth 356/718; the page itself does not overflow). The deposit and history buttons are reachable. The confirmation panel wraps a long purpose text with no overflow. Back and Abbrechen close it without booking. AdminUserDetail cash form: window.confirm shows customer, type, amount and purpose; cancelling sends no POST and shows no toast. Dashboard 1J shows -1,48 % / -169,39 € (matches the API year figure, -169.38 / -1.479 %). FAIL: Dashboard 1M still shows 'Zeitraum-Performance erscheint nach mehreren Tages-Snapshots.' and no month figure, although the API month figure is -93.85 € / -0.825 % with base 2026-10-28. 1W behaves the same way. Regression: login/logout for customer and admin work, protected routes redirect to /login after logout, Mein Depot and Kontoauszug render, the Home dividend section renders, and there were no page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "_write_cash_audit", "issue": "The chain head is moved forward BEFORE audit_log.insert_one. If the insert fails or the process crashes between the two steps, the chain stays invalid for good: head seq is one higher than the stored entries, and verify reports 'Einträge fehlen'. A verify call that runs during a write can also report a false invalid. After 50 failed CAS retries the entry is silently skipped, and _audit_cash_booking swallows all exceptions, so a booking can exist with no audit entry."},
+      {"endpoint": "/api/admin/portfolio/cash/adjustment", "issue": "Dead code: the second 'if payload.direction == \"debit\"' block can never run because of the 403 just above it."},
+      {"endpoint": "test hygiene", "issue": "The iter154 test cleanup left the audit_chain_heads doc (seq=1) behind after deleting its own entry, so verify returned valid=false afterwards. I fixed the test file and removed the orphan head doc."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GesamtuebersichtSection (Dashboard 1M/1W)", "issue": "The 1M figure is still hidden. Root cause: chartReliable = historicalCount >= MIN_SNAPSHOTS_FOR_PERIOD_CHANGE (3). For 1M the filtered list is [base 2026-10-28] plus 0 in-window snapshots, so historicalCount = 1 and the 'Zeitraum-Performance erscheint…' placeholder is shown instead of about -93,85 € / -0,82 %. The base logic itself is correct; the reliability gate blocks it.", "selector": "Gesamtübersicht range button '1M'", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "AdminCashBalances confirmation panel", "issues": ["[&_dd]:break-all also splits the email mid-word ('teste r@mester.de'). Use overflow-wrap:anywhere or break-words for normal text and keep break-all only for the purpose field."]},
+      {"screen": "AdminCashBalances history modal", "issues": ["Escape does not close the modal. The X close button has no aria-label or data-testid."]},
+      {"screen": "Dashboard", "issues": ["Range segment buttons (1W/1M/1J) have no data-testid."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter155_audit_chain.py", "/app/backend/tests/test_iter154_audit_fixes.py", "/app/test_reports/pytest/pytest_iter155.xml"],
+  "action_items": [
+    "Dashboard 1M (and 1W): show the period change when a base snapshot before the period start exists. Count the base plus today's row, or use /api/portfolio/performance month directly, instead of requiring 3 snapshots inside the window.",
+    "Audit chain: write the audit_log entry and the head update so that a failure between them cannot leave the chain permanently broken. For example, insert the entry first using a unique index on seq, then CAS the head, or use a transaction. Alert or retry when the audit write fails instead of silently skipping it.",
+    "Minor: avoid break-all on the email in the confirmation panel, close the history modal with Escape and give its X button an aria-label, add data-testids to the range buttons, remove the dead debit branch in admin_adjust_cash, and avoid the double toast (info + success) for duplicate bookings in CashForm."
+  ],
+  "critical_code_review_comments": [
+    "GesamtuebersichtSection.jsx l.297-317: historicalCount includes the injected base snapshot but not the live row. MIN_SNAPSHOTS_FOR_PERIOD_CHANGE=3 therefore hides short ranges whenever snapshots are sparse, which is the case in preview because the cron is stale.",
+    "portfolio.py _write_cash_audit: the order is head update, then entry insert, which is not atomic. Verify sorts by seq, but there is no unique index on audit_log.seq for entity_type cash_booking.",
+    "portfolio.py is 1758 lines and should be split (the cash/audit admin endpoints into their own module).",
+    "AdminCustomerAssetsPanel CashForm: for a duplicate booking, toast.info is followed by FormShell's toast.success, so two toasts appear."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter155_audit_chain.py (new)", "/app/backend/tests/test_iter154_audit_fixes.py (cleanup now removes the audit_chain_heads doc when the chain is empty)"],
+  "success_rate": {"backend": "100% (12/12 iter155 + 20/20 iter154)", "frontend": "83% (5/6 checks; Dashboard 1M failed)"},
+  "test_credentials": "As in /app/memory/test_credentials.md and the briefing. All three accounts worked.",
+  "seed_data_creation": "None kept. Created 0.01 EUR ledger events for tester@mester.de with descriptions TEST_iter155_par_<run>_0..4 and TEST_iter155_idem_<run> (3 runs), plus TEST_iter154_api_<run> from the iter154 rerun. All of them, their audit_log cash_booking entries and the audit_chain_heads doc were deleted by description/ID. Final state: 0 cash_booking audit entries, 0 head docs, verify returns {valid:true, checked:0}, tester balance 300.00 EUR. Three pre-existing 'TEST_iter70 Einzahlung' ledger events from 2026-10-27 were left untouched because they are not mine. No booking was made through the UI: the confirm dialogs were cancelled.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest serially: python3 -m pytest -c /dev/null --rootdir=/app/backend tests/test_iter155_audit_chain.py. The module teardown deletes its own ledger events and audit entries, and deletes the head doc if the chain is empty. To bypass the welcome gate, set localStorage kapitalmitte_visitor_profile and kapitalmitte_cookie_consent via add_init_script. The history modal on /admin/cash-balances must be closed with the 'Schliessen' button, not Escape. Logout: topbar-user-menu-btn -> admin-logout-btn (customer topbar too). Demo performance: month -93.85 (base 2026-10-28), year -169.38 / -1.479 %.",
+  "rca of the issue": "Dashboard 1M: snapshots stop at 2026-10-28 (stale preview cron). With rangeDays=30 the window starts 2026-10-31, so the only snapshot used is the base from 2026-10-28 and historicalCount=1. chartReliable needs 3, so the KPI placeholder replaces the figure even though periodChange(base, today) would give -93.85 €, matching the API. To reproduce: log in as demo.kunde, open /dashboard/uebersicht and click 1M. Fix: base the gate on whether a base exists, not on the snapshot count, or use the backend performance.month value."
+}

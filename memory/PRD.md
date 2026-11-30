@@ -1,3 +1,6 @@
+# Hinweis (2026-11-30): Neue Einträge stehen in memory/CHANGELOG.md, das Backlog in memory/ROADMAP.md, der Prüfbericht in memory/PRUEFBERICHT_2026-11-30.md.
+
+
 ## Update 2026-10-30 – Phase 1 Schritt 1–4: Professionelle Depotübersicht (NUR Vorschau)
 - Neu auf /dashboard/mein-depot (unter KPI-Rail, bestehende Sektionen unverändert): components/mein-depot/DepotProSection.jsx (6 KPIs, Filter Alle/Aktien/IPO/Anleihen/Gewinner/Verlierer, Suche, Sortierung, Desktop-Tabelle + Mobile-Karten), DepotPositionRow.jsx (Sparkline 30T, Kaufen/Verkaufen → /dashboard/aktien/SYM?side=buy|sell), DepotAnalyseDialog.jsx (Aufteilung, Top 5, Gewinner/Verlierer, IPO getrennt, Gewichtung), lib/depotRows.js, hooks/useDepotSparklines.js.
 - Backend: GET /api/stocks/sparklines (gebündelt, EUR, nutzt History-Cache); create_order blockt Verkauf/Kauf nicht börsennotierter IPO-Beteiligungen (409) vor allen anderen Prüfungen.

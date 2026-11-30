@@ -47,6 +47,8 @@ def _cleanup(mdb):
     if ids:
         mdb.audit_log.delete_many({"entity_type": "cash_booking", "after.ledger_event_id": {"$in": ids}})
         mdb.cash_ledger.delete_many({"_id": {"$in": [e["_id"] for e in led]}})
+    if mdb.audit_log.count_documents({"entity_type": "cash_booking"}) == 0:
+        mdb.audit_chain_heads.delete_one({"_id": "cash_booking"})
     if CREATED["docs"]:
         mdb.storage_files.delete_many({"_id": {"$in": CREATED["docs"]}, "subject_id": TESTER_ID})
 

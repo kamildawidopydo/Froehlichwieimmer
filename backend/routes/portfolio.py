@@ -693,27 +693,30 @@ async def _write_cash_audit(admin: dict, target_user_id: str, event: dict, befor
         "changed_by": admin.get("email"),
         "changed_by_id": str(admin.get("id") or ""),
     }
-    try:
-        await db.audit_chain_heads.insert_one({"_id": "cash_booking", "seq": 0, "hash": "GENESIS", "updated_at": now})
-    except Exception:  # noqa: BLE001 — Kettenkopf existiert bereits
-        pass
-    for _ in range(50):
-        head = await db.audit_chain_heads.find_one({"_id": "cash_booking"})
-        entry.update({"seq": head["seq"] + 1, "prev_hash": head["hash"]})
+    await db.audit_log.create_index([("seq", 1)], unique=True, name="cash_booking_seq_unique",
+                                    partialFilterExpression={"entity_type": "cash_booking"})
+    for attempt in range(50):
+        last = await db.audit_log.find_one({"entity_type": "cash_booking"}, sort=[("seq", -1)])
+        entry.update({"seq": (last or {}).get("seq", 0) + 1, "prev_hash": (last or {}).get("chain_hash") or "GENESIS"})
         entry.pop("chain_hash", None)
         material = json.dumps(entry, default=str, sort_keys=True)
         entry["chain_hash"] = hashlib.sha256(material.encode()).hexdigest()
-        res = await db.audit_chain_heads.update_one(
-            {"_id": "cash_booking", "seq": head["seq"]},
-            {"$set": {"seq": entry["seq"], "hash": entry["chain_hash"], "updated_at": now}},
-        )
-        if res.modified_count:
+        try:
+            await db.audit_log.insert_one({**entry, "_id": ObjectId()})
             break
-        await asyncio.sleep(0.02)
+        except DuplicateKeyError:
+            await asyncio.sleep(0.01 * (attempt + 1))
     else:
-        logging.getLogger(__name__).error("cash audit: chain head contention, entry for ledger %s not written", event.get("id"))
-        return
-    await db.audit_log.insert_one({**entry, "_id": ObjectId()})
+        raise RuntimeError(f"cash audit: Protokolleintrag für Buchung {event.get('id')} nicht geschrieben")
+    # Kettenkopf als externer Anker gegen das Entfernen der neuesten Einträge.
+    try:
+        await db.audit_chain_heads.update_one(
+            {"_id": "cash_booking", "seq": {"$lt": entry["seq"]}},
+            {"$set": {"seq": entry["seq"], "hash": entry["chain_hash"], "updated_at": now}},
+            upsert=True,
+        )
+    except DuplicateKeyError:
+        pass  # ein neuerer Eintrag hat den Kopf bereits weitergeschoben
 
 
 @admin_router.get("/cash/audit/verify")
@@ -721,7 +724,7 @@ async def admin_verify_cash_audit(_admin: dict = Depends(require_admin)):
     """Prüft die Hash-Kette des Geldbuchungs-Protokolls auf nachträgliche Änderungen."""
     import hashlib
     import json
-    prev_hash, count = "GENESIS", 0
+    prev_hash, count, hashes = "GENESIS", 0, {0: "GENESIS"}
     async for r in db.audit_log.find({"entity_type": "cash_booking"}).sort([("seq", 1), ("changed_at", 1)]):
         stored = r.pop("chain_hash", None)
         r.pop("_id", None)
@@ -731,8 +734,10 @@ async def admin_verify_cash_audit(_admin: dict = Depends(require_admin)):
         if r.get("prev_hash") != prev_hash or calc != stored:
             return {"valid": False, "checked": count, "broken_at": r.get("changed_at")}
         prev_hash, count = stored, count + 1
+        hashes[count] = stored
     head = await db.audit_chain_heads.find_one({"_id": "cash_booking"}) or {"seq": 0, "hash": "GENESIS"}
-    if head["seq"] != count or head["hash"] != prev_hash:
+    # Kopf darf nach einem Absturz höchstens hinterherhinken, nie fehlende Einträge anzeigen.
+    if head["seq"] > count or hashes.get(head["seq"]) != head["hash"]:
         return {"valid": False, "checked": count, "reason": "Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)"}
     return {"valid": True, "checked": count}
 
@@ -805,14 +810,6 @@ async def admin_adjust_cash(
     await _resolve_target_user(payload.user_id)
     if payload.direction == "debit":
         raise HTTPException(status_code=403, detail="Belastungen sind nur über freigegebene Auszahlungsanträge des Kunden möglich")
-    if payload.direction == "debit":
-        cash = await get_cash_summary(db, {"id": payload.user_id})
-        try:
-            too_much = Decimal(payload.amount) > Decimal(cash["available"])
-        except Exception:
-            raise HTTPException(status_code=400, detail="ungültiger Betrag")
-        if too_much:
-            raise HTTPException(status_code=400, detail=f"Belastung übersteigt das verfügbare Guthaben ({cash['available']} €)")
     before = await get_cash_summary(db, {"id": payload.user_id})
     try:
         result = await create_cash_event(

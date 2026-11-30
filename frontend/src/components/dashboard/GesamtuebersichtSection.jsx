@@ -280,6 +280,7 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
       String(a.snapshot_date).localeCompare(String(b.snapshot_date)),
     );
     let filtered = snaps;
+    let hasBase = false;
     if (rangeDays < 9999) {
       const from = new Date();
       if (rangeDays === -1) {
@@ -292,7 +293,10 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
       const before = snaps.filter((s) => String(s.snapshot_date) < fromKey);
       filtered = snaps.filter((s) => String(s.snapshot_date) >= fromKey);
       // Basis = letzter Bewertungstag vor Zeitraumbeginn (wie /api/portfolio/performance).
-      if (before.length) filtered = [before[before.length - 1], ...filtered];
+      if (before.length) {
+        filtered = [before[before.length - 1], ...filtered];
+        hasBase = true;
+      }
     }
     const historicalCount = filtered.length;
     const rows = filtered.map(snapshotRow);
@@ -314,7 +318,7 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
     return {
       chartData: enriched,
       snapshotCount: historicalCount,
-      chartReliable: historicalCount >= MIN_SNAPSHOTS_FOR_PERIOD_CHANGE,
+      chartReliable: hasBase || historicalCount >= MIN_SNAPSHOTS_FOR_PERIOD_CHANGE,
     };
   }, [heroSnapshots, rangeDays, gesamtvermoegen, netFlowsNow]);
 

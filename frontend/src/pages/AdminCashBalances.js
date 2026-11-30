@@ -335,7 +335,7 @@ const AdminCashBalances = () => {
               {confirming ? (
                 <div className="space-y-3 rounded-lg border border-bank-border bg-bank-border/10 p-4 text-sm" data-testid="cash-booking-confirm">
                   <p className="font-semibold text-bank-text">Bitte Buchung prüfen und bestätigen</p>
-                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 [&_dd]:break-all">
+                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 [&_dd]:[overflow-wrap:anywhere]">
                     <dt className="text-bank-text-muted">Kunde</dt>
                     <dd className="font-medium text-bank-text" data-testid="cash-confirm-customer">{`${txModal.first_name || ''} ${txModal.last_name || ''}`.trim() || txModal.email} · {txModal.email}</dd>
                     <dt className="text-bank-text-muted">Buchungsart</dt>
@@ -426,7 +426,7 @@ const AdminCashBalances = () => {
                   {`${historyModal.first_name || ''} ${historyModal.last_name || ''}`.trim()} · Saldo: {formatEUR(historyModal.cash_balance)}
                 </p>
               </div>
-              <button onClick={closeHistory} className="p-1.5 hover:bg-bank-border/15 rounded-lg">
+              <button onClick={closeHistory} className="p-1.5 hover:bg-bank-border/15 rounded-lg" aria-label="Verlauf schließen" data-testid="cash-history-close">
                 <X size={20} className="text-bank-text-muted" />
               </button>
             </div>
