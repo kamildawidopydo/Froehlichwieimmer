@@ -260,7 +260,8 @@ const AdminCashBalances = () => {
               <p className="text-sm">Keine Benutzer gefunden.</p>
             </div>
           ) : (
-            <table className="w-full">
+            <div className="overflow-x-auto" data-testid="cash-balances-table-wrap">
+            <table className="w-full min-w-[640px]">
               <thead className={adminTheadClass}>
                 <tr>
                   <th className="text-left py-3 px-4 text-sm font-semibold text-bank-text-muted">Benutzer</th>
@@ -288,6 +289,7 @@ const AdminCashBalances = () => {
                         <div className="flex items-center gap-2 justify-end">
                           <button
                             onClick={() => openTxModal(u, 'deposit')}
+                            data-testid={`cash-deposit-btn-${u.id}`}
                             className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium hover:bg-emerald-100 transition-colors"
                             title="Gutschrift"
                           >
@@ -295,6 +297,7 @@ const AdminCashBalances = () => {
                           </button>
                           <button
                             onClick={() => openHistory(u)}
+                            data-testid={`cash-history-btn-${u.id}`}
                             className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md bg-white text-bank-text-muted border border-bank-border text-xs font-medium hover:bg-bank-bg transition-colors"
                             title="Verlauf anzeigen"
                           >
@@ -307,6 +310,7 @@ const AdminCashBalances = () => {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </AdminSurfaceCard>
     </AdminSubpageLayout>
@@ -331,7 +335,7 @@ const AdminCashBalances = () => {
               {confirming ? (
                 <div className="space-y-3 rounded-lg border border-bank-border bg-bank-border/10 p-4 text-sm" data-testid="cash-booking-confirm">
                   <p className="font-semibold text-bank-text">Bitte Buchung prüfen und bestätigen</p>
-                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 [&_dd]:break-all">
                     <dt className="text-bank-text-muted">Kunde</dt>
                     <dd className="font-medium text-bank-text" data-testid="cash-confirm-customer">{`${txModal.first_name || ''} ${txModal.last_name || ''}`.trim() || txModal.email} · {txModal.email}</dd>
                     <dt className="text-bank-text-muted">Buchungsart</dt>

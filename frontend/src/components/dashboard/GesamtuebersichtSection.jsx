@@ -289,7 +289,10 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
         from.setDate(from.getDate() - rangeDays);
       }
       const fromKey = from.toISOString().slice(0, 10);
+      const before = snaps.filter((s) => String(s.snapshot_date) < fromKey);
       filtered = snaps.filter((s) => String(s.snapshot_date) >= fromKey);
+      // Basis = letzter Bewertungstag vor Zeitraumbeginn (wie /api/portfolio/performance).
+      if (before.length) filtered = [before[before.length - 1], ...filtered];
     }
     const historicalCount = filtered.length;
     const rows = filtered.map(snapshotRow);

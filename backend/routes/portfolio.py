@@ -29,6 +29,7 @@ Performance.
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -595,14 +596,13 @@ async def _snapshots_out(uid: ObjectId, docs: list) -> list:
 @router.get("/performance")
 async def get_performance(user: dict = Depends(get_current_user)):
     """Tages-, Monats- (MTD) und Jahresperformance (YTD) ohne Ein-/Auszahlungen."""
-    from datetime import date
     from services.portfolio_state import period_change
     uid = _oid(user)
     state = await compute_portfolio_state(db, uid)
     docs = await db.portfolio_snapshots.find(
         {"$or": [{"user_id": uid}, {"user_id": str(uid)}]}).sort("snapshot_date", 1).to_list(2000)
     snaps = await _snapshots_out(uid, docs)
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     v1, f1 = state["total_value"], state["net_flows_cum"]
 
     def _period(start_iso: str) -> dict:
@@ -657,12 +657,27 @@ class AdminCashAdjustmentIn(BaseModel):
 
 
 async def _audit_cash_booking(admin: dict, target_user_id: str, event: dict, before: dict) -> None:
+    try:
+        await _write_cash_audit(admin, target_user_id, event, before)
+    except Exception:  # noqa: BLE001 — Buchung ist erfolgt; fehlender Protokolleintrag wird laut geloggt
+        logging.getLogger(__name__).exception("cash audit write failed for ledger %s", event.get("id"))
+
+
+async def _write_cash_audit(admin: dict, target_user_id: str, event: dict, before: dict) -> None:
     """Hash-verkettetes Protokoll jeder Admin-Geldbuchung (Änderung eines Eintrags bricht die Kette)."""
     import hashlib
     import json
     after = await get_cash_summary(db, {"id": target_user_id})
+    # Saldo exakt vor/nach DIESER Buchung aus dem Ledger (unabhängig von parallelen Buchungen).
+    uid_or = {"$or": [{"user_id": ObjectId(target_user_id)}, {"user_id": target_user_id}]}
+    bal = Decimal("0")
+    async for r in db.cash_ledger.find({**uid_or, "status": "settled", "_id": {"$lt": ObjectId(event["id"])}}, {"amount": 1, "direction": 1}):
+        amt = Decimal(str(r["amount"].to_decimal() if hasattr(r["amount"], "to_decimal") else r["amount"]))
+        bal += amt if r.get("direction") == "credit" else -amt
+    delta = Decimal(str(event.get("amount") or "0")) * (1 if event.get("direction") == "credit" else -1)
+    before = {"balance": f"{bal:.2f}", "available": before["available"]}
+    after = {**after, "balance": f"{bal + delta:.2f}"}
     target = await db.users.find_one({"_id": ObjectId(target_user_id)}, {"email": 1, "name": 1, "first_name": 1, "last_name": 1})
-    prev = await db.audit_log.find_one({"entity_type": "cash_booking"}, sort=[("changed_at", -1), ("_id", -1)])
     now = datetime.now(timezone.utc)
     now = now.replace(microsecond=now.microsecond // 1000 * 1000)
     entry = {
@@ -677,11 +692,28 @@ async def _audit_cash_booking(admin: dict, target_user_id: str, event: dict, bef
         "changed_at": now,
         "changed_by": admin.get("email"),
         "changed_by_id": str(admin.get("id") or ""),
-        "prev_hash": (prev or {}).get("chain_hash") or "GENESIS",
     }
-    material = json.dumps({k: v for k, v in entry.items()}, default=str, sort_keys=True)
-    entry["chain_hash"] = hashlib.sha256(material.encode()).hexdigest()
-    await db.audit_log.insert_one(entry)
+    try:
+        await db.audit_chain_heads.insert_one({"_id": "cash_booking", "seq": 0, "hash": "GENESIS", "updated_at": now})
+    except Exception:  # noqa: BLE001 — Kettenkopf existiert bereits
+        pass
+    for _ in range(50):
+        head = await db.audit_chain_heads.find_one({"_id": "cash_booking"})
+        entry.update({"seq": head["seq"] + 1, "prev_hash": head["hash"]})
+        entry.pop("chain_hash", None)
+        material = json.dumps(entry, default=str, sort_keys=True)
+        entry["chain_hash"] = hashlib.sha256(material.encode()).hexdigest()
+        res = await db.audit_chain_heads.update_one(
+            {"_id": "cash_booking", "seq": head["seq"]},
+            {"$set": {"seq": entry["seq"], "hash": entry["chain_hash"], "updated_at": now}},
+        )
+        if res.modified_count:
+            break
+        await asyncio.sleep(0.02)
+    else:
+        logging.getLogger(__name__).error("cash audit: chain head contention, entry for ledger %s not written", event.get("id"))
+        return
+    await db.audit_log.insert_one({**entry, "_id": ObjectId()})
 
 
 @admin_router.get("/cash/audit/verify")
@@ -690,7 +722,7 @@ async def admin_verify_cash_audit(_admin: dict = Depends(require_admin)):
     import hashlib
     import json
     prev_hash, count = "GENESIS", 0
-    async for r in db.audit_log.find({"entity_type": "cash_booking"}).sort([("changed_at", 1), ("_id", 1)]):
+    async for r in db.audit_log.find({"entity_type": "cash_booking"}).sort([("seq", 1), ("changed_at", 1)]):
         stored = r.pop("chain_hash", None)
         r.pop("_id", None)
         if r.get("changed_at") and r["changed_at"].tzinfo is None:
@@ -699,6 +731,9 @@ async def admin_verify_cash_audit(_admin: dict = Depends(require_admin)):
         if r.get("prev_hash") != prev_hash or calc != stored:
             return {"valid": False, "checked": count, "broken_at": r.get("changed_at")}
         prev_hash, count = stored, count + 1
+    head = await db.audit_chain_heads.find_one({"_id": "cash_booking"}) or {"seq": 0, "hash": "GENESIS"}
+    if head["seq"] != count or head["hash"] != prev_hash:
+        return {"valid": False, "checked": count, "reason": "Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)"}
     return {"valid": True, "checked": count}
 
 

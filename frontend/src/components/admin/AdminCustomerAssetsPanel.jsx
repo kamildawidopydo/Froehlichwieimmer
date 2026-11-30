@@ -125,6 +125,7 @@ const CashForm = ({ userId, onDone, customerLabel }) => {
     );
     if (!ok) throw Object.assign(new Error('cancelled'), { cancelled: true });
     const res = await axios.post(apiUrl('/api/admin/portfolio/cash/deposit'), { user_id: userId, amount: String(f.amount), description: text, idempotency_key: key }, opts);
+    if (res?.data?.status === 'duplicate') toast.info('Diese Buchung war bereits gespeichert — keine Doppelbuchung.');
     setKey(idem());
     setF({ amount: '', text: '' });
     return res;

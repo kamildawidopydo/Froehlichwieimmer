@@ -16,7 +16,7 @@ exakt dieselben Regeln:
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from bson import ObjectId
@@ -192,7 +192,7 @@ async def compute_portfolio_state(db, user_oid: ObjectId) -> dict:
         "profit_loss_pct": round(profit_loss / invested * 100, 4) if invested > 0 else 0.0,
         "day_change": round(day_change, 2),
         "day_change_pct": round(day_change / prev_total * 100, 4) if prev_total > 0 else 0.0,
-        "net_flows_cum": cum_flows(flows, date.today().isoformat()),
+        "net_flows_cum": cum_flows(flows, datetime.now(timezone.utc).date().isoformat()),
     }
 
 
