@@ -6101,9 +6101,13 @@ async def _cron_run_logger(request: Request, call_next):
     started = datetime.now(timezone.utc)
     t0 = time.monotonic()
     response = await call_next(request)
+    if response.status_code in (401, 403):
+        return response  # nicht authentisierte Aufrufe sind keine Prozessläufe
     job = job_for_path(path) or path.rsplit("/", 1)[-1]
+    client_host = request.client.host if request.client else ""
+    source = (request.headers.get(INTERNAL_HEADER) if client_host in ("127.0.0.1", "::1") else None) or "platform"
     try:
-        await record_run(db, job, request.headers.get(INTERNAL_HEADER) or "platform",
+        await record_run(db, job, source,
                          "ok" if response.status_code < 400 else "error", started,
                          int((time.monotonic() - t0) * 1000), response.status_code,
                          None if response.status_code < 400 else f"HTTP {response.status_code}")

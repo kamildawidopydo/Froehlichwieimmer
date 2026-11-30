@@ -562,6 +562,8 @@ async def admin_team_create(body: TeamIn, request: Request, _a: dict = Depends(r
 @router.delete("/admin/team/{user_id}")
 async def admin_team_delete(user_id: str, _a: dict = Depends(require_admin)):
     res = await db.users.delete_one({"_id": _oid(user_id), "role": "recruiting"})
+    if res.deleted_count:
+        await db.password_reset_tokens.delete_many({"user_id": _oid(user_id)})
     if not res.deleted_count:
         raise HTTPException(status_code=404, detail="Recruiting-Konto nicht gefunden")
     return {"deleted": True}

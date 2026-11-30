@@ -21,7 +21,7 @@ const HEALTH = {
 const Badge = ({ status, testid }) => {
   const h = HEALTH[status] || HEALTH.unknown;
   return (
-    <span data-testid={testid} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold', h.cls)}>
+    <span data-testid={testid} className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold', h.cls)}>
       <h.Icon size={12} /> {h.label}
     </span>
   );

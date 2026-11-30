@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="10" failures="2" skipped="0" tests="28" time="21.443" timestamp="2026-11-30T19:12:41.165033+00:00" hostname="agent-env-5b8c495d-3448-4c80-8647-0a03a4d616b1"><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[qa.admin@kapital-direkt24.de]" time="1.446" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[tester@mester.de]" time="1.145" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[demo.kunde@kapital-direkt24.de]" time="1.150" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_bcrypt_rehash" time="0.949" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_invite_reset_delete" time="0.620" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_delete_demo_blocked" time="0.085" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_recruiting_team_create_no_password" time="0.204" /><testcase classname="tests.test_iter156_security_income_system.TestResetFlow" name="test_reset_single_use_expiry_sessions" time="5.093" /><testcase classname="tests.test_iter156_security_income_system.TestResetFlow" name="test_change_password_and_logout" time="0.857" /><testcase classname="tests.test_iter156_security_income_system.TestIncomeTypes" name="test_income_types" time="0.873" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_customer_forbidden" time="0.160" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_status_and_security_log" time="0.218" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_manual_run_409" time="6.188" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_no_duplicate_slots" time="0.062" /><testcase classname="tests.test_iter156_security_income_system.TestRegressionDocs" name="test_statement_pdf" time="0.261" /><testcase classname="tests.test_iter156_security_income_system.TestRegressionDocs" name="test_document_upload_download" time="1.112" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_parallel_5_deposits_chain" time="0.183"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_verify_valid" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_same_key_3x_parallel" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_tail_delete_detected" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_middle_tamper_detected" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_cleanup_then_verify_empty" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_verify_requires_admin" time="0.242"><failure message="AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_iter155_audit_chain.py:164: in test_verify_requires_admin
+    s = _login(*TESTER)
+        ^^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter155_audit_chain.TestPerformance" name="test_month_year_values" time="0.142"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:63: in demo
+    return _login(*DEMO)
+           ^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_customer_login_logout" time="0.136"><failure message="AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code">tests/test_iter155_audit_chain.py:183: in test_customer_login_logout
+    s = _login(*TESTER)
+        ^^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_admin_me" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_statements" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:63: in demo
+    return _login(*DEMO)
+           ^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_tester_balance_restored" time="0.000"><error message="failed on setup with &quot;AssertionError: {&quot;detail&quot;:&quot;Ungültige Anmeldedaten.&quot;}&#10;assert 401 == 200&#10; +  where 401 = &lt;Response [401]&gt;.status_code&quot;">tests/test_iter155_audit_chain.py:58: in admin
+    return _login(*ADMIN)
+           ^^^^^^^^^^^^^^
+tests/test_iter155_audit_chain.py:29: in _login
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Ungültige Anmeldedaten."}
+E   assert 401 == 200
+E    +  where 401 = &lt;Response [401]&gt;.status_code</error></testcase></testsuite></testsuites>

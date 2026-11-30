@@ -325,6 +325,11 @@ async def reset_password(request: Request, payload: ResetInput):
     await _reject_weak_privileged(rec["user_id"], payload.password)
     new_hash = hash_password(payload.password)
     now = datetime.now(timezone.utc)
+    # Atomar einlösen: nur eine von parallelen Anfragen kann den Token verbrauchen.
+    claimed = await db.password_reset_tokens.find_one_and_update(
+        {"_id": rec["_id"], "used": False}, {"$set": {"used": True, "used_at": now}})
+    if not claimed:
+        raise HTTPException(status_code=400, detail="Token bereits verwendet.")
     await db.users.update_one(
         {"_id": rec["user_id"]},
         {"$set": {
@@ -333,10 +338,6 @@ async def reset_password(request: Request, payload: ResetInput):
             "must_change_password": False,
             "verified": True,
         }},
-    )
-    await db.password_reset_tokens.update_one(
-        {"_id": rec["_id"]},
-        {"$set": {"used": True, "used_at": now}},
     )
     await revoke_sessions(rec["user_id"], "password_reset")
     await log_security_event("password_reset_completed", None, request, user_id=rec["user_id"])

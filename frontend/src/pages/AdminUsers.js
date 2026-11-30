@@ -139,7 +139,7 @@ const AdminUsers = () => {
               Neuen Benutzer anlegen
             </h2>
             <p className="mt-2 max-w-xl text-[12.5px] leading-snug text-white/75">
-              Der Kunde erhält automatisch eine E-Mail mit seinen Zugangsdaten und einem vorläufigen Passwort. Bei der ersten Anmeldung legt er ein eigenes Passwort fest.
+              Der Kunde erhält automatisch eine E-Mail mit einem Einladungslink (72 Stunden gültig) und legt sein Passwort selbst fest. Administratoren sehen nie ein Passwort.
             </p>
             <form onSubmit={handleCreateUser} className="mt-4 flex flex-col gap-2" data-testid="admin-users-create-form">
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">

@@ -283,7 +283,7 @@ const DepotPerformance = () => {
               role="tablist"
               aria-label="Metrik"
               data-testid="mein-depot-performance-metric"
-              className="inline-flex gap-1 rounded-sm border border-bank-border bg-white p-1"
+              className="flex max-w-full flex-wrap gap-1 rounded-sm border border-bank-border bg-white p-1"
             >
               {METRICS.map((m) => {
                 const active = metric === m.key;
@@ -299,7 +299,7 @@ const DepotPerformance = () => {
                     data-testid={`mein-depot-metric-${m.key}`}
                     onClick={() => !disabled && setMetric(m.key)}
                     className={cn(
-                      'min-h-[32px] rounded-sm px-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bank-gold',
+                      'min-h-[32px] whitespace-nowrap rounded-sm px-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bank-gold',
                       active ? 'bg-bank-text text-white' : disabled ? 'cursor-not-allowed text-bank-text-muted/40' : 'text-bank-text-muted hover:bg-bank-bg hover:text-bank-text',
                     )}
                   >
@@ -331,17 +331,17 @@ const DepotPerformance = () => {
                     <stop offset="100%" stopColor={activeColor} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="var(--bank-border)" strokeDasharray="2 4" vertical={false} />
+                <CartesianGrid stroke="rgb(var(--bank-border))" strokeDasharray="2 4" vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: 'var(--bank-text-muted)' }}
+                  tick={{ fontSize: 10, fill: 'rgb(var(--bank-text-muted))' }}
                   tickFormatter={formatDateShort}
                   tickLine={false}
-                  axisLine={{ stroke: 'var(--bank-border)' }}
+                  axisLine={{ stroke: 'rgb(var(--bank-border))' }}
                   minTickGap={40}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: 'var(--bank-text-muted)' }}
+                  tick={{ fontSize: 10, fill: 'rgb(var(--bank-text-muted))' }}
                   tickFormatter={(v) =>
                     metric === 'pct' ? `${Number(v).toFixed(1).replace('.', ',')} %` : Number(v).toLocaleString('de-DE', { maximumFractionDigits: 0 })
                   }
@@ -361,13 +361,13 @@ const DepotPerformance = () => {
                   isAnimationActive
                 />
                 {dataKey === 'total' && (
-                  <Area type="stepAfter" dataKey="flows" stroke="var(--bank-text-muted)" strokeDasharray="4 4" strokeWidth={1.2} fill="none" dot={false} name="Eingezahltes Kapital" />
+                  <Area type="stepAfter" dataKey="flows" stroke="rgb(var(--bank-text-muted))" strokeDasharray="4 4" strokeWidth={1.4} fill="none" dot={false} name="Eingezahltes Kapital" />
                 )}
               </AreaChart>
             </ResponsiveContainer>
           </div>
           )}
-          {dataKey === 'total' && (
+          {dataKey === 'total' && !(metric === 'pl' && windowIncomplete) && (
             <p className="mt-2 text-[11px] text-bank-text-muted" data-testid="mein-depot-performance-legend">
               Durchgezogen: tatsächlicher Depotwert · gestrichelt: eingezahltes Kapital (Einzahlungen − Auszahlungen). Der Abstand ist die Anlage-Wertentwicklung.
             </p>

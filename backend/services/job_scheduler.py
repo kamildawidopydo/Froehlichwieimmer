@@ -133,9 +133,9 @@ async def tick(db) -> None:
         fire = prev_fire(job, now)
         if now - fire > timedelta(minutes=10):
             continue  # Termin verpasst (z. B. Pod schlief) — nächster regulärer Termin
-        ran = await db.job_runs.find_one({"job": job["name"], "started_at": {"$gte": fire - timedelta(seconds=30)}})
+        ran = await db.job_runs.find_one({"job": job["name"], "status": "ok", "started_at": {"$gte": fire - timedelta(seconds=30)}})
         if ran:
-            continue  # Plattform-Cron (oder anderer Prozess) hat diesen Termin bereits ausgeführt
+            continue  # Termin bereits erfolgreich ausgeführt (Plattform-Cron, anderer Prozess oder manueller Lauf)
         if now - fire < timedelta(seconds=90):
             continue  # Plattform-Cron Vorrang lassen
         if await _acquire(db, job["name"], fire):

@@ -899,3 +899,7 @@ Siehe `/app/memory/test_credentials.md`
 - Only ~10 dividend-relevant items (all quarterly results); no dividend/AGM/buyback announcements in current free feeds.
 
 
+
+## Ab 2026-11-30
+Neue Einträge stehen in CHANGELOG.md, der Backlog in ROADMAP.md, die Prüfberichte in PRUEFBERICHT_2026-11-30.md und PRUEFBERICHT_RUNDE2_2026-11-30.md.
+

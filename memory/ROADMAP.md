@@ -1,15 +1,14 @@
-# ROADMAP (Stand 2026-11-30)
+# ROADMAP (Stand 2026-11-30, nach Runde 2)
 
 ## P0
-- Vorschau-Cron zeigt auf eine alte URL und läuft stündlich (Plattform). Nach der Veröffentlichung prüfen, ob die Live-Crons alle 15 Min laufen.
-- Admin-Passwörter rotieren (Inhaber-Admin nur 9 Zeichen), Klartext-Passwörter aus Dateien entfernen (Entscheidung des Inhabers).
+- Nach der Freigabe zum Veröffentlichen: Live-Testplan für die Crons ausführen (Systemstatus: Quelle „platform“, ein Lauf je Termin).
+- Inhaber-Admin-Passwort ändern; Seed-Passwörter (ADMIN_PASSWORD, ADMIN_EXTRAS, TEST_CUSTOMER_PASSWORD) in die Plattform-Secrets verschieben und rotieren.
 
 ## P1
-- Eigene Buchungstypen für Zinsen und Dividenden (interest/dividend), damit sie als Ertrag zählen. Braucht Freigabe, weil die Buchungslogik betroffen ist.
+- Hauptversionssprünge prüfen: pillow 13, oauthlib 4, filelock 4, i18next 26, zod 4; litellm erst nach einem Update der KI-Bibliothek.
+- Verbleibende Doppel-Anfragen (axios) zusammenfassen.
 - 404-Seite statt Weiterleitung auf „/“.
-- Doppelte API-Aufrufe auf der Startseite reduzieren.
-- weasyprint 70 und soupsieve aktualisieren, python-jose ersetzen.
 
 ## P2
-- CSRF/SameSite-Härtung, Avatar-Abfrage über die ID absichern, Schema-Prüfung für Markdown-Links.
-- Kosmetik: Tabellenköpfe der Dividendentabelle sortierbar, deutsche Datumsauswahl, Promo-Hinweis nicht über den Filtern, IPO-Tabelle im Dashboard vollständig.
+- Deutsche Datumsauswahl im Kontoauszug; Chat-Knopf auf dem Handy nicht über Inhalten.
+- CSRF/SameSite-Härtung, Avatar-Abfrage über die ID absichern.
