@@ -176,6 +176,32 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Automatische Abmeldung nach 8 h ohne Aktivität (tabübergreifend über localStorage).
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const KEY = 'hx_last_activity';
+    const IDLE_MS = 8 * 60 * 60 * 1000;
+    let last = 0;
+    const mark = () => {
+      const now = Date.now();
+      if (now - last > 30000) { last = now; localStorage.setItem(KEY, String(now)); }
+    };
+    mark();
+    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+    events.forEach((e) => window.addEventListener(e, mark, { passive: true }));
+    const timer = window.setInterval(async () => {
+      if (Date.now() - Number(localStorage.getItem(KEY) || Date.now()) > IDLE_MS) {
+        try { await authApi.logout(); } catch { /* Sitzung ist serverseitig bereits beendet */ }
+        setUser(null);
+        window.location.assign('/login?reason=inaktiv');
+      }
+    }, 60000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, mark));
+      window.clearInterval(timer);
+    };
+  }, [user?.id]);
+
   const refreshUser = async () => {
     await hydrateFromFastAPI();
   };

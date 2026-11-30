@@ -32,7 +32,7 @@ const RuhestandVorsorgePage = () => (
     }}
     knowledgeLinks={[
       {
-        href: '/finanzwissen/altersvorsorge',
+        href: '/strategie/altersvorsorge',
         title: 'Altersvorsorge verstehen',
         description: 'Wie sich gesetzliche, betriebliche und private Vorsorge ergänzen — und welche Rolle jede Säule spielt.',
         cta: 'Grundlagen ansehen',

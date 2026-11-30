@@ -75,6 +75,7 @@ async def create_or_update_daily_snapshot(
         "stocks_valuation_complete": bool(state["stocks"]["valuation_complete"]),
         "bonds_valuation_complete": bool(state["bonds"]["valuation_complete"]),
         "unpriced_symbols": list(state["stocks"].get("unpriced_symbols") or []),
+        "calc_version": state["calc_version"],
         "currency": "EUR",
         "updated_at": now,
         "trigger": trigger,

@@ -778,7 +778,8 @@ const AdminUserDetail = () => {
               description="Festgeld, Tagesgeld, Aktien, Anleihen, Guthaben und Dokumente für diesen Kunden"
               icon={Wallet}
             >
-              <AdminCustomerAssetsPanel userId={userId} assets={assets} onChanged={loadUserData} />
+              <AdminCustomerAssetsPanel userId={userId} assets={assets} onChanged={loadUserData}
+                customerLabel={profile ? `${[profile.first_name, profile.last_name].filter(Boolean).join(' ') || profile.name || ''} · ${profile.email || ''}` : ''} />
             </SectionShell>
         </TabsContent>
 

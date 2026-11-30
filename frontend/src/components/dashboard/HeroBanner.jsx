@@ -8,6 +8,7 @@ import { CHART_COLORS } from '@/components/dashboard/charts/chartTheme';
 import { useAuth } from '@/context/AuthContext';
 import { useDashboardData } from '@/context/DashboardDataContext';
 import { formatEUR } from '@/lib/dashboardFormatters';
+import { periodChange, snapshotRow, todayRow } from '@/lib/depotPerformance';
 
 /**
  * HeroBanner — editorial dashboard intro.
@@ -24,27 +25,25 @@ import { formatEUR } from '@/lib/dashboardFormatters';
  */
 const HeroBanner = ({ title, subtitle, actions }) => {
   const { user } = useAuth();
-  const { gesamtvermoegen, heroSnapshots } = useDashboardData();
+  const { gesamtvermoegen, heroSnapshots, netFlowsNow } = useDashboardData();
   const { panel } = useDashboardMotion();
 
   const heroSparkData = React.useMemo(() => {
-    const base = (heroSnapshots || []).map((s) => ({
-      date: s.snapshot_date,
-      total: Number(s.total_value || 0),
-    }));
+    const base = (heroSnapshots || []).map(snapshotRow);
     if (base.length > 0) {
-      const today = new Date().toISOString().slice(0, 10);
       const last = base[base.length - 1];
-      if (last.date !== today) base.push({ date: today, total: gesamtvermoegen });
-      else base[base.length - 1] = { date: today, total: gesamtvermoegen };
+      const now = todayRow(gesamtvermoegen, netFlowsNow, last);
+      if (last.date !== now.date) base.push(now);
+      else base[base.length - 1] = now;
     }
     return base;
-  }, [heroSnapshots, gesamtvermoegen]);
+  }, [heroSnapshots, gesamtvermoegen, netFlowsNow]);
 
   const heroFirst = heroSparkData[0];
   const heroLast = heroSparkData[heroSparkData.length - 1];
-  const heroChangeAbs = heroFirst && heroLast ? heroLast.total - heroFirst.total : 0;
-  const heroChangePct = heroFirst && heroFirst.total > 0 ? (heroChangeAbs / heroFirst.total) * 100 : 0;
+  const heroChange = periodChange(heroFirst, heroLast);
+  const heroChangeAbs = heroChange.absolute;
+  const heroChangePct = heroChange.pct ?? 0;
   const heroUp = heroChangeAbs >= 0;
 
   const greetingName = (

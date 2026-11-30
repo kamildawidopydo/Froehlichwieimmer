@@ -4,6 +4,7 @@ import { useDashboardData } from '@/context/DashboardDataContext';
 import { formatEUR } from '@/lib/dashboardFormatters';
 import { CHART_COLORS } from '@/components/dashboard/charts/chartTheme';
 import { cn } from '@/lib/utils';
+import { periodChange } from '@/lib/depotPerformance';
 
 /**
  * DepotPerformance — Vermögensentwicklung auf /mein-depot (Schritt 2/7).
@@ -63,7 +64,7 @@ const TooltipContent = ({ active, payload, label, metric }) => {
 };
 
 const DepotPerformance = () => {
-  const { heroSnapshots, gesamtvermoegen, loading } = useDashboardData();
+  const { heroSnapshots, gesamtvermoegen, loading, netFlowsNow } = useDashboardData();
 
   // Session 82.55 — beide Serien aus echten Snapshots. `total` = total_value,
   // `pl` = profit_loss, `pl_pct` = profit_loss_pct. Kein Frontend-Recalc.
@@ -74,6 +75,7 @@ const DepotPerformance = () => {
       .map((s) => ({
         date: s?.snapshot_date,
         total: Number(s?.total_value || 0),
+        flows: Number(s?.net_flows_cum || 0),
         pl: Number.isFinite(Number(s?.profit_loss)) ? Number(s.profit_loss) : null,
         pl_pct: Number.isFinite(Number(s?.profit_loss_pct)) ? Number(s.profit_loss_pct) : null,
         incomplete: s?.stocks_valuation_complete === false || s?.bonds_valuation_complete === false,
@@ -85,13 +87,14 @@ const DepotPerformance = () => {
     // "Heute"-Punkt: nur `total` wird an gesamtvermoegen angeglichen; für `pl`
     // gibt es keine Live-Neuberechnung → letzter persistierter Snapshot-Wert
     // bleibt maßgeblich (kein Frontend-Recalc).
+    const flows = netFlowsNow != null ? Number(netFlowsNow) : last.flows;
     if (last.date !== today) {
-      base.push({ ...last, date: today, total: Number(gesamtvermoegen) || last.total });
+      base.push({ ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows });
     } else {
-      base[base.length - 1] = { ...last, date: today, total: Number(gesamtvermoegen) || last.total };
+      base[base.length - 1] = { ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows };
     }
     return base;
-  }, [heroSnapshots, gesamtvermoegen]);
+  }, [heroSnapshots, gesamtvermoegen, netFlowsNow]);
 
   // Nur Ranges anzeigen, für die tatsächlich Daten existieren (>= 2 Punkte).
   const availableRanges = useMemo(() => {
@@ -112,8 +115,9 @@ const DepotPerformance = () => {
 
   const first = series[0];
   const last = series[series.length - 1];
-  const deltaAbs = first && last ? last.total - first.total : 0;
-  const deltaPct = first && first.total > 0 ? (deltaAbs / first.total) * 100 : 0;
+  const period = periodChange(first, last);
+  const deltaAbs = period.absolute;
+  const deltaPct = period.pct ?? 0;
   const up = deltaAbs >= 0;
 
   // Session 82.55 — Metrik-Toggle: 'total' (Vermögen) oder 'pl' (Gesamt G/V).

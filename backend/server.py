@@ -125,8 +125,9 @@ MONGO_URL = os.environ["MONGO_URL"]
 DB_NAME = os.environ["DB_NAME"]
 JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALGORITHM = "HS256"
-ACCESS_TOKEN_MINUTES = 60 * 24  # 1 day (dev-friendly)
+ACCESS_TOKEN_MINUTES = 60 * 12  # absolute Obergrenze einer Anmeldung
 REFRESH_TOKEN_DAYS = 30
+SESSION_IDLE_SECONDS = 8 * 3600  # automatische Abmeldung nach 8 h ohne Aktivität
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 MARKETAUX_KEY = os.environ.get("MARKETAUX_KEY", "").strip()
 TWELVE_DATA_KEY = os.environ.get("TWELVE_DATA_KEY", "").strip()
@@ -152,23 +153,76 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str) -> str:
+def create_access_token(user_id: str, email: str, sid: str) -> str:
     payload = {
         "sub": user_id,
         "email": email,
+        "sid": sid,
         "type": "access",
         "exp": datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_MINUTES),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: str, sid: str) -> str:
     payload = {
         "sub": user_id,
+        "sid": sid,
         "type": "refresh",
         "exp": datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_DAYS),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+async def start_session(response: Response, user_id: str, email: str) -> str:
+    """Legt eine serverseitige Sitzung an und setzt die Auth-Cookies."""
+    sid = secrets.token_urlsafe(24)
+    now = datetime.now(timezone.utc)
+    await db.user_sessions.insert_one({"_id": sid, "user_id": ObjectId(user_id), "created_at": now,
+                                       "last_seen": now, "revoked_at": None})
+    set_auth_cookies(response, create_access_token(user_id, email, sid), create_refresh_token(user_id, sid))
+    return sid
+
+
+async def revoke_sessions(user_id, reason: str, sid: Optional[str] = None) -> int:
+    q = {"user_id": ObjectId(str(user_id)), "revoked_at": None}
+    if sid:
+        q["_id"] = sid
+    res = await db.user_sessions.update_many(q, {"$set": {"revoked_at": datetime.now(timezone.utc), "revoked_reason": reason}})
+    return res.modified_count
+
+
+def token_from_request(request: Request) -> Optional[str]:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    return token
+
+
+async def validate_session(sid: Optional[str], user: dict, touch: bool = True) -> None:
+    """Sitzung muss existieren, nicht beendet, nicht 8 h inaktiv und jünger als der letzte Passwortwechsel sein."""
+    if not sid:
+        raise HTTPException(status_code=401, detail="Sitzung ungültig")
+    sess = await db.user_sessions.find_one({"_id": sid, "user_id": user["_id"]})
+    if not sess or sess.get("revoked_at"):
+        raise HTTPException(status_code=401, detail="Sitzung beendet")
+    now = datetime.now(timezone.utc)
+    last_seen = _aware(sess["last_seen"])
+    reset_at = user.get("last_password_reset_at")
+    if reset_at and _aware(reset_at) > _aware(sess["created_at"]):
+        await revoke_sessions(user["_id"], "password_changed", sid)
+        raise HTTPException(status_code=401, detail="Sitzung beendet")
+    if (now - last_seen).total_seconds() > SESSION_IDLE_SECONDS:
+        await revoke_sessions(user["_id"], "idle_timeout", sid)
+        raise HTTPException(status_code=401, detail="Sitzung wegen Inaktivität abgelaufen")
+    if touch and (now - last_seen).total_seconds() > 60:
+        await db.user_sessions.update_one({"_id": sid}, {"$set": {"last_seen": now}})
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def set_auth_cookies(response: Response, access: str, refresh: str) -> None:
@@ -201,11 +255,7 @@ def public_user(doc: dict) -> dict:
 
 
 async def get_current_user(request: Request) -> dict:
-    token = request.cookies.get("access_token")
-    if not token:
-        auth_header = request.headers.get("Authorization", "")
-        if auth_header.startswith("Bearer "):
-            token = auth_header[7:]
+    token = token_from_request(request)
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated")
     try:
@@ -218,6 +268,7 @@ async def get_current_user(request: Request) -> dict:
         user = await db.users.find_one({"_id": ObjectId(sub)})
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
+        await validate_session(payload.get("sid"), user)
         return public_user(user)
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
@@ -4803,6 +4854,8 @@ async def on_startup():
     await db.users.create_index("email", unique=True)
     await db.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
     await db.login_attempts.create_index("identifier")
+    await db.user_sessions.create_index("user_id")
+    await db.user_sessions.create_index("created_at", expireAfterSeconds=31 * 86400)
     await db.banks.create_index("slug", unique=True)
     await db.savings_offers.create_index([("bank_slug", 1), ("product_type", 1)])
     # Session 93 · Phase 3 — Provenance-, History- und Alias-Indizes.

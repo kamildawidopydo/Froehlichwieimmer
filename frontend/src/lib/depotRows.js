@@ -9,7 +9,7 @@ export const buildDepotRows = ({ stockMetrics = [], stockPriceMap = {}, bondPosi
     const dayAbs = priceIsMarket && px.change_abs != null ? m.qty * Number(px.change_abs) : null;
     return {
       key: `s-${m.id || m.symbol}`,
-      kind: m.isIpoStake || m.isIpoValuation ? 'ipo' : 'stock',
+      kind: (m.isIpoStake || m.isIpoValuation) && !priceIsMarket ? 'ipo' : 'stock',
       ipoUnlisted,
       fallback: !m.hasValuation,
       symbol: m.symbol,
@@ -75,7 +75,7 @@ export const computeDepotTotals = (rows) => {
     value: sumBy(rows, 'value'),
     cost: sumBy(rows, 'cost'),
     gv,
-    gvPct: pctOf(gv, sumBy(valued, 'cost')),
+    gvPct: pctOf(gv, sumBy(rows, 'cost')),
     listedGv,
     listedGvPct: pctOf(listedGv, sumBy(listed, 'cost')),
     ipoGv,

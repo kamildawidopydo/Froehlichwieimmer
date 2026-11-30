@@ -41,7 +41,10 @@ from server import (
     hash_password,
     verify_password,
     create_access_token,
-    create_refresh_token,
+    start_session,
+    revoke_sessions,
+    token_from_request,
+    validate_session,
     set_auth_cookies,
     clear_auth_cookies,
     public_user,
@@ -143,9 +146,7 @@ async def register(request: Request, payload: RegisterInput, response: Response)
     }
     result = await db.users.insert_one(doc)
     doc["_id"] = result.inserted_id
-    access = create_access_token(str(result.inserted_id), email)
-    refresh = create_refresh_token(str(result.inserted_id))
-    set_auth_cookies(response, access, refresh)
+    await start_session(response, str(result.inserted_id), email)
     from services.customer_mails import render, send_later
     full = " ".join(x for x in [doc.get("first_name"), doc.get("last_name")] if x) or doc.get("name") or ""
     send_later(email, "Willkommen bei der HX Capital GmbH", render(
@@ -176,14 +177,14 @@ async def login(payload: LoginInput, request: Request, response: Response):
             await record_failed_login(ip_identifier, IP_MAX_ATTEMPTS)
         raise HTTPException(status_code=401, detail="Ungültige Anmeldedaten.")
     await clear_login_attempts(identifier)
-    access = create_access_token(str(user["_id"]), email)
-    refresh = create_refresh_token(str(user["_id"]))
-    set_auth_cookies(response, access, refresh)
+    await start_session(response, str(user["_id"]), email)
     return public_user(user)
 
 
 @router.post("/auth/logout")
-async def logout(response: Response, _user: dict = Depends(get_current_user)):
+async def logout(request: Request, response: Response, user: dict = Depends(get_current_user)):
+    payload = jwt.decode(token_from_request(request), JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    await revoke_sessions(user["id"], "logout", payload.get("sid"))
     clear_auth_cookies(response)
     return {"status": "ok"}
 
@@ -233,7 +234,8 @@ async def refresh_token(request: Request, response: Response):
         user = await db.users.find_one({"_id": ObjectId(sub)})
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
-        access = create_access_token(str(user["_id"]), user["email"])
+        await validate_session(payload.get("sid"), user, touch=False)
+        access = create_access_token(str(user["_id"]), user["email"], payload["sid"])
         response.set_cookie(
             "access_token", access,
             httponly=True, secure=True, samesite="none",
@@ -321,6 +323,7 @@ async def reset_password(request: Request, payload: ResetInput):
         {"_id": rec["_id"]},
         {"$set": {"used": True, "used_at": now}},
     )
+    await revoke_sessions(rec["user_id"], "password_reset")
     return {"status": "ok"}
 
 
@@ -333,7 +336,7 @@ class ForceResetInput(BaseModel):
 
 
 @router.post("/auth/force-reset-password")
-async def force_reset_password(payload: ForceResetInput, user: dict = Depends(get_current_user)):
+async def force_reset_password(payload: ForceResetInput, response: Response, user: dict = Depends(get_current_user)):
     """Session 82.88 — Erlaubt einem eingeloggten User den Force-Reset ohne
     current_password (für `must_change_password=true`-Flow). Kein Token nötig
     — JWT-Cookie authentifiziert. Kein Role-Escalation möglich (role wird
@@ -354,6 +357,8 @@ async def force_reset_password(payload: ForceResetInput, user: dict = Depends(ge
             "verified": True,
         }},
     )
+    await revoke_sessions(doc["_id"], "password_changed")
+    await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
 
 
@@ -368,7 +373,7 @@ class ChangePasswordInput(BaseModel):
 
 
 @router.post("/auth/change-password")
-async def change_password(payload: ChangePasswordInput, user: dict = Depends(get_current_user)):
+async def change_password(payload: ChangePasswordInput, response: Response, user: dict = Depends(get_current_user)):
     doc = await db.users.find_one({"_id": ObjectId(user["id"])})
     if not doc:
         raise HTTPException(status_code=404, detail="Benutzer nicht gefunden.")
@@ -382,6 +387,8 @@ async def change_password(payload: ChangePasswordInput, user: dict = Depends(get
         {"_id": doc["_id"]},
         {"$set": {"password_hash": new_hash, "last_password_reset_at": datetime.now(timezone.utc), "must_change_password": False}},
     )
+    await revoke_sessions(doc["_id"], "password_changed")
+    await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
 
 

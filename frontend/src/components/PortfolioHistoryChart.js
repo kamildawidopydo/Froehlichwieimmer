@@ -25,6 +25,7 @@ import {
   positiveNegativeColor,
 } from '@/components/dashboard/charts/chartTheme';
 import { fetchPortfolioJson } from '@/services/portfolioApi';
+import { periodChange } from '@/lib/depotPerformance';
 
 /**
  * PortfolioHistoryChart — Vermögensverlauf (Session 82.25 · Mongo-native).
@@ -128,6 +129,7 @@ const PortfolioHistoryChart = () => {
       snapshots.map((s) => ({
         date: s.snapshot_date,
         total: Number(s.total_value || 0),
+        flows: Number(s.net_flows_cum || 0),
         cash: Number(s.cash_value || 0),
         stocks: Number(s.stock_value || 0),
         bonds: Number(s.bond_value || 0),
@@ -137,8 +139,9 @@ const PortfolioHistoryChart = () => {
 
   const first = chartData[0];
   const last = chartData[chartData.length - 1];
-  const diff = first && last ? last.total - first.total : 0;
-  const diffPct = first && first.total > 0 ? (diff / first.total) * 100 : 0;
+  const period = periodChange(first, last);
+  const diff = period.absolute;
+  const diffPct = period.pct ?? 0;
   const up = diff >= 0;
   const lineColor = positiveNegativeColor(up);
 

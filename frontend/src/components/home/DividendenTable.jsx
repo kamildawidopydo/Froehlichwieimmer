@@ -27,6 +27,10 @@ export const fmtDate = (iso) => {
   } catch { return emDash; }
 };
 
+const fmtExDate = (iso) => (iso && iso < new Date().toISOString().slice(0, 10)
+  ? <span title="Neuer Ex-Tag noch nicht angekündigt">{fmtDate(iso)} <span className="text-[10.5px] text-[#0B2D59]/50">(zuletzt)</span></span>
+  : fmtDate(iso));
+
 export function YieldBadge({ value, testId }) {
   if (value == null || !Number.isFinite(Number(value))) return <span className="text-[13px] text-[#0B2D59]/50">{emDash}</span>;
   const v = Number(value);
@@ -72,7 +76,7 @@ const COLS = [
   { key: 'payout', label: 'Payout', Icon: Gauge, right: true },
   { key: 'cagr', label: '5J-CAGR', Icon: TrendingUp, right: true },
   { key: 'stable', label: 'Stab. Jahre', Icon: ShieldCheck, right: true },
-  { key: 'ex', label: 'Nächstes Ex', Icon: CalendarClock, right: true },
+  { key: 'ex', label: 'Ex-Tag', Icon: CalendarClock, right: true },
   { key: 'trend', label: '5J-Verlauf', Icon: LineChart, right: true },
 ];
 
@@ -121,7 +125,7 @@ function DesktopTable({ items, label }) {
                   <td className={num}>{fmtPct(d.payout_ratio_pct, 1)}</td>
                   <td className={cn(num, 'text-[#0B2D59]/75')}>{fmtSignedPct(d.cagr_5y_pct)}</td>
                   <td className={cn(num, 'text-[#0B2D59]/75')}>{d.stable_or_rising_years != null ? d.stable_or_rising_years : emDash}</td>
-                  <td className={cn(num, 'text-[#0B2D59]/75')}>{fmtDate(d.next_ex_dividend_date)}</td>
+                  <td className={cn(num, 'text-[#0B2D59]/75')}>{fmtExDate(d.next_ex_dividend_date)}</td>
                   <td className="px-2.5 py-3 text-right"><DivSparkline history={d.history_5y} /></td>
                   <td className="py-3 pl-1 pr-4 text-right">
                     <Link
@@ -168,7 +172,7 @@ function MobileCards({ items }) {
                 <Field label="Payout">{fmtPct(d.payout_ratio_pct, 1)}</Field>
                 <Field label="5J-CAGR">{fmtSignedPct(d.cagr_5y_pct)}</Field>
                 <Field label="Stab. Jahre">{d.stable_or_rising_years != null ? d.stable_or_rising_years : emDash}</Field>
-                <Field label="Nächstes Ex">{fmtDate(d.next_ex_dividend_date)}</Field>
+                <Field label="Ex-Tag">{fmtExDate(d.next_ex_dividend_date)}</Field>
               </dl>
               <div className="mt-4 flex items-center justify-between rounded-xl bg-[#F5FBFF] px-3 py-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#0B2D59]/55">5J-Verlauf</span>

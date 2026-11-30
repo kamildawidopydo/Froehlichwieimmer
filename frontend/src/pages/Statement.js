@@ -19,6 +19,8 @@ const TX_LABEL = {
   bond_purchase: 'Anleihekauf', interest: 'Zinsgutschrift', payout: 'Festgeld-Auszahlung', fee: 'Gebühr',
 };
 
+const ORDER_STATUS_LABEL = { pending: 'Ausstehend', executed: 'Ausgeführt', completed: 'Ausgeführt', cancelled: 'Storniert', rejected: 'Abgelehnt', failed: 'Fehlgeschlagen' };
+
 const Statement = ({ embedded = false }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +30,7 @@ const Statement = ({ embedded = false }) => {
   const [positions, setPositions] = useState([]);
   const [priceMap, setPriceMap] = useState({});
   const [bonds, setBonds] = useState([]);
+  const [bondsValue, setBondsValue] = useState(0);
   const [contracts, setContracts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -60,19 +63,21 @@ const Statement = ({ embedded = false }) => {
       return resp.json();
     };
     try {
-      const [cash, positions, bondsData, ordersData, contractsData] = await Promise.all([
+      const [cash, positions, bondsData, ordersData, contractsData, summary] = await Promise.all([
         fetchJson('/api/portfolio/cash?history_limit=50'),
         fetchJson('/api/portfolio/stock-positions'),
         fetchJson('/api/portfolio/bond-positions'),
         fetchJson('/api/portfolio/orders?limit=50'),
         fetchJson('/api/portfolio/depot-contracts').catch(() => []),
+        fetchJson('/api/portfolio/summary'),
       ]);
       // Profil aus /api/auth/me (bereits verfügbar via user-Prop; Empty-State ok)
       setProfile(user || null);
       setCashBalance(Number(cash?.cash_balance || 0));
       setPositions(Array.isArray(positions) ? positions : []);
-      // Preisdaten kommen in Phase 2 — hier leere Preistabelle.
-      setPriceMap({});
+      // Bewertung zentral aus /api/portfolio/summary (gleiche Regeln wie Depot/Dashboard).
+      setPriceMap(Object.fromEntries((summary?.stocks?.items || []).map((i) => [i.symbol, i])));
+      setBondsValue(Number(summary?.bonds?.market_value || 0));
       setBonds(Array.isArray(bondsData) ? bondsData : []);
       setContracts((Array.isArray(contractsData) ? contractsData : []).filter((c) => c.is_active !== false));
       const settled = (cash?.history || []).filter((t) => t.status !== 'cancelled');
@@ -103,7 +108,7 @@ const Statement = ({ embedded = false }) => {
   });
 
   const depotWert = positionRows.reduce((s, r) => s + r.marktwert, 0);
-  const bondsWert = bonds.reduce((s, b) => s + (Number(b.nominal_betrag || 0) * Number(b.aktueller_kurs || 100)) / 100, 0);
+  const bondsWert = bondsValue;
   const contractsWert = contracts.reduce((s, c) => s + Number(c.amount_eur || 0), 0);
   const gesamtvermoegen = cashBalance + depotWert + bondsWert + contractsWert;
 
@@ -410,7 +415,7 @@ const Statement = ({ embedded = false }) => {
                         ? `${Number(o.discount_percent_snapshot).toLocaleString('de-DE', { maximumFractionDigits: 2 })}%`
                         : '–'}
                     </td>
-                    <td className="py-1.5 capitalize">{o.status}</td>
+                    <td className="py-1.5">{ORDER_STATUS_LABEL[o.status] || o.status}</td>
                   </tr>
                 ))}
               </tbody>

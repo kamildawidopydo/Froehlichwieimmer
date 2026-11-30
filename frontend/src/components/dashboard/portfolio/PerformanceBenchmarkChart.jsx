@@ -14,6 +14,7 @@ import { useDashboardData } from '@/context/DashboardDataContext';
 import { fetchStockHistory } from '@/services/stockHistoryService';
 import { formatEUR, formatPctSigned } from '@/lib/dashboardFormatters';
 import { cn } from '@/lib/utils';
+import { periodChange } from '@/lib/depotPerformance';
 import ChartEmpty from '@/components/dashboard/charts/ChartEmpty';
 import DashboardTabPanel from '@/components/dashboard/motion/DashboardTabPanel';
 import { ChartTooltipFrame, ChartTooltipRow } from '@/components/dashboard/charts/ChartTooltip';
@@ -77,15 +78,20 @@ const portfolioValueOnDate = (date, snapMap, sortedSnapDates, fallback) => {
   return val ?? fallback;
 };
 
-const buildPerformanceSeries = (benchPoints, snapshots, liveTotal) => {
+const buildPerformanceSeries = (benchPoints, snapshots, liveTotal, liveFlows) => {
   if (!benchPoints.length) return [];
 
   const snapMap = {};
+  const flowMap = {};
   snapshots.forEach((s) => {
-    snapMap[String(s.snapshot_date).slice(0, 10)] = Number(s.total_value || 0);
+    const d = String(s.snapshot_date).slice(0, 10);
+    snapMap[d] = Number(s.total_value || 0);
+    flowMap[d] = Number(s.net_flows_cum || 0);
   });
   const today = new Date().toISOString().slice(0, 10);
   snapMap[today] = Number(liveTotal || 0);
+  const lastSnap = snapshots[snapshots.length - 1];
+  flowMap[today] = liveFlows != null ? Number(liveFlows) : Number(lastSnap?.net_flows_cum || 0);
 
   const sortedSnapDates = Object.keys(snapMap)
     .filter((d) => snapMap[d] != null && !Number.isNaN(snapMap[d]))
@@ -99,25 +105,28 @@ const buildPerformanceSeries = (benchPoints, snapshots, liveTotal) => {
     .map(({ date, close }) => {
       const portfolioEur = portfolioValueOnDate(date, snapMap, sortedSnapDates, fallback);
       if (portfolioEur == null || close == null) return null;
-      return { date, portfolioEur, benchmarkClose: close };
+      const flows = portfolioValueOnDate(date, flowMap, sortedSnapDates, 0);
+      return { date, portfolioEur, flows, benchmarkClose: close };
     })
     .filter(Boolean);
 
   if (rows.length < 2) return [];
 
-  const portBase = rows[0].portfolioEur || 1;
   const benchBase = rows[0].benchmarkClose || 1;
 
   return rows.map((r) => ({
     date: r.date,
-    portfolio: (r.portfolioEur / portBase) * 100,
+    portfolio: 100 + (periodChange(
+      { total: rows[0].portfolioEur, flows: rows[0].flows },
+      { total: r.portfolioEur, flows: r.flows },
+    ).pct ?? 0),
     benchmark: (r.benchmarkClose / benchBase) * 100,
     portfolioEur: r.portfolioEur,
   }));
 };
 
 const PerformanceBenchmarkChart = ({ height = 280 }) => {
-  const { heroSnapshots, gesamtvermoegen, bondsMarktwert, depotWert } = useDashboardData();
+  const { heroSnapshots, gesamtvermoegen, bondsMarktwert, depotWert, netFlowsNow } = useDashboardData();
   const [benchmarkId, setBenchmarkId] = useState('^GDAXI');
   const [rangeId, setRangeId] = useState('1y');
   const [benchmarkPoints, setBenchmarkPoints] = useState([]);
@@ -151,8 +160,8 @@ const PerformanceBenchmarkChart = ({ height = 280 }) => {
 
   const data = useMemo(() => {
     const snaps = filterSnapshotsByRange(heroSnapshots, rangeId);
-    return buildPerformanceSeries(benchmarkPoints, snaps, gesamtvermoegen);
-  }, [heroSnapshots, gesamtvermoegen, benchmarkPoints, rangeId]);
+    return buildPerformanceSeries(benchmarkPoints, snaps, gesamtvermoegen, netFlowsNow);
+  }, [heroSnapshots, gesamtvermoegen, benchmarkPoints, rangeId, netFlowsNow]);
 
   const last = data[data.length - 1];
   const first = data[0];

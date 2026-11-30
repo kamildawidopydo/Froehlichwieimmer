@@ -574,7 +574,54 @@ async def list_snapshots(
         from_date = (date.today() - timedelta(days=cutoff_days)).isoformat()
         query = {"$and": [ownership, {"snapshot_date": {"$gte": from_date}}]}
     cursor = db.portfolio_snapshots.find(query).sort("snapshot_date", 1)
-    return [_serialize_snapshot(doc) async for doc in cursor]
+    docs = await cursor.to_list(2000)
+    return await _snapshots_out(_oid(user), docs)
+
+
+async def _snapshots_out(uid: ObjectId, docs: list) -> list:
+    from services.portfolio_state import restate_context, restate_snapshot, net_external_flows, cum_flows
+    own = {"$or": [{"user_id": uid}, {"user_id": str(uid)}]}
+    ctx = await restate_context(db, own) if docs else None
+    flows = await net_external_flows(db, own) if docs else []
+    out = []
+    for doc in docs:
+        s = _serialize_snapshot(await restate_snapshot(db, own, doc, ctx))
+        s["net_flows_cum"] = cum_flows(flows, s["snapshot_date"] or "")
+        s["restated"] = bool(doc.get("calc_version", 1) < 2)
+        out.append(s)
+    return out
+
+
+@router.get("/performance")
+async def get_performance(user: dict = Depends(get_current_user)):
+    """Tages-, Monats- (MTD) und Jahresperformance (YTD) ohne Ein-/Auszahlungen."""
+    from datetime import date
+    from services.portfolio_state import period_change
+    uid = _oid(user)
+    state = await compute_portfolio_state(db, uid)
+    docs = await db.portfolio_snapshots.find(
+        {"$or": [{"user_id": uid}, {"user_id": str(uid)}]}).sort("snapshot_date", 1).to_list(2000)
+    snaps = await _snapshots_out(uid, docs)
+    today = date.today()
+    v1, f1 = state["total_value"], state["net_flows_cum"]
+
+    def _period(start_iso: str) -> dict:
+        before = [s for s in snaps if s["snapshot_date"] < start_iso]
+        base, exact = (before[-1], True) if before else (next((s for s in snaps if s["snapshot_date"] < today.isoformat()), None), False)
+        if not base:
+            return {"absolute": None, "pct": None, "base_date": None, "full_period": False}
+        r = period_change(base["total_value"], base["net_flows_cum"], v1, f1)
+        return {**r, "base_date": base["snapshot_date"], "full_period": exact}
+
+    return {
+        "as_of": state["as_of"],
+        "total_value": v1,
+        "net_flows_cum": f1,
+        "day": {"absolute": state["day_change"], "pct": state["day_change_pct"], "basis": "Kursveränderung börsennotierter Aktien seit Vortagesschluss"},
+        "month": _period(today.replace(day=1).isoformat()),
+        "year": _period(today.replace(month=1, day=1).isoformat()),
+        "method": "Wertänderung abzüglich Ein-/Auszahlungen; Rendite nach einfacher Dietz-Methode",
+    }
 
 
 @router.get("/summary")
@@ -607,6 +654,52 @@ class AdminCashAdjustmentIn(BaseModel):
     idempotency_key: str = Field(..., min_length=8, max_length=200)
 
     model_config = {"extra": "forbid"}
+
+
+async def _audit_cash_booking(admin: dict, target_user_id: str, event: dict, before: dict) -> None:
+    """Hash-verkettetes Protokoll jeder Admin-Geldbuchung (Änderung eines Eintrags bricht die Kette)."""
+    import hashlib
+    import json
+    after = await get_cash_summary(db, {"id": target_user_id})
+    target = await db.users.find_one({"_id": ObjectId(target_user_id)}, {"email": 1, "name": 1, "first_name": 1, "last_name": 1})
+    prev = await db.audit_log.find_one({"entity_type": "cash_booking"}, sort=[("changed_at", -1), ("_id", -1)])
+    now = datetime.now(timezone.utc)
+    now = now.replace(microsecond=now.microsecond // 1000 * 1000)
+    entry = {
+        "entity_type": "cash_booking",
+        "entity_id": target_user_id,
+        "action": f"{event.get('type')}_{event.get('direction')}",
+        "before": {"balance": before["balance"], "available": before["available"]},
+        "after": {"balance": after["balance"], "available": after["available"], "ledger_event_id": event.get("id"),
+                  "amount": event.get("amount"), "currency": event.get("currency"), "description": event.get("description")},
+        "customer": {"email": (target or {}).get("email"),
+                     "name": " ".join(x for x in [(target or {}).get("first_name"), (target or {}).get("last_name")] if x) or (target or {}).get("name")},
+        "changed_at": now,
+        "changed_by": admin.get("email"),
+        "changed_by_id": str(admin.get("id") or ""),
+        "prev_hash": (prev or {}).get("chain_hash") or "GENESIS",
+    }
+    material = json.dumps({k: v for k, v in entry.items()}, default=str, sort_keys=True)
+    entry["chain_hash"] = hashlib.sha256(material.encode()).hexdigest()
+    await db.audit_log.insert_one(entry)
+
+
+@admin_router.get("/cash/audit/verify")
+async def admin_verify_cash_audit(_admin: dict = Depends(require_admin)):
+    """Prüft die Hash-Kette des Geldbuchungs-Protokolls auf nachträgliche Änderungen."""
+    import hashlib
+    import json
+    prev_hash, count = "GENESIS", 0
+    async for r in db.audit_log.find({"entity_type": "cash_booking"}).sort([("changed_at", 1), ("_id", 1)]):
+        stored = r.pop("chain_hash", None)
+        r.pop("_id", None)
+        if r.get("changed_at") and r["changed_at"].tzinfo is None:
+            r["changed_at"] = r["changed_at"].replace(tzinfo=timezone.utc)
+        calc = hashlib.sha256(json.dumps(r, default=str, sort_keys=True).encode()).hexdigest()
+        if r.get("prev_hash") != prev_hash or calc != stored:
+            return {"valid": False, "checked": count, "broken_at": r.get("changed_at")}
+        prev_hash, count = stored, count + 1
+    return {"valid": True, "checked": count}
 
 
 async def _resolve_target_user(target_user_id: str) -> ObjectId:
@@ -643,6 +736,7 @@ async def admin_deposit_cash(
     Idempotent per `(user_id, idempotency_key)`. Kein direkter Balance-Set.
     """
     await _resolve_target_user(payload.user_id)
+    before = await get_cash_summary(db, {"id": payload.user_id})
     try:
         result = await create_cash_event(
             db,
@@ -659,6 +753,8 @@ async def admin_deposit_cash(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    if result.get("status") == "inserted":
+        await _audit_cash_booking(admin, payload.user_id, result["event"], before)
     return result
 
 
@@ -682,6 +778,7 @@ async def admin_adjust_cash(
             raise HTTPException(status_code=400, detail="ungültiger Betrag")
         if too_much:
             raise HTTPException(status_code=400, detail=f"Belastung übersteigt das verfügbare Guthaben ({cash['available']} €)")
+    before = await get_cash_summary(db, {"id": payload.user_id})
     try:
         result = await create_cash_event(
             db,
@@ -698,6 +795,8 @@ async def admin_adjust_cash(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    if result.get("status") == "inserted":
+        await _audit_cash_booking(admin, payload.user_id, result["event"], before)
     return result
 
 

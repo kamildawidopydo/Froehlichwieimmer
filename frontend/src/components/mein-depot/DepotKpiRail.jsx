@@ -4,6 +4,7 @@ import { useDashboardData } from '@/context/DashboardDataContext';
 import { formatEUR, formatEURSigned, pnlToneKey } from '@/lib/dashboardFormatters';
 import { buildDepotRows, computeDepotTotals, pctTxt } from '@/lib/depotRows';
 import { cn } from '@/lib/utils';
+import { periodChange } from '@/lib/depotPerformance';
 
 /**
  * DepotKpiRail — 5 professionelle KPIs unter dem DepotHero (/mein-depot Schritt 2/7).
@@ -81,8 +82,10 @@ export const computeSnapshotDayChange = (heroSnapshots) => {
     previous.bonds_valuation_complete === false;
   const prevTotal = Number(previous.total_value);
   const latestTotal = Number(latest.total_value);
-  const absolute = latestTotal - prevTotal;
-  const pct = prevTotal > 0 ? (absolute / prevTotal) * 100 : null;
+  const { absolute, pct } = periodChange(
+    { total: prevTotal, flows: previous.net_flows_cum },
+    { total: latestTotal, flows: latest.net_flows_cum },
+  );
   return { count: n, absolute, pct, incomplete, latest, previous };
 };
 
@@ -122,14 +125,15 @@ export const computeSnapshotTrend = (heroSnapshots, range /* '7d' | '30d' */) =>
   const points = windowed.map((s) => ({
     date: String(s.snapshot_date).slice(0, 10),
     value: Number(s.total_value),
+    flows: Number(s.net_flows_cum || 0),
   }));
   if (points.length < 2) {
     return { count: points.length, points, absolute: null, pct: null, direction: 'neutral', incomplete };
   }
-  const first = points[0].value;
-  const last = points[points.length - 1].value;
-  const absolute = last - first;
-  const pct = first > 0 ? (absolute / first) * 100 : null;
+  const { absolute, pct } = periodChange(
+    { total: points[0].value, flows: points[0].flows },
+    { total: points[points.length - 1].value, flows: points[points.length - 1].flows },
+  );
   const direction = absolute === 0 ? 'neutral' : absolute > 0 ? 'pos' : 'neg';
   return { count: points.length, points, absolute, pct, direction, incomplete };
 };

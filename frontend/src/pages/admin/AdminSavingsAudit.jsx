@@ -13,8 +13,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { RefreshCw, Activity, ChevronDown, ChevronRight, User, Clock } from 'lucide-react';
 
-const ENTITY_TYPES = ['', 'savings_offer', 'data_source', 'bank'];
-const ACTIONS = ['', 'create', 'update', 'approve', 'reject', 'edit_and_approve', 'deactivate', 'link_change'];
+const ENTITY_TYPES = ['', 'savings_offer', 'data_source', 'bank', 'cash_booking'];
+const ACTIONS = ['', 'create', 'update', 'approve', 'reject', 'edit_and_approve', 'deactivate', 'link_change', 'deposit_credit', 'adjustment_credit'];
 
 function diffKeys(before, after) {
   const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);

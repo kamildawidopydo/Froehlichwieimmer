@@ -406,6 +406,9 @@ export const DashboardDataProvider = ({ children }) => {
   const refreshAll = useCallback(async () => {
     if (!user?.id) return;
     update({ loading: true, dashboardFetchHadFailure: false });
+    fetchPortfolioJson('/api/portfolio/performance')
+      .then((p) => update({ portfolioPerformance: p, netFlowsNow: p?.net_flows_cum ?? null }))
+      .catch((err) => console.warn('portfolio performance fetch failed', err));
     // Session 82.35 · Banner-Semantik gesplittet.
     // CRITICAL = Finanzkern des Depots (Cash, Positions, Orders, Bond-Requests,
     // Snapshots). Nur deren Fehler dürfen den globalen roten Dashboard-Banner
@@ -667,7 +670,7 @@ export const DashboardDataProvider = ({ children }) => {
     const dailyPortfolioPnl = stockMetrics.reduce((sum, m) => {
       const px = state.stockPriceMap[m.symbol];
       const qty = Number(m.qty || 0);
-      if (qty <= 0) return sum;
+      if (qty <= 0 || m.isIpoValuation) return sum;
       if (px?.change_abs != null && Number.isFinite(Number(px.change_abs))) {
         return sum + qty * Number(px.change_abs);
       }

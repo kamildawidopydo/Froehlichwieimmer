@@ -71,6 +71,8 @@ const AdminCashBalances = () => {
   const [txModal, setTxModal] = useState(null);
   const [txForm, setTxForm] = useState({ amount: '', type: 'deposit', description: '' });
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [idemKey, setIdemKey] = useState('');
 
   const [historyModal, setHistoryModal] = useState(null);
   const [historyRows, setHistoryRows] = useState([]);
@@ -99,6 +101,8 @@ const AdminCashBalances = () => {
 
   const openTxModal = (user, presetSign = null) => {
     setTxModal(user);
+    setConfirming(false);
+    setIdemKey(`admin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     setTxForm({
       amount: '',
       type: presetSign === 'withdrawal' ? 'withdrawal' : 'deposit',
@@ -108,16 +112,22 @@ const AdminCashBalances = () => {
 
   const closeTxModal = () => {
     setTxModal(null);
+    setConfirming(false);
+    setIdemKey('');
     setTxForm({ amount: '', type: 'deposit', description: '' });
   };
 
   const handleTxSubmit = async (e) => {
     e.preventDefault();
-    if (!txModal) return;
+    if (!txModal || saving) return;
 
     const raw = Number(txForm.amount);
     if (!raw || Number.isNaN(raw) || raw <= 0) {
       toast.error('Bitte einen gültigen positiven Betrag eingeben.');
+      return;
+    }
+    if (!confirming) {
+      setConfirming(true);
       return;
     }
 
@@ -125,14 +135,15 @@ const AdminCashBalances = () => {
     setSaving(true);
     try {
       // Nur Gutschriften. Auszahlungen beantragt der Kunde selbst (Auszahlungsanträge).
+      // Ein Schlüssel pro geöffnetem Formular: Wiederholungen werden serverseitig nicht doppelt gebucht.
       const payload = {
         user_id: txModal.id,
         amount: raw.toFixed(2),
         description: txForm.description.trim() || typeMeta?.label || 'Einzahlung',
-        idempotency_key: `admin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        idempotency_key: idemKey,
       };
-      await axios.post(`${API}/api/admin/portfolio/cash/deposit`, payload, { withCredentials: true });
-      toast.success('Buchung gespeichert.');
+      const { data } = await axios.post(`${API}/api/admin/portfolio/cash/deposit`, payload, { withCredentials: true });
+      toast.success(data?.status === 'duplicate' ? 'Diese Buchung wurde bereits gespeichert — keine Doppelbuchung.' : 'Buchung gespeichert.');
       closeTxModal();
       fetchUsers();
     } catch (err) {
@@ -316,7 +327,25 @@ const AdminCashBalances = () => {
               </button>
             </div>
 
-            <form onSubmit={handleTxSubmit} className="px-6 py-5 space-y-4">
+            <form onSubmit={handleTxSubmit} className="px-6 py-5 space-y-4" data-testid="cash-booking-form">
+              {confirming ? (
+                <div className="space-y-3 rounded-lg border border-bank-border bg-bank-border/10 p-4 text-sm" data-testid="cash-booking-confirm">
+                  <p className="font-semibold text-bank-text">Bitte Buchung prüfen und bestätigen</p>
+                  <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+                    <dt className="text-bank-text-muted">Kunde</dt>
+                    <dd className="font-medium text-bank-text" data-testid="cash-confirm-customer">{`${txModal.first_name || ''} ${txModal.last_name || ''}`.trim() || txModal.email} · {txModal.email}</dd>
+                    <dt className="text-bank-text-muted">Buchungsart</dt>
+                    <dd className="font-medium text-bank-text" data-testid="cash-confirm-type">{TX_TYPES.find((t) => t.value === txForm.type)?.label || txForm.type}</dd>
+                    <dt className="text-bank-text-muted">Betrag</dt>
+                    <dd className="font-semibold text-bank-text" data-testid="cash-confirm-amount">{formatEUR(Number(txForm.amount))}</dd>
+                    <dt className="text-bank-text-muted">Verwendungszweck</dt>
+                    <dd className="text-bank-text" data-testid="cash-confirm-purpose">{txForm.description.trim() || TX_TYPES.find((t) => t.value === txForm.type)?.label || 'Einzahlung'}</dd>
+                    <dt className="text-bank-text-muted">Saldo danach</dt>
+                    <dd className="text-bank-text">{formatEUR(Number(txModal.cash_balance || 0) + Number(txForm.amount))}</dd>
+                  </dl>
+                </div>
+              ) : (
+              <>
               <div>
                 <label className="block text-sm font-medium text-bank-text-muted mb-1">Aktueller Saldo</label>
                 <p className="text-2xl font-bold text-bank-text">{formatEUR(txModal.cash_balance)}</p>
@@ -346,6 +375,7 @@ const AdminCashBalances = () => {
                   value={txForm.amount}
                   onChange={(e) => setTxForm((f) => ({ ...f, amount: e.target.value }))}
                   placeholder="z.B. 500.00"
+                  data-testid="cash-booking-amount"
                   required
                 />
               </div>
@@ -356,20 +386,24 @@ const AdminCashBalances = () => {
                   value={txForm.description}
                   onChange={(e) => setTxForm((f) => ({ ...f, description: e.target.value }))}
                   placeholder="z.B. Erstauszahlung Festgeld BR-2026-0001"
+                  data-testid="cash-booking-description"
                 />
               </div>
+              </>
+              )}
 
               <div className="flex gap-3 pt-2">
-                <Button type="button" variant="outline" onClick={closeTxModal} className="flex-1" disabled={saving}>
-                  Abbrechen
+                <Button type="button" variant="outline" onClick={confirming ? () => setConfirming(false) : closeTxModal} className="flex-1" disabled={saving} data-testid="cash-booking-cancel">
+                  {confirming ? 'Zurück' : 'Abbrechen'}
                 </Button>
                 <Button
                   type="submit"
                   disabled={saving}
                   className="flex-1 bg-bank-ink hover:bg-bank-ink-elev text-white gap-2"
+                  data-testid={confirming ? 'cash-booking-confirm-submit' : 'cash-booking-submit'}
                 >
                   {saving ? <RefreshCw size={14} className="animate-spin" /> : <Save size={14} />}
-                  Buchen
+                  {confirming ? 'Verbindlich buchen' : 'Prüfen'}
                 </Button>
               </div>
             </form>

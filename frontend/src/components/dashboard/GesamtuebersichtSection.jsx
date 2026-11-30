@@ -26,6 +26,7 @@ import PortfolioHeroChart from '@/components/dashboard/charts/PortfolioHeroChart
 import { fetchSparkline } from '@/services/stockHistoryService';
 import { formatEUR, formatEURSigned, pnlTone, pnlToneKey } from '@/lib/dashboardFormatters';
 import { cn } from '@/lib/utils';
+import { periodChange, snapshotRow, todayRow } from '@/lib/depotPerformance';
 import { positiveNegativeColor } from '@/components/dashboard/charts/chartTheme';
 import { DashboardStagger, DashboardStaggerItem } from '@/components/dashboard/motion/DashboardStagger';
 import IpoPositionsTable from '@/components/dashboard/IpoPositionsTable';
@@ -245,6 +246,7 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
     cashBalance,
     cashAvailable,
     gesamtvermoegen,
+    netFlowsNow,
     heroSnapshots,
     activeContracts,
     depotWert,
@@ -290,37 +292,34 @@ export default function GesamtuebersichtSection({ loading, showcase = false }) {
       filtered = snaps.filter((s) => String(s.snapshot_date) >= fromKey);
     }
     const historicalCount = filtered.length;
-    const rows = filtered.map((s) => ({
-      date: s.snapshot_date,
-      total: Number(s.total_value || 0),
-    }));
-    const today = new Date().toISOString().slice(0, 10);
+    const rows = filtered.map(snapshotRow);
     const lastRow = rows[rows.length - 1];
+    const now = todayRow(gesamtvermoegen, netFlowsNow, lastRow);
     if (historicalCount >= 2) {
-      if (!lastRow || lastRow.date !== today) {
-        rows.push({ date: today, total: gesamtvermoegen });
+      if (!lastRow || lastRow.date !== now.date) {
+        rows.push(now);
       } else {
-        rows[rows.length - 1] = { date: today, total: gesamtvermoegen };
+        rows[rows.length - 1] = now;
       }
-    } else if (historicalCount === 1 && lastRow?.date !== today) {
-      rows.push({ date: today, total: gesamtvermoegen });
+    } else if (historicalCount === 1 && lastRow?.date !== now.date) {
+      rows.push(now);
     }
-    const base = rows[0]?.total || 0;
     const enriched = rows.map((r) => ({
       ...r,
-      pct: base > 0 ? ((r.total - base) / base) * 100 : 0,
+      pct: periodChange(rows[0], r).pct ?? 0,
     }));
     return {
       chartData: enriched,
       snapshotCount: historicalCount,
       chartReliable: historicalCount >= MIN_SNAPSHOTS_FOR_PERIOD_CHANGE,
     };
-  }, [heroSnapshots, rangeDays, gesamtvermoegen]);
+  }, [heroSnapshots, rangeDays, gesamtvermoegen, netFlowsNow]);
 
   const first = chartData[0];
   const last = chartData[chartData.length - 1];
-  const changeAbs = first && last ? last.total - first.total : 0;
-  const changePct = first && first.total > 0 ? (changeAbs / first.total) * 100 : 0;
+  const period = periodChange(first, last);
+  const changeAbs = period.absolute;
+  const changePct = period.pct ?? 0;
   const up = changeAbs >= 0;
   const lineColor = positiveNegativeColor(up);
 

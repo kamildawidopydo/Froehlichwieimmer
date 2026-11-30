@@ -136,7 +136,11 @@ def _teaser(entry, title: str) -> str:
 
 def _topics(text: str) -> List[str]:
     low = f" {text.lower()} "
-    return [t for t, kws in TOPIC_KEYWORDS.items() if any(k in low for k in kws)]
+    topics = [t for t, kws in TOPIC_KEYWORDS.items() if any(k in low for k in kws)]
+    if "quartalszahlen" in topics and re.search(r"auslieferung|liefert\b.*\baus\b|deliveries|delivered", low) \
+            and not re.search(r"ergebnis|umsatz|gewinn|results|earnings|revenue", low):
+        topics.remove("quartalszahlen")
+    return topics
 
 
 _EN = {"the", "and", "for", "with", "to", "of", "in", "on", "its", "launches", "brings", "new", "from", "at", "world's"}
@@ -211,13 +215,13 @@ async def refresh_company_news() -> dict:
                            {"symbol": item["symbol"], "published_at": item["published_at"]}]}
             if await _col.count_documents(dup, limit=1):
                 continue
-            await _col.insert_one({"_id": uid, **item, "lang_v": 4, "fetched_at": now})
+            await _col.insert_one({"_id": uid, **item, "lang_v": 5, "fetched_at": now})
             inserted += 1
-        async for d in _col.find({"lang_v": {"$ne": 4}}, {"symbol": 1, "title": 1, "summary": 1, "source": 1}):
+        async for d in _col.find({"lang_v": {"$ne": 5}}, {"symbol": 1, "title": 1, "summary": 1, "source": 1}):
             default = next((f["lang"] for f in COMPANY_FEEDS[d["symbol"]]["feeds"] if f["source"] == d["source"]), "de")
             text = f"{d['title']} {d.get('summary') or ''}"
             await _col.update_one({"_id": d["_id"]}, {"$set": {
-                "sector": COMPANY_FEEDS[d["symbol"]]["sector"], "lang": _detect_lang(text, default), "lang_v": 4,
+                "sector": COMPANY_FEEDS[d["symbol"]]["sector"], "lang": _detect_lang(text, default), "lang_v": 5,
                 "region": COMPANY_FEEDS[d["symbol"]].get("region", "de"), "topics": _topics(text)}})
         await _meta.update_one({"_id": "refresh"}, {"$set": {"at": now, "inserted": inserted}}, upsert=True)
         logger.info("company_news refresh inserted=%d", inserted)

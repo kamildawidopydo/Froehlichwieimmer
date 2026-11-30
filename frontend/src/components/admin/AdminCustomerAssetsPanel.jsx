@@ -114,10 +114,21 @@ const BondForm = ({ userId, onDone }) => {
   );
 };
 
-const CashForm = ({ userId, onDone }) => {
+const CashForm = ({ userId, onDone, customerLabel }) => {
   const [f, setF] = useState({ amount: '', text: '' });
+  const [key, setKey] = useState(idem);
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
-  const submit = () => axios.post(apiUrl('/api/admin/portfolio/cash/deposit'), { user_id: userId, amount: String(f.amount), description: f.text || 'Einzahlung', idempotency_key: idem() }, opts);
+  const submit = async () => {
+    const text = f.text || 'Einzahlung';
+    const ok = window.confirm(
+      `Geldbuchung bestätigen\n\nKunde: ${customerLabel || userId}\nBuchungsart: Gutschrift (Einzahlung)\nBetrag: ${eur(Number(f.amount))}\nVerwendungszweck: ${text}\n\nJetzt verbindlich buchen?`,
+    );
+    if (!ok) throw Object.assign(new Error('cancelled'), { cancelled: true });
+    const res = await axios.post(apiUrl('/api/admin/portfolio/cash/deposit'), { user_id: userId, amount: String(f.amount), description: text, idempotency_key: key }, opts);
+    setKey(idem());
+    setF({ amount: '', text: '' });
+    return res;
+  };
   return (
     <FormShell onSubmit={submit} onDone={onDone} testid="asset-form-cash">
       <p className="text-[12.5px] text-bank-text-muted sm:col-span-2">
@@ -152,6 +163,7 @@ const FormShell = ({ onSubmit, onDone, testid, children }) => {
   const [busy, setBusy] = useState(false);
   const handle = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     try {
       await onSubmit();
@@ -159,7 +171,7 @@ const FormShell = ({ onSubmit, onDone, testid, children }) => {
       e.target.reset();
       onDone();
     } catch (err) {
-      toast.error(`Speichern fehlgeschlagen: ${errMsg(err)}`);
+      if (!err?.cancelled) toast.error(`Speichern fehlgeschlagen: ${errMsg(err)}`);
     } finally {
       setBusy(false);
     }
@@ -251,7 +263,7 @@ const AssetList = ({ assets, onChanged }) => {
   return <ul className="divide-y divide-bank-border">{rows}</ul>;
 };
 
-export const AdminCustomerAssetsPanel = ({ userId, assets, onChanged }) => {
+export const AdminCustomerAssetsPanel = ({ userId, assets, onChanged, customerLabel }) => {
   const [tab, setTab] = useState('contract');
   const Form = FORMS[tab];
   return (
@@ -264,7 +276,7 @@ export const AdminCustomerAssetsPanel = ({ userId, assets, onChanged }) => {
           </button>
         ))}
       </div>
-      <Form key={tab} userId={userId} onDone={onChanged} />
+      <Form key={tab} userId={userId} onDone={onChanged} customerLabel={customerLabel} />
       <div>
         <h3 className="mb-2 font-mono text-[10.5px] uppercase tracking-[0.22em] text-bank-text-muted">
           Eingetragen · Guthaben {eur(assets.cash_balance)}

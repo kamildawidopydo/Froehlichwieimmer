@@ -127,7 +127,7 @@ def _check(symbol: str) -> str:
         raise HTTPException(404, detail=f"Ticker {sym!r} ungültig.")
     # Zulässige Zeichen: A–Z, 0–9, `.` `-` (z. B. `BOL.ST`, `VOLV-B.ST`, `BRK-B`)
     for ch in sym:
-        if not (ch.isalnum() or ch in ".-"):
+        if not (ch.isalnum() or ch in ".-=^"):
             raise HTTPException(404, detail=f"Ticker {sym!r} ungültig.")
     return sym
 
