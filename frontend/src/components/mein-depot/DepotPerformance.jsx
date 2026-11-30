@@ -266,6 +266,7 @@ const DepotPerformance = () => {
           <p className="mx-auto mt-2 max-w-md text-[12.5px] leading-relaxed text-bank-text-muted">
             Sobald historische Depotwerte vorliegen, wird Ihre Entwicklung hier dargestellt.
           </p>
+          <div className="text-left"><PerformanceKpis perf={portfolioPerformance} /></div>
         </div>
       ) : (
         <div>

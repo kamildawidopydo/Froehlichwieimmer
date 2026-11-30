@@ -151,6 +151,7 @@ const AdminDepotContracts = lazy(() => import('@/pages/AdminDepotContracts'));
 const AdminDepotStatementAnalysis = lazy(() => import('@/pages/admin/AdminDepotStatementAnalysis'));
 const AdminActivity = lazy(() => import('@/pages/AdminActivity'));
 const AdminSystemStatus = lazy(() => import('@/pages/admin/AdminSystemStatus'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
 const AdminCashBalances = lazy(() => import('@/pages/AdminCashBalances'));
 const AdminPayoutRequests = lazy(() => import('@/pages/AdminPayoutRequests'));
 const AdminBondPositions = lazy(() => import('@/pages/AdminBondPositions'));
@@ -942,7 +943,7 @@ function App() {
                   <Route path="savings/demo-replace" element={<AdminSavingsDemoReplace />} />
                 </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
             <Toaster richColors position="top-right" />

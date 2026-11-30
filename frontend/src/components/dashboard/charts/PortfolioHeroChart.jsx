@@ -27,7 +27,6 @@ import {
   fmtAxisDayMonth,
   nearestTimeIndex,
   normalizeTimeSeries,
-  pickTimeAxisTicks,
 } from './visx/visxTimeUtils';
 import VisxChartFade from './visx/VisxChartFade';
 
@@ -107,7 +106,6 @@ const PortfolioHeroChart = ({
   const activeIdx = hoverIndex ?? points.length - 1;
   const chartKey = `${mode}-${rangeDays}-${points.length}-${points[points.length - 1]?.date ?? ''}`;
   const active = points[activeIdx];
-  const xTicks = pickTimeAxisTicks(points, 6);
 
   const fmtY = mode === 'value' ? compactEur : formatPct;
   const fmtTooltip =
@@ -238,7 +236,7 @@ const PortfolioHeroChart = ({
                 <AxisBottom
                   top={innerHeight}
                   scale={xScale}
-                  tickValues={xTicks.map((t) => t.at)}
+                  tickValues={xScale.ticks(Math.max(2, Math.min(6, Math.floor(innerWidth / 110))))}
                   tickFormat={(d) =>
                     d.toLocaleDateString('de-DE', {
                       day: '2-digit',

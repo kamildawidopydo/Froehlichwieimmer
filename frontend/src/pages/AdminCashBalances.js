@@ -279,7 +279,7 @@ const AdminCashBalances = () => {
               </thead>
               <tbody>
                 {filtered.map((u) => {
-                  const fullName = `${u.first_name || ''} ${u.last_name || ''}`.trim() || '–';
+                  const fullName = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name || '–';
                   return (
                     <tr key={u.id} className={`border-b border-bank-border/80 ${adminRowHover}`}>
                       <td className="py-3 px-4 text-sm">
@@ -344,7 +344,7 @@ const AdminCashBalances = () => {
                   <p className="font-semibold text-bank-text">Bitte Buchung prüfen und bestätigen</p>
                   <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 [&_dd]:[overflow-wrap:anywhere]">
                     <dt className="text-bank-text-muted">Kunde</dt>
-                    <dd className="font-medium text-bank-text" data-testid="cash-confirm-customer">{`${txModal.first_name || ''} ${txModal.last_name || ''}`.trim() || txModal.email} · {txModal.email}</dd>
+                    <dd className="font-medium text-bank-text" data-testid="cash-confirm-customer">{[`${txModal.first_name || ''} ${txModal.last_name || ''}`.trim() || txModal.name, txModal.email].filter(Boolean).join(' · ')}</dd>
                     <dt className="text-bank-text-muted">Buchungsart</dt>
                     <dd className="font-medium text-bank-text" data-testid="cash-confirm-type">{TX_TYPES.find((t) => t.value === txForm.type)?.label || txForm.type}</dd>
                     <dt className="text-bank-text-muted">Betrag</dt>

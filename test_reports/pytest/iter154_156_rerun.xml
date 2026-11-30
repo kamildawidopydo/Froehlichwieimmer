@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="48" time="33.807" timestamp="2026-11-30T19:58:33.811711+00:00" hostname="agent-env-5b8c495d-3448-4c80-8647-0a03a4d616b1"><testcase classname="tests.test_iter154_audit_fixes.TestCentralCalc" name="test_summary_totals" time="4.185" /><testcase classname="tests.test_iter154_audit_fixes.TestCentralCalc" name="test_performance_flow_adjusted" time="0.132" /><testcase classname="tests.test_iter154_audit_fixes.TestCentralCalc" name="test_snapshots_restated" time="0.059" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_admin_login" time="0.220" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_logout_revokes_copied_cookie" time="0.509" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_parallel_sessions_independent" time="0.473" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_refresh_after_logout_rejected" time="0.319" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_token_without_sid_rejected" time="0.079" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_idle_timeout" time="0.191" /><testcase classname="tests.test_iter154_audit_fixes.TestSessions" name="test_change_password_ends_other_sessions" time="1.437"><failure message="AssertionError: {&quot;detail&quot;:&quot;Aktuelles Passwort ist falsch.&quot;}&#10;assert 400 == 200&#10; +  where 400 = &lt;Response [400]&gt;.status_code">self = &lt;test_iter154_audit_fixes.TestSessions object at 0xf99be5845350&gt;
+
+    def test_change_password_ends_other_sessions(self):
+        temp = f"TEMP_{RUN}_Pw!x9"
+        a, b = _login(*TESTER), _login(*TESTER)
+        r = a.post(f"{BASE}/api/auth/change-password", json={"current_password": TESTER[1], "new_password": temp})
+        try:
+&gt;           assert r.status_code == 200, r.text
+E           AssertionError: {"detail":"Aktuelles Passwort ist falsch."}
+E           assert 400 == 200
+E            +  where 400 = &lt;Response [400]&gt;.status_code
+
+tests/test_iter154_audit_fixes.py:148: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+self = &lt;test_iter154_audit_fixes.TestSessions object at 0xf99be5845350&gt;
+
+    def test_change_password_ends_other_sessions(self):
+        temp = f"TEMP_{RUN}_Pw!x9"
+        a, b = _login(*TESTER), _login(*TESTER)
+        r = a.post(f"{BASE}/api/auth/change-password", json={"current_password": TESTER[1], "new_password": temp})
+        try:
+            assert r.status_code == 200, r.text
+            assert b.get(f"{BASE}/api/auth/me").status_code == 401
+            assert a.get(f"{BASE}/api/auth/me").status_code == 200
+        finally:
+            r2 = a.post(f"{BASE}/api/auth/change-password", json={"current_password": temp, "new_password": TESTER[1]})
+            if r2.status_code != 200:
+                c = _login(TESTER[0], temp)
+                r2 = c.post(f"{BASE}/api/auth/change-password", json={"current_password": temp, "new_password": TESTER[1]})
+&gt;           assert r2.status_code == 200, r2.text
+E           AssertionError: {"detail":"Aktuelles Passwort ist falsch."}
+E           assert 400 == 200
+E            +  where 400 = &lt;Response [400]&gt;.status_code
+
+tests/test_iter154_audit_fixes.py:156: AssertionError</failure></testcase><testcase classname="tests.test_iter154_audit_fixes.TestCashBooking" name="test_deposit_idempotent_and_audited" time="0.230" /><testcase classname="tests.test_iter154_audit_fixes.TestCashBooking" name="test_verify_chain" time="0.073" /><testcase classname="tests.test_iter154_audit_fixes.TestCashBooking" name="test_debit_adjustment_forbidden" time="0.059" /><testcase classname="tests.test_iter154_audit_fixes.TestCashBooking" name="test_validation_422" time="0.062" /><testcase classname="tests.test_iter154_audit_fixes.TestCashBooking" name="test_customer_cannot_book" time="0.267" /><testcase classname="tests.test_iter154_audit_fixes.TestDocuments" name="test_upload_download_isolation_delete" time="1.713" /><testcase classname="tests.test_iter154_audit_fixes.TestDocuments" name="test_upload_wrong_type_415" time="0.074" /><testcase classname="tests.test_iter154_audit_fixes.TestDocuments" name="test_statement_pdf" time="0.396" /><testcase classname="tests.test_iter154_audit_fixes.TestDocuments" name="test_statement_json_status_and_prices" time="0.064" /><testcase classname="tests.test_iter154_audit_fixes.TestPrevFixes" name="test_gcf_history" time="0.333" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_parallel_5_deposits_chain" time="0.381" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_verify_valid" time="0.067" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_same_key_3x_parallel" time="0.187" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_tail_delete_detected" time="0.081" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_middle_tamper_detected" time="0.119" /><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_cleanup_then_verify_empty" time="0.088"><failure message="AssertionError: {'valid': False, 'checked': 3, 'reason': 'Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)'}&#10;assert False is True">self = &lt;test_iter155_audit_chain.TestAuditChain object at 0xf99be58629d0&gt;
+admin = &lt;requests.sessions.Session object at 0xf99be55a2dd0&gt;
+mdb = Database(MongoClient(host=['localhost:27017'], document_class=dict, tz_aware=False, connect=True), 'kapitalmitte')
+
+    def test_cleanup_then_verify_empty(self, admin, mdb):
+        _cleanup_db(mdb)
+        assert mdb.cash_ledger.count_documents({"description": {"$in": DESCS}}) == 0
+        v = admin.get(f"{BASE}/api/admin/portfolio/cash/audit/verify").json()
+        if STATE["pre_count"] == 0:
+            assert v == {"valid": True, "checked": 0}, v
+        else:
+&gt;           assert v["valid"] is True, v
+E           AssertionError: {'valid': False, 'checked': 3, 'reason': 'Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)'}
+E           assert False is True
+
+tests/test_iter155_audit_chain.py:160: AssertionError</failure></testcase><testcase classname="tests.test_iter155_audit_chain.TestAuditChain" name="test_verify_requires_admin" time="0.353" /><testcase classname="tests.test_iter155_audit_chain.TestPerformance" name="test_month_year_values" time="0.637" /><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_customer_login_logout" time="0.350" /><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_admin_me" time="0.065" /><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_statements" time="0.506" /><testcase classname="tests.test_iter155_audit_chain.TestRegression" name="test_tester_balance_restored" time="0.093" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[qa.admin@kapital-direkt24.de]" time="1.132" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[tester@mester.de]" time="1.132" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_qa_login_argon[demo.kunde@kapital-direkt24.de]" time="1.164" /><testcase classname="tests.test_iter156_security_income_system.TestLoginArgon" name="test_bcrypt_rehash" time="0.692" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_invite_reset_delete" time="0.750" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_delete_demo_blocked" time="0.084" /><testcase classname="tests.test_iter156_security_income_system.TestAdminUsers" name="test_recruiting_team_create_no_password" time="0.215" /><testcase classname="tests.test_iter156_security_income_system.TestResetFlow" name="test_reset_single_use_expiry_sessions" time="5.126" /><testcase classname="tests.test_iter156_security_income_system.TestResetFlow" name="test_change_password_and_logout" time="0.895" /><testcase classname="tests.test_iter156_security_income_system.TestIncomeTypes" name="test_income_types" time="0.810"><failure message="AssertionError: {'valid': False, 'checked': 8, 'reason': 'Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)'}&#10;assert False is True">self = &lt;test_iter156_security_income_system.TestIncomeTypes object at 0xf99be55ad190&gt;
+admin = &lt;requests.sessions.Session object at 0xf99be55fcfd0&gt;
+tester = &lt;requests.sessions.Session object at 0xf99be5644890&gt;
+
+    def test_income_types(self, admin, tester):
+        before = tester.get(f"{BASE_URL}/api/portfolio/performance").json()
+        for bt in ["interest", "coupon", "dividend", "special_dividend", "deposit"]:
+            key = f"TEST_r2_{bt}_{uuid.uuid4().hex[:8]}"
+            r = admin.post(f"{BASE_URL}/api/admin/portfolio/cash/deposit",
+                           json={"user_id": TESTER_ID, "amount": "0.01", "idempotency_key": key, "booking_type": bt,
+                                 "description": f"TEST_r2 {bt}"})
+            assert r.status_code == 200, r.text
+            assert r.json()["status"] == "inserted", r.json()
+            CREATED_LEDGER.append(r.json()["event"]["id"])
+            if bt == "interest":
+                dup = admin.post(f"{BASE_URL}/api/admin/portfolio/cash/deposit",
+                                 json={"user_id": TESTER_ID, "amount": "0.01", "idempotency_key": key, "booking_type": bt,
+                                       "description": f"TEST_r2 {bt}"})
+                assert dup.json()["status"] == "duplicate", dup.text
+        after = tester.get(f"{BASE_URL}/api/portfolio/performance").json()
+        print("before", before["realized"], before["net_flows_cum"], before["since_start"])
+        print("after", after["realized"], after["net_flows_cum"], after["since_start"])
+        assert round(after["realized"]["interest"] - before["realized"]["interest"], 2) == 0.01
+        assert round(after["realized"]["coupon"] - before["realized"]["coupon"], 2) == 0.01
+        assert round(after["realized"]["dividends"] - before["realized"]["dividends"], 2) == 0.02
+        assert round(after["net_flows_cum"] - before["net_flows_cum"], 2) == 0.01
+        assert round(after["total_value"] - before["total_value"], 2) == 0.05
+        st = tester.get(f"{BASE_URL}/api/portfolio/statements").json()
+        txt = json.dumps(st, ensure_ascii=False)
+        print("statement snippet:", [l for l in txt.split('"') if "TEST_r2" in l or "Zins" in l or "Kupon" in l or "Dividende" in l][:20])
+        v = admin.get(f"{BASE_URL}/api/admin/portfolio/cash/audit/verify").json()
+&gt;       assert v["valid"] is True, v
+E       AssertionError: {'valid': False, 'checked': 8, 'reason': 'Einträge fehlen oder wurden entfernt (Kettenkopf stimmt nicht)'}
+E       assert False is True
+
+tests/test_iter156_security_income_system.py:235: AssertionError</failure></testcase><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_customer_forbidden" time="0.109" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_status_and_security_log" time="0.186" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_manual_run_409" time="6.231" /><testcase classname="tests.test_iter156_security_income_system.TestSystemStatus" name="test_no_duplicate_slots" time="0.067"><failure message="AssertionError: [('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'internal'), ('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'platform')]&#10;assert not [('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'internal'), ('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'platform')]">self = &lt;test_iter156_security_income_system.TestSystemStatus object at 0xf99be55aec50&gt;
+
+    def test_no_duplicate_slots(self):
+        import sys
+        sys.path.insert(0, "/app/backend")
+        from services.job_scheduler import load_jobs, prev_fire
+        jobs = {j["name"]: j for j in load_jobs()}
+        seen, dups = {}, []
+        for r in DB.job_runs.find({"source": {"$not": {"$regex": "^manual"}}}).sort("started_at", 1):
+            j = jobs.get(r["job"])
+            if not j:
+                continue
+            st = r["started_at"].replace(tzinfo=timezone.utc)
+            slot = prev_fire(j, st + timedelta(seconds=31))
+            k = (r["job"], slot)
+            if k in seen:
+                dups.append((r["job"], slot.isoformat(), r["source"], seen[k]))
+            seen[k] = r["source"]
+        print("scheduled slots:", len(seen), "by source:", {s: list(seen.values()).count(s) for s in set(seen.values())})
+&gt;       assert not dups, dups[:10]
+E       AssertionError: [('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'internal'), ('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'platform')]
+E       assert not [('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'internal'), ('news-fetch-feeds', '2026-11-30T19:45:00+00:00', 'platform', 'platform')]
+
+tests/test_iter156_security_income_system.py:292: AssertionError</failure></testcase><testcase classname="tests.test_iter156_security_income_system.TestRegressionDocs" name="test_statement_pdf" time="0.227" /><testcase classname="tests.test_iter156_security_income_system.TestRegressionDocs" name="test_document_upload_download" time="0.984" /></testsuite></testsuites>

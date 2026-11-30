@@ -151,7 +151,7 @@ export default function AdminSystemStatus() {
           </Section>
           <Section title="E-Mail-Versand" Icon={Mail} testid="system-emails">
             <p className="mb-3 text-[12.5px] text-bank-text" data-testid="system-emails-summary">
-              Vom Mailanbieter angenommen (24 h): <b>{data.emails?.accepted_24h ?? 0}</b> · Abgelehnt/fehlgeschlagen (24 h): <b>{data.emails?.failed_24h ?? 0}</b>
+              Vom Mailanbieter angenommen (24 h): <b>{data.emails?.accepted_24h ?? 0}</b> · Abgelehnte/fehlgeschlagene Versuche (24 h, jeder Wiederholungsversuch einzeln): <b>{data.emails?.failed_24h ?? 0}</b>
             </p>
             <SimpleList testid="system-emails-list" rows={data.emails?.recent || []} empty="Noch keine E-Mails protokolliert."
               cols={[{ k: 'at', l: 'Zeit', f: fmt }, { k: 'to', l: 'Empfänger' }, { k: 'subject', l: 'Betreff' }, { k: 'status', l: 'Status', f: (v) => (v === 'accepted' ? 'angenommen' : 'fehlgeschlagen') }, { k: 'http', l: 'HTTP' }, { k: 'code', l: 'Meldung' }]} />
