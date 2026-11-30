@@ -42,6 +42,8 @@ from server import (
     verify_password,
     create_access_token,
     start_session,
+    log_security_event,
+    password_needs_rehash,
     revoke_sessions,
     token_from_request,
     validate_session,
@@ -171,13 +173,19 @@ async def login(payload: LoginInput, request: Request, response: Response):
         await check_lockout(ip_identifier, IP_MAX_ATTEMPTS)
     await check_lockout(identifier)
     user = await db.users.find_one({"email": email})
-    if not user or not verify_password(payload.password, user["password_hash"]):
+    if not user or not verify_password(payload.password, user.get("password_hash") or ""):
         await record_failed_login(identifier)
         if ip_identifier:
             await record_failed_login(ip_identifier, IP_MAX_ATTEMPTS)
+        await log_security_event("login_failed", email, request)
         raise HTTPException(status_code=401, detail="Ungültige Anmeldedaten.")
     await clear_login_attempts(identifier)
+    if password_needs_rehash(user["password_hash"]):
+        # Transparente Umstellung bcrypt → Argon2id beim nächsten erfolgreichen Login.
+        await db.users.update_one({"_id": user["_id"]}, {"$set": {"password_hash": hash_password(payload.password),
+                                                             "password_algo": "argon2id"}})
     await start_session(response, str(user["_id"]), email)
+    await log_security_event("login_success", email, request, user_id=user["_id"])
     return public_user(user)
 
 
@@ -185,6 +193,7 @@ async def login(payload: LoginInput, request: Request, response: Response):
 async def logout(request: Request, response: Response, user: dict = Depends(get_current_user)):
     payload = jwt.decode(token_from_request(request), JWT_SECRET, algorithms=[JWT_ALGORITHM])
     await revoke_sessions(user["id"], "logout", payload.get("sid"))
+    await log_security_event("logout", user.get("email"), request, user_id=user["id"])
     clear_auth_cookies(response)
     return {"status": "ok"}
 
@@ -258,36 +267,42 @@ async def forgot_password(request: Request, payload: ForgotInput):
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if user:
-        raw_token = secrets.token_urlsafe(32)
-        await db.password_reset_tokens.insert_one({
-            "token_hash": _hash_reset_token(raw_token),
-            "user_id": user["_id"],
-            "used": False,
-            "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
-            "created_at": datetime.now(timezone.utc),
-        })
-        # Session 82.88 · NIEMALS Token oder Passwort-Hash loggen. In Prod wird
-        # der Reset-Link via Resend versendet — der Klartext-Token verlässt
-        # dann diese Funktion ausschließlich via Email-Payload.
-        logger.info("password_reset_request email_domain=%s (token issued, expires 1h)",
-                    email.split("@")[-1] if "@" in email else "-")
-        from server import _send_email_via_emergent
-        link = f"{_site_base(request)}/reset-password?token={raw_token}"
-
-        async def _send_reset() -> None:
-            try:
-                await _send_email_via_emergent(
-                    to=email,
-                    subject="Passwort zurücksetzen — HX Capital GmbH",
-                    html=reset_email_html(user.get("name") or "", link),
-                )
-            except Exception as exc:
-                logger.warning("password_reset email failed: %s", exc)
-
-        task = asyncio.create_task(_send_reset())
-        _BG_TASKS.add(task)
-        task.add_done_callback(_BG_TASKS.discard)
+        await issue_password_link(request, user, purpose="reset")
     return {"status": "ok"}
+
+
+async def issue_password_link(request: Request, user: dict, purpose: str = "reset", actor=None) -> None:
+    """Einmal-Link (nur SHA-256-Hash gespeichert). reset: 1 h gültig, invite: 72 h.
+    Ältere offene Links desselben Nutzers werden ungültig."""
+    email = user["email"]
+    now = datetime.now(timezone.utc)
+    await db.password_reset_tokens.update_many({"user_id": user["_id"], "used": False},
+                                               {"$set": {"used": True, "used_at": now, "superseded": True}})
+    raw_token = secrets.token_urlsafe(32)
+    await db.password_reset_tokens.insert_one({
+        "token_hash": _hash_reset_token(raw_token),
+        "user_id": user["_id"],
+        "used": False,
+        "purpose": purpose,
+        "issued_by": actor,
+        "expires_at": now + timedelta(hours=72 if purpose == "invite" else 1),
+        "created_at": now,
+    })
+    logger.info("password_link purpose=%s email_domain=%s", purpose, email.split("@")[-1])
+    await log_security_event(f"password_{purpose}_requested", email, request, user_id=user["_id"], actor=actor)
+    from server import _send_email_via_emergent
+    link = f"{_site_base(request)}/reset-password?token={raw_token}"
+    subject = ("Ihr Kundenkonto — Passwort festlegen" if purpose == "invite" else "Passwort zurücksetzen — HX Capital GmbH")
+
+    async def _send_reset() -> None:
+        try:
+            await _send_email_via_emergent(to=email, subject=subject, html=reset_email_html(user.get("name") or "", link))
+        except Exception as exc:
+            logger.warning("password_link email failed: %s", exc)
+
+    task = asyncio.create_task(_send_reset())
+    _BG_TASKS.add(task)
+    task.add_done_callback(_BG_TASKS.discard)
 
 
 @router.post("/auth/reset-password")
@@ -324,6 +339,7 @@ async def reset_password(request: Request, payload: ResetInput):
         {"$set": {"used": True, "used_at": now}},
     )
     await revoke_sessions(rec["user_id"], "password_reset")
+    await log_security_event("password_reset_completed", None, request, user_id=rec["user_id"])
     return {"status": "ok"}
 
 
@@ -358,6 +374,7 @@ async def force_reset_password(payload: ForceResetInput, response: Response, use
         }},
     )
     await revoke_sessions(doc["_id"], "password_changed")
+    await log_security_event("password_changed", doc.get("email"), None, user_id=doc["_id"])
     await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
 
@@ -388,6 +405,7 @@ async def change_password(payload: ChangePasswordInput, response: Response, user
         {"$set": {"password_hash": new_hash, "last_password_reset_at": datetime.now(timezone.utc), "must_change_password": False}},
     )
     await revoke_sessions(doc["_id"], "password_changed")
+    await log_security_event("password_changed", doc.get("email"), None, user_id=doc["_id"])
     await start_session(response, str(doc["_id"]), doc["email"])
     return {"status": "ok"}
 

@@ -89,12 +89,12 @@ const AdminUsers = () => {
       setTempCredentials({
         email: data.email,
         name: data.name,
-        temporaryPassword: data.temporary_password,
+        temporaryPassword: null,
         userId: data.id,
       });
       setNewUserName('');
       setNewUserEmail('');
-      toast.success('Benutzer angelegt. Zugangsdaten wurden per E-Mail an den Kunden gesendet.');
+      toast.success('Benutzer angelegt. Ein Einladungslink zum Festlegen des Passworts wurde per E-Mail versendet (72 h gültig).');
       fetchUsers();
     } catch (err) {
       toast.error(err?.message || 'Fehler beim Erstellen.');
@@ -112,14 +112,6 @@ const AdminUsers = () => {
     } catch (err) {
       toast.error(err?.message || 'Löschen fehlgeschlagen.');
     }
-  };
-
-  const copyTemporaryPassword = async () => {
-    if (!tempCredentials?.temporaryPassword) return;
-    try {
-      await navigator.clipboard.writeText(tempCredentials.temporaryPassword);
-      toast.success('Temporäres Passwort kopiert.');
-    } catch { toast.error('Konnte nicht kopiert werden.'); }
   };
 
   return (
@@ -189,23 +181,16 @@ const AdminUsers = () => {
                 <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-bank-gold/65" />
                 <div className="flex items-center gap-2 text-bank-gold">
                   <KeyRound size={13} strokeWidth={1.5} />
-                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.22em]">Temporäre Zugangsdaten</span>
+                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.22em]">Einladung versendet</span>
                 </div>
                 <div className="mt-3 space-y-1.5 text-[12.5px] text-white/85">
                   {tempCredentials.name && (
                     <p><span className="font-mono uppercase tracking-[0.16em] text-white/55">Name ·</span> {tempCredentials.name}</p>
                   )}
                   <p><span className="font-mono uppercase tracking-[0.16em] text-white/55">E-Mail ·</span> {tempCredentials.email}</p>
-                  <p className="break-all font-mono tabular-nums">
-                    <span className="font-mono uppercase not-italic tracking-[0.16em] text-white/55">Passwort ·</span>{' '}
-                    {tempCredentials.temporaryPassword}
-                  </p>
-                  <p className="text-rose-300/90">Nur einmal sichtbar — bitte jetzt kopieren.</p>
+                  <p className="text-white/70">Der Kunde legt sein Passwort selbst über den Link fest. Passwörter sind für Administratoren nie sichtbar.</p>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Button type="button" variant="outline-accent" size="sm" onClick={copyTemporaryPassword} data-testid="admin-users-copy-pw">
-                    <Copy size={12} strokeWidth={1.5} /> Passwort kopieren
-                  </Button>
                   <Button type="button" variant="outline-accent" size="sm" onClick={() => navigate(`/admin/users/${tempCredentials.userId}`)}>
                     <Eye size={12} strokeWidth={1.5} /> Benutzer öffnen
                   </Button>

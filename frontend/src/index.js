@@ -5,6 +5,9 @@ import * as Sentry from "@sentry/react";
 import "@/index.css";
 import App from "@/App";
 import "./i18n";
+import { installFetchDedupe } from "@/lib/fetchDedupe";
+
+installFetchDedupe();
 
 /** Benign browser noise when RO callbacks affect layout in the same frame. */
 const RESIZE_OBSERVER_LOOP =

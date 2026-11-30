@@ -174,7 +174,7 @@ async def admin_create_user(
     if await db.users.find_one({"email": email}, projection={"_id": 1}):
         raise HTTPException(status_code=409, detail="E-Mail bereits vergeben")
 
-    temp_pw = _gen_temp_password()
+    temp_pw = _gen_temp_password()  # wird nie angezeigt oder versendet; Zugang nur über Einladungslink
     now = datetime.now(timezone.utc)
     doc = {
         "email": email,
@@ -182,37 +182,37 @@ async def admin_create_user(
         "name": payload.name.strip(),
         "role": "user",  # server-authoritative
         "avatar_url": None,
-        "must_change_password": True,
+        "must_change_password": False,
         "created_at": now,
         "updated_at": now,
     }
     res = await db.users.insert_one(doc)
-
-    from server import _send_email_via_emergent
-    from routes.auth import _site_base
-    link = f"{_site_base(request)}/login"
-
-    async def _send_welcome() -> None:
-        try:
-            await _send_email_via_emergent(
-                to=email,
-                subject="Ihr Kundenkonto — Fröhlich Vermögensberatung",
-                html=_welcome_email_html(doc["name"], email, temp_pw, link),
-            )
-        except Exception as exc:
-            logger.warning("admin_create_user welcome email failed: %s", exc)
-
-    task = asyncio.create_task(_send_welcome())
-    _BG_TASKS.add(task)
-    task.add_done_callback(_BG_TASKS.discard)
+    doc["_id"] = res.inserted_id
+    from routes.auth import issue_password_link
+    await issue_password_link(request, doc, purpose="invite", actor=_admin.get("email"))
     return {
         "id": str(res.inserted_id),
         "email": email,
         "name": doc["name"],
         "role": "user",
-        "temporary_password": temp_pw,
-        "welcome_email": "queued",
+        "invite": "sent",
+        "invite_valid_hours": 72,
     }
+
+
+@router.post("/{user_id}/password-reset")
+async def admin_trigger_password_reset(user_id: str, request: Request, admin: dict = Depends(require_admin)):
+    """Admins sehen nie Passwörter — sie können nur einen Reset-Link an die hinterlegte E-Mail auslösen."""
+    try:
+        oid = ObjectId(user_id)
+    except (InvalidId, TypeError):
+        raise HTTPException(status_code=400, detail="Ungültige user_id")
+    doc = await db.users.find_one({"_id": oid}, projection={"email": 1, "name": 1})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden")
+    from routes.auth import issue_password_link
+    await issue_password_link(request, doc, purpose="reset", actor=admin.get("email"))
+    return {"status": "sent", "valid_minutes": 60}
 
 
 @router.delete("/{user_id}")
@@ -228,9 +228,12 @@ async def admin_delete_user(user_id: str, admin: dict = Depends(require_admin)):
         raise HTTPException(status_code=400, detail="Sie können sich nicht selbst löschen")
     if doc.get("role") == "admin":
         raise HTTPException(status_code=400, detail="Administratoren können nicht gelöscht werden")
+    uq = {"user_id": {"$in": [oid, user_id]}}
+    for coll in ("cash_ledger", "order_executions", "stock_positions", "bond_positions"):
+        if await db[coll].count_documents(uq, limit=1):
+            raise HTTPException(status_code=409, detail="Konto mit Buchungen oder Beständen kann nicht gelöscht werden (Nachvollziehbarkeit der Buchungen).")
     await db.users.delete_one({"_id": oid})
     await db.password_reset_tokens.delete_many({"user_id": oid})
-    uq = {"user_id": {"$in": [oid, user_id]}}
     for coll in ("cash_ledger", "stock_positions", "bond_positions", "depot_contracts", "payout_requests",
                  "stock_orders", "watchlists", "stock_alerts", "stock_alert_notifications", "order_executions",
                  "position_adjustments", "order_notifications"):

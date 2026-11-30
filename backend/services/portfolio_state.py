@@ -129,6 +129,75 @@ def cum_flows(flows: list[tuple[str, float]], day: str) -> float:
     return round(sum(a for d, a in flows if d <= day), 2)
 
 
+async def income_flows(db, ownership: dict) -> list[tuple[str, float]]:
+    """(Tag, Betrag) aller Erträge/Aufwände (Zinsen, Kupons, Dividenden, Gebühren, Steuern)."""
+    out = []
+    async for r in db.cash_ledger.find({**ownership, "status": "settled", "type": {"$in": ["interest", "coupon", "dividend", "fee", "tax"]}},
+                                       {"amount": 1, "direction": 1, "effective_at": 1, "created_at": 1}):
+        amt = _num(r.get("amount"))
+        out.append((_day(r.get("effective_at") or r.get("created_at")), amt if r.get("direction") == "credit" else -amt))
+    out.sort()
+    return out
+
+
+def twr(points: list[dict]) -> Optional[float]:
+    """Zeitgewichtete Rendite: Verkettung der Teilperioden zwischen Bewertungstagen (Flüsse je Teilperiode herausgerechnet)."""
+    if len(points) < 2:
+        return None
+    growth = 1.0
+    for a, b in zip(points, points[1:]):
+        r = period_change(a["total"], a["flows"], b["total"], b["flows"])["pct"]
+        if r is None:
+            continue
+        growth *= 1 + r / 100
+    return round((growth - 1) * 100, 4)
+
+
+def xirr(cashflows: list[tuple[str, float]]) -> Optional[float]:
+    """Geldgewichtete Rendite p. a. (XIRR); Anleger-Sicht: Einzahlung negativ, Endwert positiv."""
+    from datetime import date as _date
+    cfs = [(_date.fromisoformat(d), a) for d, a in cashflows if a]
+    if len(cfs) < 2 or not (any(a < 0 for _, a in cfs) and any(a > 0 for _, a in cfs)):
+        return None
+    t0 = min(d for d, _ in cfs)
+    span = (max(d for d, _ in cfs) - t0).days
+    if span < 30:
+        return None  # zu kurzer Zeitraum für eine aussagekräftige Jahresrendite
+
+    def npv(rate: float) -> float:
+        return sum(a / (1 + rate) ** ((d - t0).days / 365.0) for d, a in cfs)
+
+    lo, hi = -0.9999, 10.0
+    if npv(lo) * npv(hi) > 0:
+        return None
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if npv(lo) * npv(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    return round(mid * 100, 4)
+
+
+async def income_breakdown(db, ownership: dict) -> dict:
+    """Erträge/Aufwände aus dem Ledger (je Buchung genau einmal) + realisierte Kursgewinne aus Verkäufen."""
+    sums = {"interest": 0.0, "coupon": 0.0, "dividend": 0.0, "fee": 0.0, "tax": 0.0}
+    async for r in db.cash_ledger.find({**ownership, "status": "settled", "type": {"$in": list(sums)}},
+                                       {"type": 1, "amount": 1, "direction": 1}):
+        amt = _num(r.get("amount"))
+        sums[r["type"]] += amt if r.get("direction") == "credit" else -amt
+    realized = 0.0
+    async for e in db.order_executions.find({**ownership, "side": "sell", "status": "completed"}, {"realized_profit_loss": 1}):
+        realized += _num(e.get("realized_profit_loss"))
+    income = sums["interest"] + sums["coupon"] + sums["dividend"]
+    return {
+        "interest": round(sums["interest"], 2), "coupon": round(sums["coupon"], 2),
+        "dividends": round(sums["dividend"], 2), "fees": round(sums["fee"], 2), "taxes": round(sums["tax"], 2),
+        "income_total": round(income, 2), "realized_pl": round(realized, 2),
+        "realized_total": round(income + sums["fee"] + sums["tax"] + realized, 2),
+    }
+
+
 async def compute_portfolio_state(db, user_oid: ObjectId) -> dict:
     ownership = _user_ownership(user_oid)
 
@@ -159,6 +228,7 @@ async def compute_portfolio_state(db, user_oid: ObjectId) -> dict:
     total_value = cash_balance + stock_mv + bond_mv
     prev_total = total_value - day_change
     flows = await net_external_flows(db, ownership)
+    realized = await income_breakdown(db, ownership)
 
     return {
         "calc_version": CALC_VERSION,
@@ -193,6 +263,9 @@ async def compute_portfolio_state(db, user_oid: ObjectId) -> dict:
         "day_change": round(day_change, 2),
         "day_change_pct": round(day_change / prev_total * 100, 4) if prev_total > 0 else 0.0,
         "net_flows_cum": cum_flows(flows, datetime.now(timezone.utc).date().isoformat()),
+        # Erträge stecken bereits im Cash-Saldo — hier nur ausgewiesen, nie zusätzlich addiert.
+        "realized": realized,
+        "unrealized_pl": round(profit_loss, 2),
     }
 
 

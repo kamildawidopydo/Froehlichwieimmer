@@ -40,12 +40,15 @@ _ACTIVE_TYPES = frozenset({
     "stock_sale",       # 82.28
     "ipo_purchase",     # 82.29
     "bond_purchase",    # 82.30
+    "interest",         # 2026-11-30 Zinsgutschrift (Ertrag)
+    "coupon",           # 2026-11-30 Anleihekupon (Ertrag)
+    "dividend",         # 2026-11-30 Dividende/Sonderdividende (Ertrag)
+    "fee",              # 2026-11-30 Gebühr (Aufwand)
+    "tax",              # 2026-11-30 Steuer (Aufwand)
 })
 
 # Reserviert für kommende Phasen (dokumentiert, aber nicht akzeptiert)
-_RESERVED_TYPES = frozenset({
-    "dividend", "interest", "fee", "tax",
-})
+_RESERVED_TYPES = frozenset()
 
 _DIRECTIONS = frozenset({"credit", "debit"})
 _STATUSES = frozenset({"pending", "settled", "cancelled"})

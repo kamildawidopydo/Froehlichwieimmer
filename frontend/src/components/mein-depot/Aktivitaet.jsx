@@ -31,6 +31,8 @@ const CASH_KIND_LABEL = {
   deposit: 'Einzahlung',
   withdrawal: 'Auszahlung',
   interest: 'Zinsgutschrift',
+  coupon: 'Anleihezinsen',
+  dividend: 'Dividende',
   fee: 'Gebühr',
   tax: 'Steuer',
   settlement: 'Settlement',

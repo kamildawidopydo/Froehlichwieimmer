@@ -545,15 +545,18 @@ async def admin_team(_a: dict = Depends(require_admin)):
 
 
 @router.post("/admin/team", status_code=201)
-async def admin_team_create(body: TeamIn, _a: dict = Depends(require_admin)):
+async def admin_team_create(body: TeamIn, request: Request, _a: dict = Depends(require_admin)):
     email = str(body.email).lower()
     if await db.users.find_one({"email": email}, {"_id": 1}):
         raise HTTPException(status_code=409, detail="E-Mail bereits vergeben")
-    pw = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(16))
-    res = await db.users.insert_one({
-        "email": email, "name": body.name.strip(), "role": "recruiting", "password_hash": hash_password(pw),
-        "must_change_password": True, "onboarding_completed": True, "created_at": _now(), "updated_at": _now()})
-    return {"id": str(res.inserted_id), "email": email, "temporary_password": pw}
+    pw = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(32))  # nie angezeigt
+    doc = {"email": email, "name": body.name.strip(), "role": "recruiting", "password_hash": hash_password(pw),
+           "must_change_password": False, "onboarding_completed": True, "created_at": _now(), "updated_at": _now()}
+    res = await db.users.insert_one(doc)
+    doc["_id"] = res.inserted_id
+    from routes.auth import issue_password_link
+    await issue_password_link(request, doc, purpose="invite", actor=_a.get("email"))
+    return {"id": str(res.inserted_id), "email": email, "invite": "sent"}
 
 
 @router.delete("/admin/team/{user_id}")

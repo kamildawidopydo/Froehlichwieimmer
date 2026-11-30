@@ -36,7 +36,7 @@ const Team = () => {
       </form>
       {created && (
         <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm" data-testid="team-created">
-          Zugang für <b>{created.email}</b> angelegt. Vorläufiges Passwort: <code className="font-mono">{created.temporary_password}</code> – bitte sicher weitergeben, es wird nur einmal angezeigt.
+          Zugang für <b>{created.email}</b> angelegt. Ein Einladungslink zum Festlegen des Passworts wurde per E-Mail versendet (72 h gültig).
         </p>
       )}
       <ul className="mt-4 divide-y divide-black/5">

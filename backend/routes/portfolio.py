@@ -580,14 +580,16 @@ async def list_snapshots(
 
 
 async def _snapshots_out(uid: ObjectId, docs: list) -> list:
-    from services.portfolio_state import restate_context, restate_snapshot, net_external_flows, cum_flows
+    from services.portfolio_state import restate_context, restate_snapshot, net_external_flows, cum_flows, income_flows
     own = {"$or": [{"user_id": uid}, {"user_id": str(uid)}]}
     ctx = await restate_context(db, own) if docs else None
     flows = await net_external_flows(db, own) if docs else []
+    inc = await income_flows(db, own) if docs else []
     out = []
     for doc in docs:
         s = _serialize_snapshot(await restate_snapshot(db, own, doc, ctx))
         s["net_flows_cum"] = cum_flows(flows, s["snapshot_date"] or "")
+        s["income_cum"] = cum_flows(inc, s["snapshot_date"] or "")
         s["restated"] = bool(doc.get("calc_version", 1) < 2)
         out.append(s)
     return out
@@ -596,7 +598,7 @@ async def _snapshots_out(uid: ObjectId, docs: list) -> list:
 @router.get("/performance")
 async def get_performance(user: dict = Depends(get_current_user)):
     """Tages-, Monats- (MTD) und Jahresperformance (YTD) ohne Ein-/Auszahlungen."""
-    from services.portfolio_state import period_change
+    from services.portfolio_state import period_change, twr, xirr, net_external_flows
     uid = _oid(user)
     state = await compute_portfolio_state(db, uid)
     docs = await db.portfolio_snapshots.find(
@@ -613,6 +615,10 @@ async def get_performance(user: dict = Depends(get_current_user)):
         r = period_change(base["total_value"], base["net_flows_cum"], v1, f1)
         return {**r, "base_date": base["snapshot_date"], "full_period": exact}
 
+    points = [{"total": s["total_value"], "flows": s["net_flows_cum"]} for s in snaps if s["snapshot_date"] < today.isoformat()]
+    points.append({"total": v1, "flows": f1})
+    own = {"$or": [{"user_id": uid}, {"user_id": str(uid)}]}
+    cfs = [(d, -a) for d, a in await net_external_flows(db, own)] + [(today.isoformat(), v1)]
     return {
         "as_of": state["as_of"],
         "total_value": v1,
@@ -620,7 +626,16 @@ async def get_performance(user: dict = Depends(get_current_user)):
         "day": {"absolute": state["day_change"], "pct": state["day_change_pct"], "basis": "Kursveränderung börsennotierter Aktien seit Vortagesschluss"},
         "month": _period(today.replace(day=1).isoformat()),
         "year": _period(today.replace(month=1, day=1).isoformat()),
-        "method": "Wertänderung abzüglich Ein-/Auszahlungen; Rendite nach einfacher Dietz-Methode",
+        "since_start": {
+            **(period_change(snaps[0]["total_value"], snaps[0]["net_flows_cum"], v1, f1) if snaps else {"absolute": None, "pct": None}),
+            "base_date": snaps[0]["snapshot_date"] if snaps else None,
+            "twr_pct": twr(points),
+            "mwr_pct_pa": xirr(cfs),
+        },
+        "realized": state["realized"],
+        "unrealized_pl": state["unrealized_pl"],
+        "invested": state["invested"],
+        "method": "Wertänderung abzüglich Ein-/Auszahlungen; Rendite nach einfacher Dietz-Methode; TWR verkettet über Bewertungstage; MWR = XIRR p. a. (ab 30 Tagen)",
     }
 
 
@@ -641,8 +656,18 @@ class AdminCashDepositIn(BaseModel):
     currency: str = Field(default="EUR", max_length=8)
     description: Optional[str] = Field(default=None, max_length=500)
     idempotency_key: str = Field(..., min_length=8, max_length=200)
+    booking_type: str = Field(default="deposit", pattern=r"^(deposit|interest|coupon|dividend|special_dividend)$")
 
     model_config = {"extra": "forbid"}
+
+
+_BOOKING_TYPES = {
+    "deposit": ("deposit", "Admin-Einzahlung"),
+    "interest": ("interest", "Zinsgutschrift"),
+    "coupon": ("coupon", "Anleihezinsen (Kupon)"),
+    "dividend": ("dividend", "Dividende"),
+    "special_dividend": ("dividend", "Sonderdividende"),
+}
 
 
 class AdminCashAdjustmentIn(BaseModel):
@@ -777,17 +802,21 @@ async def admin_deposit_cash(
     """
     await _resolve_target_user(payload.user_id)
     before = await get_cash_summary(db, {"id": payload.user_id})
+    ev_type, default_text = _BOOKING_TYPES[payload.booking_type]
+    text = payload.description or default_text
+    if payload.booking_type == "special_dividend" and not text.lower().startswith("sonderdividende"):
+        text = f"Sonderdividende · {text}"
     try:
         result = await create_cash_event(
             db,
             user_id=payload.user_id,
-            event_type="deposit",
+            event_type=ev_type,
             direction="credit",
             amount=payload.amount,
             currency=payload.currency,
             status="settled",
             idempotency_key=payload.idempotency_key,
-            description=payload.description or "Admin-Einzahlung",
+            description=text,
             source="admin",
             created_by=str(admin.get("id")),
         )

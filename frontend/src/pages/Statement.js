@@ -17,6 +17,7 @@ const TX_LABEL = {
   deposit: 'Einzahlung', withdrawal: 'Auszahlung', adjustment: 'Korrektur', reserve: 'Reservierung',
   release: 'Freigabe', stock_purchase: 'Aktienkauf', stock_sale: 'Aktienverkauf', ipo_purchase: 'IPO-Zeichnung',
   bond_purchase: 'Anleihekauf', interest: 'Zinsgutschrift', payout: 'Festgeld-Auszahlung', fee: 'Gebühr',
+  coupon: 'Anleihezinsen', dividend: 'Dividende', tax: 'Steuer',
 };
 
 const ORDER_STATUS_LABEL = { pending: 'Ausstehend', executed: 'Ausgeführt', completed: 'Ausgeführt', cancelled: 'Storniert', rejected: 'Abgelehnt', failed: 'Fehlgeschlagen' };

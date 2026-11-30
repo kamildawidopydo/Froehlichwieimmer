@@ -37,34 +37,67 @@ const filterByRange = (snapshots, days) => {
   return snapshots.filter((s) => (s?.snapshot_date || '') >= iso);
 };
 
+const METRICS = [
+  { key: 'total', label: 'Depotwert', fmt: 'eur' },
+  { key: 'pct', label: 'Performance %', fmt: 'pct' },
+  { key: 'gv', label: 'G/V €', fmt: 'eur' },
+  { key: 'income', label: 'Erträge kumuliert', fmt: 'eur' },
+  { key: 'pl', label: 'Buch-G/V', fmt: 'eur' },
+];
+
+const fmtPct = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2).replace('.', ',')} %`;
+
 const TooltipContent = ({ active, payload, label, metric }) => {
   if (!active || !payload?.length) return null;
   const val = Number(payload[0]?.value || 0);
-  // Session 82.55 — Metrik-abhängige Tooltip-Formatierung. `metric` steuert
-  // ausschließlich das Label; der Wert kommt exakt aus dem Recharts-Payload,
-  // also dem persistierten Snapshot (keine Front-End-Neu-Berechnung).
-  const isPl = metric === 'pl';
-  const pct = isPl ? payload[0]?.payload?.pl_pct : null;
+  const meta = METRICS.find((m) => m.key === metric) || METRICS[0];
+  const signed = metric !== 'total' && metric !== 'income';
+  const pct = metric === 'pl' ? payload[0]?.payload?.pl_pct : null;
+  const flows = payload[0]?.payload?.flows;
   return (
     <div className="rounded-sm border border-bank-border bg-white px-3 py-2 shadow-sm" data-testid="mein-depot-performance-tooltip">
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-bank-text-muted">{label}</p>
-      <p className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-bank-text-muted">
-        {isPl ? 'Gesamt G/V' : 'Depotwert'}
-      </p>
-      <p className={cn('mt-1 text-[13px] font-semibold tabular-nums', isPl ? (val >= 0 ? 'text-emerald-700' : 'text-rose-700') : 'text-bank-text')}>
-        {formatEUR(val)}
-        {isPl && pct != null && Number.isFinite(Number(pct)) && (
-          <span className="ml-2 font-mono text-[10.5px] tabular-nums text-bank-text-muted">
-            {Number(pct) >= 0 ? '+' : ''}{Number(pct).toFixed(2).replace('.', ',')} %
-          </span>
+      <p className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-bank-text-muted">{meta.label}</p>
+      <p className={cn('mt-1 text-[13px] font-semibold tabular-nums', signed ? (val >= 0 ? 'text-emerald-700' : 'text-rose-700') : 'text-bank-text')}>
+        {meta.fmt === 'pct' ? fmtPct(val) : formatEUR(val)}
+        {pct != null && Number.isFinite(Number(pct)) && (
+          <span className="ml-2 font-mono text-[10.5px] tabular-nums text-bank-text-muted">{fmtPct(Number(pct))}</span>
         )}
       </p>
+      {metric === 'total' && flows != null && (
+        <p className="mt-1 text-[11px] tabular-nums text-bank-text-muted">Eingezahltes Kapital (netto): {formatEUR(flows)}</p>
+      )}
+    </div>
+  );
+};
+
+const Kpi = ({ label, value, hint, testid }) => (
+  <div className="min-w-0" data-testid={testid}>
+    <p className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-bank-text-muted">{label}</p>
+    <p className="mt-1 text-[14px] font-semibold tabular-nums text-bank-text">{value}</p>
+    {hint && <p className="mt-0.5 text-[11px] leading-snug text-bank-text-muted">{hint}</p>}
+  </div>
+);
+
+const PerformanceKpis = ({ perf }) => {
+  if (!perf) return null;
+  const s = perf.since_start || {};
+  const r = perf.realized || {};
+  const pctOrDash = (v) => (v == null ? '–' : fmtPct(v));
+  return (
+    <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-bank-border pt-4 sm:grid-cols-3 lg:grid-cols-6" data-testid="mein-depot-performance-kpis">
+      <Kpi testid="kpi-twr" label="Zeitgewichtet (TWR)" value={pctOrDash(s.twr_pct)} hint={s.base_date ? `seit ${new Date(s.base_date).toLocaleDateString('de-DE')}` : null} />
+      <Kpi testid="kpi-mwr" label="Geldgewichtet p. a." value={pctOrDash(s.mwr_pct_pa)} hint={s.mwr_pct_pa == null ? 'ab 30 Tagen Historie' : 'XIRR'} />
+      <Kpi testid="kpi-unrealized" label="Nicht realisiert" value={formatEUR(perf.unrealized_pl || 0)} hint="Kurs-G/V offener Positionen" />
+      <Kpi testid="kpi-realized" label="Realisierte Kursgewinne" value={formatEUR(r.realized_pl || 0)} />
+      <Kpi testid="kpi-income" label="Zinsen & Dividenden" value={formatEUR(r.income_total || 0)} hint={`Zinsen ${formatEUR((r.interest || 0) + (r.coupon || 0))} · Dividenden ${formatEUR(r.dividends || 0)}`} />
+      <Kpi testid="kpi-costs" label="Gebühren & Steuern" value={formatEUR((r.fees || 0) + (r.taxes || 0))} />
     </div>
   );
 };
 
 const DepotPerformance = () => {
-  const { heroSnapshots, gesamtvermoegen, loading, netFlowsNow } = useDashboardData();
+  const { heroSnapshots, gesamtvermoegen, loading, netFlowsNow, portfolioPerformance } = useDashboardData();
 
   // Session 82.55 — beide Serien aus echten Snapshots. `total` = total_value,
   // `pl` = profit_loss, `pl_pct` = profit_loss_pct. Kein Frontend-Recalc.
@@ -76,6 +109,7 @@ const DepotPerformance = () => {
         date: s?.snapshot_date,
         total: Number(s?.total_value || 0),
         flows: Number(s?.net_flows_cum || 0),
+        income: Number(s?.income_cum || 0),
         pl: Number.isFinite(Number(s?.profit_loss)) ? Number(s.profit_loss) : null,
         pl_pct: Number.isFinite(Number(s?.profit_loss_pct)) ? Number(s.profit_loss_pct) : null,
         incomplete: s?.stocks_valuation_complete === false || s?.bonds_valuation_complete === false,
@@ -88,13 +122,15 @@ const DepotPerformance = () => {
     // gibt es keine Live-Neuberechnung → letzter persistierter Snapshot-Wert
     // bleibt maßgeblich (kein Frontend-Recalc).
     const flows = netFlowsNow != null ? Number(netFlowsNow) : last.flows;
+    const income = portfolioPerformance?.realized ? Number(portfolioPerformance.realized.income_total || 0)
+      + Number(portfolioPerformance.realized.fees || 0) + Number(portfolioPerformance.realized.taxes || 0) : last.income;
     if (last.date !== today) {
-      base.push({ ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows });
+      base.push({ ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows, income });
     } else {
-      base[base.length - 1] = { ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows };
+      base[base.length - 1] = { ...last, date: today, total: Number(gesamtvermoegen) || last.total, flows, income };
     }
     return base;
-  }, [heroSnapshots, gesamtvermoegen, netFlowsNow]);
+  }, [heroSnapshots, gesamtvermoegen, netFlowsNow, portfolioPerformance]);
 
   // Nur Ranges anzeigen, für die tatsächlich Daten existieren (>= 2 Punkte).
   const availableRanges = useMemo(() => {
@@ -108,10 +144,16 @@ const DepotPerformance = () => {
     : availableRanges[availableRanges.length - 1]?.key || null;
 
   const activeDays = RANGES.find((r) => r.key === activeRange)?.days;
-  const series = useMemo(
-    () => (activeDays == null ? seriesRaw : filterByRange(seriesRaw, activeDays)),
-    [seriesRaw, activeDays],
-  );
+  const series = useMemo(() => {
+    const win = activeDays == null ? seriesRaw : filterByRange(seriesRaw, activeDays);
+    const b = win[0];
+    // Bereinigt: Ein-/Auszahlungen werden je Punkt herausgerechnet (keine Anlage-G/V).
+    return win.map((p) => ({
+      ...p,
+      pct: periodChange(b, p).pct ?? 0,
+      gv: periodChange(b, p).absolute,
+    }));
+  }, [seriesRaw, activeDays]);
 
   const first = series[0];
   const last = series[series.length - 1];
@@ -132,10 +174,10 @@ const DepotPerformance = () => {
   const plFirst = series.find((p) => Number.isFinite(p.pl))?.pl ?? 0;
   const plLast = [...series].reverse().find((p) => Number.isFinite(p.pl))?.pl ?? 0;
   const plUp = (plLast - plFirst) >= 0;
-  const activeUp = showPl ? plUp : up;
-  const activeColor = showPl
-    ? (plUp ? CHART_COLORS.gold : '#B0444C')
-    : (up ? CHART_COLORS.gold : '#B0444C');
+  const dataKey = metric === 'pl' ? (showPl ? 'pl' : 'total') : metric;
+  const metricUp = metric === 'income' ? (last?.income ?? 0) >= 0 : up;
+  const activeUp = showPl ? plUp : metricUp;
+  const activeColor = activeUp ? CHART_COLORS.gold : '#B0444C';
 
   const formatDateShort = (d) => {
     if (!d) return '';
@@ -243,10 +285,7 @@ const DepotPerformance = () => {
               data-testid="mein-depot-performance-metric"
               className="inline-flex gap-1 rounded-sm border border-bank-border bg-white p-1"
             >
-              {[
-                { key: 'total', label: 'Vermögen' },
-                { key: 'pl', label: 'Gesamt G/V' },
-              ].map((m) => {
+              {METRICS.map((m) => {
                 const active = metric === m.key;
                 const disabled = m.key === 'pl' && !hasPl;
                 return (
@@ -304,27 +343,36 @@ const DepotPerformance = () => {
                 <YAxis
                   tick={{ fontSize: 10, fill: 'var(--bank-text-muted)' }}
                   tickFormatter={(v) =>
-                    Number(v).toLocaleString('de-DE', { maximumFractionDigits: 0 })
+                    metric === 'pct' ? `${Number(v).toFixed(1).replace('.', ',')} %` : Number(v).toLocaleString('de-DE', { maximumFractionDigits: 0 })
                   }
                   tickLine={false}
                   axisLine={false}
                   width={68}
                   domain={['auto', 'auto']}
                 />
-                <Tooltip content={<TooltipContent metric={showPl ? 'pl' : 'total'} />} />
+                <Tooltip content={<TooltipContent metric={dataKey} />} />
                 <Area
                   type="monotone"
-                  dataKey={showPl ? 'pl' : 'total'}
+                  dataKey={dataKey}
                   stroke={activeColor}
                   strokeWidth={1.6}
                   fill="url(#depotPerfGradient)"
                   dot={false}
                   isAnimationActive
                 />
+                {dataKey === 'total' && (
+                  <Area type="stepAfter" dataKey="flows" stroke="var(--bank-text-muted)" strokeDasharray="4 4" strokeWidth={1.2} fill="none" dot={false} name="Eingezahltes Kapital" />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </div>
           )}
+          {dataKey === 'total' && (
+            <p className="mt-2 text-[11px] text-bank-text-muted" data-testid="mein-depot-performance-legend">
+              Durchgezogen: tatsächlicher Depotwert · gestrichelt: eingezahltes Kapital (Einzahlungen − Auszahlungen). Der Abstand ist die Anlage-Wertentwicklung.
+            </p>
+          )}
+          <PerformanceKpis perf={portfolioPerformance} />
         </div>
       )}
     </section>

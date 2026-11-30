@@ -17,6 +17,7 @@ import { sanitizeFormField } from '@/lib/formInputSanitize';
 import { validatePersonName } from '@/lib/personName';
 import {
   RefreshCw,
+  KeyRound,
   ArrowLeft,
   Mail,
   Phone,
@@ -448,6 +449,24 @@ const AdminUserDetail = () => {
             <Button variant="outline-ink" onClick={loadUserData}>
               <RefreshCw size={13} strokeWidth={1.5} />
               Aktualisieren
+            </Button>
+            <Button
+              variant="outline-ink"
+              data-testid="admin-user-send-reset"
+              onClick={async () => {
+                if (!window.confirm(`Einen Link zum Zurücksetzen des Passworts an ${profile?.email} senden? (1 Stunde gültig, einmalig verwendbar)`)) return;
+                try {
+                  const _axios = (await import('axios')).default;
+                  const _api = (await import('@/lib/apiBase')).getApiBase();
+                  await _axios.post(`${_api}/api/admin/users/${userId}/password-reset`, {}, { withCredentials: true });
+                  toast.success('Reset-Link versendet. Passwörter sind für Administratoren nie sichtbar.');
+                } catch (e) {
+                  toast.error('Reset-Link konnte nicht versendet werden.');
+                }
+              }}
+            >
+              <KeyRound size={13} strokeWidth={1.5} />
+              Passwort-Reset senden
             </Button>
           </div>
         </div>

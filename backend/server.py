@@ -26,6 +26,8 @@ from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any
 
 import bcrypt
+from argon2 import PasswordHasher
+from argon2 import exceptions as argon2_exceptions
 import jwt
 import hashlib
 import httpx
@@ -142,15 +144,27 @@ db = client[DB_NAME]
 # Helpers
 # ---------------------------------------------------------------------------
 
+_ARGON2 = PasswordHasher()  # Argon2id (RFC 9106 Standardparameter)
+
+
 def hash_password(pw: str) -> str:
-    return bcrypt.hashpw(pw.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    return _ARGON2.hash(pw)
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    try:
-        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
-    except ValueError:
+    """Argon2id; bestehende bcrypt-Hashes bleiben gültig und werden beim Login umgestellt."""
+    if not hashed:
         return False
+    try:
+        if hashed.startswith("$argon2"):
+            return _ARGON2.verify(hashed, plain)
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except (ValueError, argon2_exceptions.VerificationError, argon2_exceptions.InvalidHashError):
+        return False
+
+
+def password_needs_rehash(hashed: str) -> bool:
+    return not hashed.startswith("$argon2") or _ARGON2.check_needs_rehash(hashed)
 
 
 def create_access_token(user_id: str, email: str, sid: str) -> str:
@@ -190,6 +204,21 @@ async def revoke_sessions(user_id, reason: str, sid: Optional[str] = None) -> in
         q["_id"] = sid
     res = await db.user_sessions.update_many(q, {"$set": {"revoked_at": datetime.now(timezone.utc), "revoked_reason": reason}})
     return res.modified_count
+
+
+async def log_security_event(kind: str, email: Optional[str], request: Optional[Request], user_id=None, actor=None) -> None:
+    """Sicherheitsprotokoll (Anmeldungen, Abmeldungen, Passwort-Ereignisse) — nie Passwörter oder Tokens."""
+    try:
+        ip = None
+        if request is not None:
+            ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (request.client.host if request.client else None)
+        await db.security_events.insert_one({
+            "kind": kind, "email": email, "user_id": str(user_id) if user_id else None, "actor": actor,
+            "ip": ip, "user_agent": (request.headers.get("user-agent") or "")[:200] if request is not None else None,
+            "at": datetime.now(timezone.utc),
+        })
+    except Exception:  # noqa: BLE001 — Protokollfehler darf Anmeldung nicht blockieren
+        logger.exception("security event log failed")
 
 
 def token_from_request(request: Request) -> Optional[str]:
@@ -4856,6 +4885,8 @@ async def on_startup():
     await db.login_attempts.create_index("identifier")
     await db.user_sessions.create_index("user_id")
     await db.user_sessions.create_index("created_at", expireAfterSeconds=31 * 86400)
+    await db.security_events.create_index("at", expireAfterSeconds=365 * 86400)
+    await db.job_runs.create_index([("job", 1), ("started_at", -1)])
     await db.banks.create_index("slug", unique=True)
     await db.savings_offers.create_index([("bank_slug", 1), ("product_type", 1)])
     # Session 93 · Phase 3 — Provenance-, History- und Alias-Indizes.
@@ -6055,6 +6086,38 @@ async def _social_content_startup() -> None:
 
 
 app.include_router(api)
+
+from routes.admin_system import router as _admin_system_router  # noqa: E402
+app.include_router(_admin_system_router)
+
+
+@app.middleware("http")
+async def _cron_run_logger(request: Request, call_next):
+    """Protokolliert jeden /api/cron/*-Aufruf (Plattform, intern, manuell) in job_runs."""
+    path = request.url.path
+    if not path.startswith("/api/cron/"):
+        return await call_next(request)
+    from services.job_scheduler import INTERNAL_HEADER, job_for_path, record_run
+    started = datetime.now(timezone.utc)
+    t0 = time.monotonic()
+    response = await call_next(request)
+    job = job_for_path(path) or path.rsplit("/", 1)[-1]
+    try:
+        await record_run(db, job, request.headers.get(INTERNAL_HEADER) or "platform",
+                         "ok" if response.status_code < 400 else "error", started,
+                         int((time.monotonic() - t0) * 1000), response.status_code,
+                         None if response.status_code < 400 else f"HTTP {response.status_code}")
+    except Exception:  # noqa: BLE001
+        logger.exception("job run logging failed")
+    return response
+
+
+@app.on_event("startup")
+async def _start_internal_scheduler():
+    if os.environ.get("INTERNAL_SCHEDULER", "on").lower() == "off":
+        return
+    from services.job_scheduler import scheduler_loop
+    asyncio.create_task(scheduler_loop(db))
 
 _cors_env = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 # Credentialed CORS never accepts a wildcard; fall back to the explicit frontend URL only.

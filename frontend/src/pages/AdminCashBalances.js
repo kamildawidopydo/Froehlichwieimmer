@@ -25,13 +25,19 @@ import {
 } from 'lucide-react';
 
 const TX_TYPES = [
-  { value: 'deposit', label: 'Einzahlung', sign: 'positive' },
-  { value: 'interest', label: 'Zinsgutschrift', sign: 'positive' },
-  { value: 'payout', label: 'Auszahlung (Festgeld) – Gutschrift', sign: 'positive' },
+  { value: 'deposit', label: 'Einzahlung', sign: 'positive', booking: 'deposit' },
+  { value: 'interest', label: 'Zinsgutschrift (Ertrag)', sign: 'positive', booking: 'interest' },
+  { value: 'coupon', label: 'Anleihezinsen / Kupon (Ertrag)', sign: 'positive', booking: 'coupon' },
+  { value: 'dividend', label: 'Dividende (Ertrag)', sign: 'positive', booking: 'dividend' },
+  { value: 'special_dividend', label: 'Sonderdividende (Ertrag)', sign: 'positive', booking: 'special_dividend' },
+  { value: 'payout', label: 'Auszahlung (Festgeld) – Gutschrift', sign: 'positive', booking: 'deposit' },
 ];
 
 const TX_META = {
   deposit: { label: 'Einzahlung', color: 'text-emerald-600', bg: 'bg-emerald-100' },
+  interest: { label: 'Zinsgutschrift', color: 'text-emerald-600', bg: 'bg-emerald-100' },
+  coupon: { label: 'Anleihezinsen', color: 'text-emerald-600', bg: 'bg-emerald-100' },
+  dividend: { label: 'Dividende', color: 'text-emerald-600', bg: 'bg-emerald-100' },
   withdrawal: { label: 'Auszahlung', color: 'text-bank-error', bg: 'bg-bank-error/10' },
   interest: { label: 'Zinsgutschrift', color: 'text-emerald-600', bg: 'bg-emerald-100' },
   payout: { label: 'Festgeld-Auszahlung', color: 'text-emerald-700', bg: 'bg-emerald-100' },
@@ -141,6 +147,7 @@ const AdminCashBalances = () => {
         amount: raw.toFixed(2),
         description: txForm.description.trim() || typeMeta?.label || 'Einzahlung',
         idempotency_key: idemKey,
+        booking_type: typeMeta?.booking || 'deposit',
       };
       const { data } = await axios.post(`${API}/api/admin/portfolio/cash/deposit`, payload, { withCredentials: true });
       toast.success(data?.status === 'duplicate' ? 'Diese Buchung wurde bereits gespeichert — keine Doppelbuchung.' : 'Buchung gespeichert.');

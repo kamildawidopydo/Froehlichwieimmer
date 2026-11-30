@@ -150,6 +150,7 @@ const AdminOfferInterests = lazy(() => import('@/pages/AdminOfferInterests'));
 const AdminDepotContracts = lazy(() => import('@/pages/AdminDepotContracts'));
 const AdminDepotStatementAnalysis = lazy(() => import('@/pages/admin/AdminDepotStatementAnalysis'));
 const AdminActivity = lazy(() => import('@/pages/AdminActivity'));
+const AdminSystemStatus = lazy(() => import('@/pages/admin/AdminSystemStatus'));
 const AdminCashBalances = lazy(() => import('@/pages/AdminCashBalances'));
 const AdminPayoutRequests = lazy(() => import('@/pages/AdminPayoutRequests'));
 const AdminBondPositions = lazy(() => import('@/pages/AdminBondPositions'));
@@ -896,6 +897,7 @@ function App() {
                   <Route path="depot-contracts" element={<AdminDepotContracts />} />
                   <Route path="depot-statement-analysis" element={<AdminDepotStatementAnalysis />} />
                   <Route path="activity" element={<AdminActivity />} />
+                  <Route path="system-status" element={<AdminSystemStatus />} />
                   <Route path="cash-balances" element={<AdminCashBalances />} />
                   <Route path="payout-requests" element={<AdminPayoutRequests />} />
                   <Route path="bond-positions" element={<AdminBondPositions />} />
