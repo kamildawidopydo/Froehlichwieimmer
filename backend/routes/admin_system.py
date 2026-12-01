@@ -131,3 +131,34 @@ async def run_job_now(name: str, admin: dict = Depends(require_admin)):
         raise HTTPException(status_code=409, detail="Dieser Prozess wurde gerade gestartet – bitte kurz warten.")
     asyncio.create_task(run_job(db, job, source=f"manual:{admin.get('email')}"))
     return {"status": "started", "job": name}
+
+
+
+BACKUP_DIR = Path("/app/backend/exports")
+
+
+def _latest_full_backup() -> Optional[Path]:
+    files = sorted(BACKUP_DIR.glob("full_backup_*.zip"))
+    return files[-1] if files else None
+
+
+@router.get("/full-backup")
+async def full_backup_info(admin: dict = Depends(require_admin)):
+    p = _latest_full_backup()
+    if not p:
+        return {"available": False}
+    sha = p.with_suffix(".zip.sha256")
+    return {"available": True, "name": p.name, "size_bytes": p.stat().st_size,
+            "created_at": datetime.fromtimestamp(p.stat().st_mtime, timezone.utc).isoformat(),
+            "sha256": sha.read_text().split()[0] if sha.exists() else None}
+
+
+@router.get("/full-backup/download")
+async def full_backup_download(admin: dict = Depends(require_admin)):
+    from fastapi.responses import FileResponse
+    p = _latest_full_backup()
+    if not p:
+        raise HTTPException(status_code=404, detail="Kein Backup vorhanden")
+    from server import log_security_event
+    await log_security_event("full_backup_download", admin.get("email"), None, actor=p.name)
+    return FileResponse(p, media_type="application/zip", filename=p.name, headers={"Cache-Control": "no-store"})

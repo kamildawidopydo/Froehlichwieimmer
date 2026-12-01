@@ -1,5 +1,11 @@
 # CHANGELOG (ab 2026-11-30; ältere Einträge stehen in PRD.md)
 
+## 2026-12-01 – Vollständiges 1:1-Migrations-Backup
+- Paket `backend/exports/full_backup_20261201_122419.zip` (ca. 402 MiB), Download unter Admin → Systemstatus (nur für Admins). Bericht: memory/BACKUP_REPORT_2026-12-01.md.
+- Baukasten: migration/build_full_backup.py und migration/package/* (README, MIGRATION, install.sh, restore_db.py, migrate.py, pkg_common.py).
+- Testwiederherstellung in einer isolierten Datenbank: alle Collections, Indizes, Finanzabgleich und Dateien identisch.
+- Neue Schalter JOBS_PAUSED und EMAIL_PAUSED (Migrationsschutz gegen doppelte Prozesse und Mails); neue Admin-Endpunkte /api/admin/system/full-backup(/download).
+
 ## 2026-12-01 – Vorbereitung als eigenständiges Projekt (investreel.com)
 - Alle Web-Adressen von essenceinvest.com auf investreel.com umgestellt; E-Mail-Adressen @essenceinvest.com unverändert.
 - Verschlüsselten Vollexport `migration/data.enc` erstellt: 19.716 Dokumente, 113 Collections, 76 Dateien; Passphrase im Secret MIGRATION_PASSPHRASE. Export- und Importskript sowie Anleitung `migration/MIGRATION.md`. Rundlauf in einer Prüfdatenbank fehlerfrei.

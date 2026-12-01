@@ -140,6 +140,8 @@ async def run_job(db, job: dict, source: str = "internal") -> dict:
 
 
 async def tick(db) -> None:
+    if os.environ.get("JOBS_PAUSED") == "1":
+        return
     now = datetime.now(timezone.utc)
     for job in load_jobs():
         fire = prev_fire(job, now)

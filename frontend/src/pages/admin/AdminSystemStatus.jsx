@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, CheckCircle2, Clock, Database, Mail, Play, Ref
 import { AdminSubpageLayout, AdminSubpageHeader, AdminSurfaceCard } from '@/components/admin/AdminSubpageChrome';
 import { Button } from '@/components/ui/button';
 import { getApiBase } from '@/lib/apiBase';
+import { FullBackupCard } from '@/components/admin/FullBackupCard';
 import { cn } from '@/lib/utils';
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '–');
@@ -157,6 +158,7 @@ export default function AdminSystemStatus() {
               cols={[{ k: 'at', l: 'Zeit', f: fmt }, { k: 'to', l: 'Empfänger' }, { k: 'subject', l: 'Betreff' }, { k: 'status', l: 'Status', f: (v) => (v === 'accepted' ? 'angenommen' : 'fehlgeschlagen') }, { k: 'http', l: 'HTTP' }, { k: 'code', l: 'Meldung' }]} />
           </Section>
           <Section title="Datensicherungen" Icon={Database} testid="system-backups">
+            <div className="mb-4"><FullBackupCard /></div>
             <SimpleList testid="system-backups-list" rows={data.backups} empty="Keine Sicherungsdateien in /app/backups gefunden."
               cols={[{ k: 'file', l: 'Datei' }, { k: 'at', l: 'Erstellt', f: fmt }, { k: 'size_mb', l: 'Größe (MB)' }]} />
           </Section>

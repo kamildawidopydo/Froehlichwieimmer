@@ -843,6 +843,11 @@ async def _send_email_via_emergent(
         {"filename": "...", "content": "<base64>", "content_type": "application/pdf"}
     A single message must stay under ~10 MB total base64 payload.
     """
+    if os.environ.get("EMAIL_PAUSED") == "1":
+        # Migrationsschutz: im neuen Projekt bis zur Umstellung keine Mails an Kunden.
+        logger.warning("EMAIL_PAUSED=1 — email suppressed: %s", subject[:80])
+        await _log_email_event(to, subject, "suppressed")
+        return None
     if not EMERGENT_EMAIL_KEY:
         logger.warning("EMERGENT_EMAIL_KEY missing — email not sent (dry-run).")
         return None
@@ -6118,6 +6123,9 @@ async def _cron_run_logger(request: Request, call_next):
     path = request.url.path
     if not path.startswith("/api/cron/"):
         return await call_next(request)
+    if os.environ.get("JOBS_PAUSED") == "1":
+        # Migrationsschutz: keine Hintergrundprozesse bis zur Freigabe (keine Doppelläufe/-mails).
+        return JSONResponse({"detail": "jobs paused (JOBS_PAUSED=1)"}, status_code=503)
     from services.job_scheduler import INTERNAL_HEADER, job_for_path, record_run
     started = datetime.now(timezone.utc)
     t0 = time.monotonic()
