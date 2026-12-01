@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
  * Session 82.47 — Zentrale SEO-Metatag-Komponente.
  *
  * Regeln:
- * 1. Kanonische Prod-Origin ist fix `https://essenceinvest.com`. Es wird NIE
+ * 1. Kanonische Prod-Origin ist fix `https://investreel.com`. Es wird NIE
  *    die Preview-Domain oder `window.location.origin` verwendet, damit Preview-
  *    Deployments niemals canonical werden können.
  * 2. Der übergebene `path` wird zum absoluten Canonical/OG-URL zusammengesetzt.
@@ -22,13 +22,13 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_IMAGE = '/assets/logo/hx-capital-logo.png?v=1';
 
 // Kanonische Prod-Origin — bewusst hart codiert, nie aus window.location abgeleitet.
-export const CANONICAL_ORIGIN = 'https://essenceinvest.com';
+export const CANONICAL_ORIGIN = 'https://investreel.com';
 
 /**
  * Normalisiert einen Pfad zu einem absoluten Canonical-URL ohne Query/Hash.
- *   buildCanonicalUrl('/news/test?utm=x#foo') → 'https://essenceinvest.com/news/test'
- *   buildCanonicalUrl('news/test')             → 'https://essenceinvest.com/news/test'
- *   buildCanonicalUrl('/')                     → 'https://essenceinvest.com/'
+ *   buildCanonicalUrl('/news/test?utm=x#foo') → 'https://investreel.com/news/test'
+ *   buildCanonicalUrl('news/test')             → 'https://investreel.com/news/test'
+ *   buildCanonicalUrl('/')                     → 'https://investreel.com/'
  */
 export function buildCanonicalUrl(rawPath) {
   const input = typeof rawPath === 'string' && rawPath.length > 0 ? rawPath : '/';

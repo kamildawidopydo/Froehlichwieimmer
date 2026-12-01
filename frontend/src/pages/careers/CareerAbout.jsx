@@ -17,7 +17,7 @@ export default function CareerAbout() {
             Die HX Capital GmbH mit Sitz in Hamburg ist das Unternehmen und der Arbeitgeber. Im Mittelpunkt unserer Tätigkeit stehen persönliche Beratung und individuelle finanzielle Lösungen für unsere Kunden.
           </p>
           <p className="mt-4 leading-relaxed text-[#555]">
-            Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.essenceinvest.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
+            Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.investreel.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
           </p>
           {status.is_staff && <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="career-about-placeholder">[Nur intern sichtbar – Platzhalter: Gründungsjahr, Teamgröße und Standorte bitte ergänzen]</p>}
           <Link to="/karriere/stellen" className="mt-8 inline-block rounded-full bg-[#FF7A59] px-7 py-3.5 font-semibold text-white" data-testid="career-about-jobs-btn">Stellenangebote ansehen</Link>

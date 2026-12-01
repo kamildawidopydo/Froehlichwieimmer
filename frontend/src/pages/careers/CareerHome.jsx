@@ -50,7 +50,7 @@ const Intro = () => (
           Bei der Fröhlich Vermögensberatung GmbH stehen persönliche Beratung, individuelle finanzielle Lösungen und ein verantwortungsvoller Umgang mit den Interessen unserer Kunden im Mittelpunkt.
         </p>
         <p className="mt-4 text-base leading-relaxed text-[#555] md:text-lg">
-          Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.essenceinvest.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
+          Über unseren Internetauftritt <span className="font-semibold text-[#0F2D56]">www.investreel.com</span> informieren wir über unsere Leistungen und bieten Zugang zu unseren digitalen Angeboten.
         </p>
         <p className="mt-4 text-base leading-relaxed text-[#555] md:text-lg">
           Lernen Sie unser Unternehmen kennen und entdecken Sie die unterschiedlichen Tätigkeitsbereiche und beruflichen Perspektiven in der Vermögensberatung.

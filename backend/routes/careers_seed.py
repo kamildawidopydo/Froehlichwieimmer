@@ -154,7 +154,7 @@ SEED_JOBS = [
           "Eigenverantwortliche Arbeitsweise",
           "Erfahrung im Recruiting von Vorteil"]),
     _job("social-media-marketing-manager", "Social Media & Marketing Manager (m/w/d)", "erfahren",
-         "Sie sind kreativ, digital zu Hause und möchten einer Finanzmarke eine starke Stimme geben? Machen Sie die Fröhlich Vermögensberatung GmbH und www.essenceinvest.com sichtbar.",
+         "Sie sind kreativ, digital zu Hause und möchten einer Finanzmarke eine starke Stimme geben? Machen Sie die Fröhlich Vermögensberatung GmbH und www.investreel.com sichtbar.",
          ["Betreuung unserer Social-Media-Kanäle",
           "Entwicklung von Marketingkampagnen",
           "Erstellung von Content",

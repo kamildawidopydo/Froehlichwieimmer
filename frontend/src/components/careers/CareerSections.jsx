@@ -58,8 +58,8 @@ export const WebsiteSection = () => (
     <div className="grid items-center gap-8 rounded-3xl bg-[#0F2D56] p-8 text-white sm:p-12 lg:grid-cols-[1fr_auto] lg:p-14">
       <div className="max-w-3xl">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10"><Globe size={20} className="text-[#7BD58F]" /></span>
-        <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl" data-testid="career-website-title">Unser Internetauftritt: www.essenceinvest.com</h2>
-        <p className="mt-5 leading-relaxed text-white/80">Auf www.essenceinvest.com erhalten Interessenten und Kunden Informationen über unsere Leistungen und digitalen Angebote.</p>
+        <h2 className="mt-6 font-display text-3xl leading-tight sm:text-4xl" data-testid="career-website-title">Unser Internetauftritt: www.investreel.com</h2>
+        <p className="mt-5 leading-relaxed text-white/80">Auf www.investreel.com erhalten Interessenten und Kunden Informationen über unsere Leistungen und digitalen Angebote.</p>
         <p className="mt-4 leading-relaxed text-white/80">Der Internetauftritt ergänzt die persönliche Beratung der Fröhlich Vermögensberatung GmbH und ermöglicht einen zeitgemäßen Zugang zu den bereitgestellten Informationen und Funktionen.</p>
       </div>
       <Link to="/" className="inline-flex items-center gap-2 self-end rounded-full bg-[#FF7A59] px-7 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5" data-testid="career-website-btn">Unsere Website entdecken <ArrowRight size={16} /></Link>

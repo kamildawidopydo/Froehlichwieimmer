@@ -71,8 +71,8 @@ export const linkedinProfile = {
     phone: siteContact.phoneDisplay,
     phoneTel: siteContact.phoneTel,
     // Marketing-Domain
-    website: 'essenceinvest.com',
-    websiteHref: 'https://essenceinvest.com/',
+    website: 'investreel.com',
+    websiteHref: 'https://investreel.com/',
     street: siteContact.street,
     city: siteContact.postalCity,
     hours: siteContact.businessHoursLine,

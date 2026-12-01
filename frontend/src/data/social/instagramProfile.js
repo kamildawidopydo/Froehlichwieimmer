@@ -68,8 +68,8 @@ export const instagramProfile = {
     'Keine Anlageberatung über Social Media.',
   ].join('\n'),
   linkInBio: {
-    label: 'essenceinvest.com',
-    href: 'https://essenceinvest.com/',
+    label: 'investreel.com',
+    href: 'https://investreel.com/',
   },
   assets: {
     avatar: PROFILE_AVATAR,

@@ -4,7 +4,7 @@ import { Building2, MapPin, ShieldCheck, UserRound, BadgeCheck, Globe } from 'lu
 
 const FACTS = [
   { icon: Building2, label: 'Unternehmen', value: 'HX Capital GmbH' },
-  { icon: Globe, label: 'Internetauftritt', value: 'www.essenceinvest.com' },
+  { icon: Globe, label: 'Internetauftritt', value: 'www.investreel.com' },
   { icon: MapPin, label: 'Sitz', value: 'Neuer Wall 54, 20354 Hamburg' },
   { icon: UserRound, label: 'Geschäftsführer', value: 'Benjamin Tanaphop Goj' },
   { icon: ShieldCheck, label: 'Handelsregister', value: 'Amtsgericht Hamburg' },
@@ -15,7 +15,7 @@ const TEXT = [
   'Die HX Capital GmbH steht für einen persönlichen Beratungsansatz, bei dem die individuellen Bedürfnisse und finanziellen Ziele unserer Kunden im Mittelpunkt stehen.',
   'Unsere Tätigkeit verbindet wirtschaftliche Zusammenhänge, Kenntnisse der Finanzmärkte und den persönlichen Austausch mit Menschen.',
   'Dabei legen wir Wert auf eine verständliche Kommunikation, einen verantwortungsbewussten Umgang mit finanziellen Entscheidungen und langfristig ausgerichtete Kundenbeziehungen.',
-  'Auf www.essenceinvest.com präsentieren wir unseren Internetauftritt und unsere digitalen Angebote.',
+  'Auf www.investreel.com präsentieren wir unseren Internetauftritt und unsere digitalen Angebote.',
   'Wenn Sie sich für Finanzberatung, Kapitalmärkte und den persönlichen Umgang mit Menschen interessieren, laden wir Sie ein, unser Unternehmen näher kennenzulernen.',
 ];
 

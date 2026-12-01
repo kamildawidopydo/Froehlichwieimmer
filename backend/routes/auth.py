@@ -79,7 +79,7 @@ def _is_internal_ip(ip: str) -> bool:
 logger = logging.getLogger(__name__)
 
 _BG_TASKS: set = set()
-_SITE_HOSTS = ("essenceinvest.com", ".emergent.host", ".preview.emergentagent.com")
+_SITE_HOSTS = ("investreel.com", ".emergent.host", ".preview.emergentagent.com")
 
 
 def _site_base(request: Request) -> str:
@@ -87,7 +87,7 @@ def _site_base(request: Request) -> str:
     host = origin.split("://")[-1]
     if origin.startswith("https://") and any(host == h.lstrip(".") or host.endswith(h) for h in _SITE_HOSTS):
         return origin
-    return "https://essenceinvest.com"
+    return "https://investreel.com"
 
 
 def reset_email_html(name: str, link: str, purpose: str = "reset") -> str:

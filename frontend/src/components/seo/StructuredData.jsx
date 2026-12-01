@@ -13,12 +13,12 @@ import { Helmet } from 'react-helmet-async';
 const ORGANIZATION = {
   '@context': 'https://schema.org',
   '@type': 'FinancialService',
-  '@id': 'https://essenceinvest.com/#organization',
+  '@id': 'https://investreel.com/#organization',
   name: 'HX Capital GmbH',
   legalName: 'HX Capital GmbH',
-  url: 'https://essenceinvest.com/',
-  logo: 'https://essenceinvest.com/assets/logo/hx-capital-logo.png?v=1',
-  image: 'https://essenceinvest.com/assets/logo/hx-capital-logo.png?v=1',
+  url: 'https://investreel.com/',
+  logo: 'https://investreel.com/assets/logo/hx-capital-logo.png?v=1',
+  image: 'https://investreel.com/assets/logo/hx-capital-logo.png?v=1',
   email: 'kundenservice@essenceinvest.com',
   telephone: '+494033460733',
   address: {
@@ -34,16 +34,16 @@ const ORGANIZATION = {
   ],
   employee: { '@type': 'Person', name: 'Benjamin Tanaphop Goj', jobTitle: 'Geschäftsführer' },
   areaServed: 'DE',
-  sameAs: ['https://essenceinvest.com/legal/impressum'],
+  sameAs: ['https://investreel.com/legal/impressum'],
 };
 
 const WEBSITE = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  '@id': 'https://essenceinvest.com/#website',
-  url: 'https://essenceinvest.com/',
+  '@id': 'https://investreel.com/#website',
+  url: 'https://investreel.com/',
   name: 'HX Capital GmbH',
-  publisher: { '@id': 'https://essenceinvest.com/#organization' },
+  publisher: { '@id': 'https://investreel.com/#organization' },
   inLanguage: 'de-DE',
 };
 

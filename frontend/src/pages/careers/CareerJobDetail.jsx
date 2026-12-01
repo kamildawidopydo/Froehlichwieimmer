@@ -66,7 +66,7 @@ export default function CareerJobDetail() {
     [Building2, 'Arbeitgeber', 'Fröhlich Vermögensberatung GmbH'],
     [MapPin, 'Arbeitsort', job.location || <Missing />],
     [Briefcase, 'Beschäftigungsmodell', job.employment_type || <Missing />],
-    [Globe, 'Internetauftritt', 'www.essenceinvest.com'],
+    [Globe, 'Internetauftritt', 'www.investreel.com'],
   ];
   const applyLink = `/karriere/bewerben?stelle=${job.slug}&ort=${encodeURIComponent(job.location || '')}`;
   const ApplyBtn = ({ className, testid }) => <Link to={applyLink} className={`${className} bg-[#FF7A59] text-white`} data-testid={testid}>Jetzt bewerben</Link>;

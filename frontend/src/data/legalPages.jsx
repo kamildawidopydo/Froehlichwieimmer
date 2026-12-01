@@ -63,8 +63,8 @@ const COMPANY = {
   phoneAlternateDisplay: '040 3346 0733',
   phoneAlternateTel: '+494033460733',
   email: 'kundenservice@essenceinvest.com',
-  website: 'www.essenceinvest.com',
-  websiteHref: 'https://www.essenceinvest.com/',
+  website: 'www.investreel.com',
+  websiteHref: 'https://www.investreel.com/',
 };
 
 export const legacyImpressumBody = (

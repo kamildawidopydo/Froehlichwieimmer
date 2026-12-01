@@ -3,4 +3,4 @@ Disallow: /admin
 Disallow: /register
 Disallow: /vorschau/
 
-Sitemap: https://essenceinvest.com/sitemap.xml
+Sitemap: https://investreel.com/sitemap.xml

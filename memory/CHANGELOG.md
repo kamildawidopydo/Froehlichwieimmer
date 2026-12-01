@@ -1,5 +1,9 @@
 # CHANGELOG (ab 2026-11-30; ältere Einträge stehen in PRD.md)
 
+## 2026-12-01 – Vorbereitung als eigenständiges Projekt (investreel.com)
+- Alle Web-Adressen von essenceinvest.com auf investreel.com umgestellt; E-Mail-Adressen @essenceinvest.com unverändert.
+- Verschlüsselten Vollexport `migration/data.enc` erstellt: 19.716 Dokumente, 113 Collections, 76 Dateien; Passphrase im Secret MIGRATION_PASSPHRASE. Export- und Importskript sowie Anleitung `migration/MIGRATION.md`. Rundlauf in einer Prüfdatenbank fehlerfrei.
+
 ## 2026-11-30 (Runde 3, Abschlussprüfung – nicht abgeschlossen, Guthaben aufgebraucht)
 - E-Mail-422: Ursache laut Anbieter „undeliverable_recipient“ bei erfundenen Testadressen. Über die Resend-Testsenke wurden Einladung, Reset, Admin-Reset, Willkommen, Passwortänderung und Dokument mit HTTP 202 angenommen.
 - Neu bei E-Mails: Bestätigungsmail „Ihr Passwort wurde geändert“; Einladungsmail mit eigenem Text (gültig 72 h); Protokoll in `email_events` mit Anzeige im Systemstatus; Kontingent- und Abrechnungsfehler des Anbieters ergeben 503.

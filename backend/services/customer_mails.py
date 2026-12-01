@@ -15,7 +15,7 @@ LEGAL = "Amtsgericht Bad Kreuznach · HRB 23436 · Geschäftsführer: Manfred Fr
 
 
 def _site() -> str:
-    return (os.environ.get("FRONTEND_URL") or "https://essenceinvest.com").rstrip("/")
+    return (os.environ.get("FRONTEND_URL") or "https://investreel.com").rstrip("/")
 
 
 def eur(v) -> str:

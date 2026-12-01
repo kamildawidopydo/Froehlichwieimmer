@@ -49,7 +49,7 @@ const CareerLinks = () => (
             data-testid={`career-link-${l.label.toLowerCase().replace(/[^a-z]/g, '')}`}>{l.label}</Link>
         ))}
       </div>
-      <p className="mt-6 text-xs text-[#3F5675]">www.essenceinvest.com ist der Internetauftritt der Fröhlich Vermögensberatung GmbH.</p>
+      <p className="mt-6 text-xs text-[#3F5675]">www.investreel.com ist der Internetauftritt der Fröhlich Vermögensberatung GmbH.</p>
     </div>
   </section>
 );

@@ -33,7 +33,7 @@ router = APIRouter(prefix="/api/company-news", tags=["company-news"])
 REFRESH_INTERVAL = timedelta(minutes=15)
 CURRENT_WINDOW = timedelta(hours=24)
 RETENTION = timedelta(days=90)
-UA = "Mozilla/5.0 (compatible; HXFM-News/1.0; +https://essenceinvest.com)"
+UA = "Mozilla/5.0 (compatible; HXFM-News/1.0; +https://investreel.com)"
 
 # Börsenkürzel → offizielle Presse-Feeds (ISIN als eindeutige Kennung). Alle Titel sind DAX-Mitglieder.
 COMPANY_FEEDS = {
