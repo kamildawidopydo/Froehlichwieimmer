@@ -1,5 +1,24 @@
 # CHANGELOG (ab 2026-11-30; ältere Einträge stehen in PRD.md)
 
+## 2026-11-30 (Runde 3, Abschlussprüfung – nicht abgeschlossen, Guthaben aufgebraucht)
+- E-Mail-422: Ursache laut Anbieter „undeliverable_recipient“ bei erfundenen Testadressen. Über die Resend-Testsenke wurden Einladung, Reset, Admin-Reset, Willkommen, Passwortänderung und Dokument mit HTTP 202 angenommen.
+- Neu bei E-Mails: Bestätigungsmail „Ihr Passwort wurde geändert“; Einladungsmail mit eigenem Text (gültig 72 h); Protokoll in `email_events` mit Anzeige im Systemstatus; Kontingent- und Abrechnungsfehler des Anbieters ergeben 503.
+- Zeitplaner: Wiederholung nach Fehlschlag (max. 3 Versuche, Sperre 4 Min). Getestet: nur eine Instanz startet je Termin, Lauf nach Neustart wieder pünktlich.
+- Tages-Snapshot: Eine vollständige Bewertung wird nicht mehr durch eine unvollständige überschrieben.
+- Datenlücke: echte Zeitachse und grau markierte Lücke in der Depotentwicklung, Hinweis auch im Dashboard.
+- Behoben:
+  - Kennzahlen auf „Mein Depot“ auch ohne Snapshots sichtbar
+  - eigene 404-Seite
+  - Achsenbeschriftungen im Dashboard-Diagramm überlappen nicht mehr
+  - Kundenname in den Geldbuchungen
+- Testsuite: 6 Suiten, die echte Mails ans Firmenpostfach auslösten, werden standardmäßig nicht mehr ausgeführt (conftest `collect_ignore`).
+- Abhängigkeiten aktualisiert: pillow 13, filelock 4.2.1, oauthlib 4.0.1, PyJWT 2.15, dnspython 2.9.2. Im Frontend entfernt: zod, to-ico, jimp (ungenutzt); Dev-Werkzeuge aktualisiert.
+- Testdaten aus iteration 157 gelöscht (31 Testkonten und zugehörige Datensätze). Sicherung vorher: `backups/pre_cleanup_iter157_2026-11-30.gz`.
+- Offen:
+  - Inhaber-Admin-Passwort ist in der Git-Historie, in Testdateien und als Seed-Wert offengelegt → Inhaber muss es ändern.
+  - FRONTEND_URL muss beim ersten Veröffentlichen auf die Live-Domain gesetzt werden.
+  - Der abschließende vollständige Testlauf nach den Korrekturen fehlt (iteration 158 nicht gelaufen).
+
 ## 2026-11-30 (Runde 2) – Passwortsicherheit, Erträge, Verlauf, Scheduler, Systemstatus
 - Bericht: memory/PRUEFBERICHT_RUNDE2_2026-11-30.md; Test iteration_156. Screenshots: memory/screens/before_* und after_*.
 - Argon2id mit Rehash beim Login; Einladungs- und Reset-Links statt vorläufiger Passwörter; POST /api/admin/users/{id}/password-reset; security_events; QA-Passwörter rotiert → /root/.qa_credentials.json.
